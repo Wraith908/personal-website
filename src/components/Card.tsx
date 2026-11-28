@@ -1,10 +1,21 @@
 import '../mainstyle.css';
-import type { Card, RerollField } from '../models/Card';
-import { cardReferences } from '../models/Card';
+
+import { useState, useEffect } from 'react';
+
+import type {
+    Card,
+    RerollField
+} from '../models/Card';
+
+import {
+    cardReferences,
+    cardToText
+} from '../models/Card';
 
 interface CardProps {
     char: Card;
     onReroll: (field: RerollField) => void;
+    onDelete: () => void;
 }
 
 interface FieldProps {
@@ -26,12 +37,16 @@ function RerollableField({
     const lastWord = words.pop() ?? '';
     const prefix = words.join(' ');
 
+    const ending = /[.!?]$/.test(lastWord)
+        ? ''
+        : punctuation;
+
     return (
         <span className="rerollable-field">
             <span data-field={field}>
                 {prefix && `${prefix} `}
                 <span className="field-ending">
-                    {lastWord}{punctuation}
+                    {lastWord}{ending}
                     <button
                         type="button"
                         className="reroll-button"
@@ -47,8 +62,35 @@ function RerollableField({
 
 export default function CharCard({
     char,
-    onReroll
+    onReroll,
+    onDelete
 }: CardProps) {
+    const [copyStatus, setCopyStatus] =
+        useState<'idle' | 'copied' | 'error'>('idle');
+
+    useEffect(() => {
+        if (copyStatus === 'idle') return;
+
+        const timeout = window.setTimeout(
+            () => setCopyStatus('idle'),
+            2500
+        );
+
+        return () => window.clearTimeout(timeout);
+    }, [copyStatus]);
+
+    async function copyCharacter() {
+        try {
+            await navigator.clipboard.writeText(
+                cardToText(char)
+            );
+
+            setCopyStatus('copied');
+        } catch {
+            setCopyStatus('error');
+        }
+    }
+
     function field(
         key: RerollField,
         label: string,
@@ -80,9 +122,62 @@ export default function CharCard({
                     {' '}
                     {field('lastName', 'surname', char.lastName)}
                 </h2>
-                <span className="cardType">
-                    {char.charType}
-                </span>
+
+                <div className="cardToolbar">
+                    <span className="cardType">
+                        {char.charType}
+                    </span>
+
+                    <div className="cardActions">
+                        <button
+                            type="button"
+                            className="card-action"
+                            aria-label="Copy NPC"
+                            title="Copy NPC"
+                            onClick={copyCharacter}
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <rect
+                                    x="8"
+                                    y="8"
+                                    width="12"
+                                    height="12"
+                                    rx="2"
+                                />
+                                <path d="M16 8V4H4V16H8" />
+                            </svg>
+                        </button>
+
+                        <button
+                            type="button"
+                            className="card-action delete-action"
+                            aria-label="Delete NPC"
+                            title="Delete NPC"
+                            onClick={onDelete}
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <path d="M3 6H21M9 6V3H15V6" />
+                                <path d="M5 6L6 21H18L19 6" />
+                                <path d="M10 10V17M14 10V17" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div
+                    className="copy-feedback"
+                    role="status"
+                >
+                    {copyStatus === 'copied' && '✓ Copied'}
+                    {copyStatus === 'error' &&
+                        'Copy failed. Select and copy the text manually.'}
+                </div>
             </header>
 
             <p className="cardIdentity">

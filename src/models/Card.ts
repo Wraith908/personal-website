@@ -52,3 +52,36 @@ export function cardReferences(card: Card): string {
         references.map(text => text.trim()).filter(Boolean)
     )].join(' ');
 }
+
+export function cardToText(card: Card): string {
+    const clean = (value: string) =>
+        value.trim().replace(/\s+/g, ' ');
+
+    const sentence = (value: string) =>
+        /[.!?]$/.test(value) ? value : `${value}.`;
+
+    const name =
+        `${clean(card.firstName)} ${clean(card.lastName)}`;
+
+    const identity = sentence(
+        `${clean(card.genderPres)} ` +
+        `${clean(card.race.text)} and ` +
+        `${clean(card.charClass.text)}`
+    );
+
+    const narrative = [
+        sentence(`They were ${clean(card.background.text)}`),
+        sentence(`They are ${clean(card.goal.text)}`),
+        sentence(`They ${clean(card.challenge.text)}`),
+        sentence(`They follow ${clean(card.patron.text)}`)
+    ].join(' ');
+
+    const references = cardReferences(card);
+
+    return [
+        `${name} — ${card.charType}`,
+        identity,
+        narrative,
+        references ? `References: ${references}` : ''
+    ].filter(Boolean).join('\n\n');
+}

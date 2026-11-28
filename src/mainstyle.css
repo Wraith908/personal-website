@@ -229,3 +229,118 @@ footer {
     padding-top: 8px;
     margin: 10px 0 0;
 }
+
+/* Card management controls */
+
+.cardToolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.cardActions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.card-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: #52684D;
+    cursor: pointer;
+}
+
+.card-action svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.card-action:hover {
+    background: #C4D7B2;
+    color: #364734;
+}
+
+.delete-action:hover {
+    background: #F1D6CE;
+    color: #8B3028;
+}
+
+.card-action:focus-visible {
+    outline: 2px solid #364734;
+    outline-offset: 1px;
+}
+
+.copy-feedback {
+    color: #364734;
+    font-size: 0.8em;
+    line-height: 1.4;
+}
+
+.copy-feedback:not(:empty) {
+    margin-top: 4px;
+}
+
+.undo-notification {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    box-sizing: border-box;
+    padding: 10px 14px;
+    border-radius: 6px;
+    background: #364734;
+    color: #FFFFFF;
+    box-shadow: 0 3px 12px #0003;
+    z-index: 1000;
+    font-size: 0.9rem;
+}
+
+.undo-notification button {
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 1px solid #E1ECC8;
+    border-radius: 4px;
+    background: transparent;
+    color: #FFFFFF;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.undo-notification button:hover {
+    background: #52684D;
+}
+
+.undo-notification .undo-dismiss {
+    border-color: transparent;
+    font-size: 1.2rem;
+    padding: 4px 8px;
+}
+
+@media (pointer: coarse) {
+    .card-action {
+        width: 36px;
+        height: 36px;
+    }
+}

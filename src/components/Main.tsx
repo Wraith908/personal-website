@@ -1,4 +1,3 @@
-
 import '../mainstyle.css';
 
 import {
@@ -36,6 +35,9 @@ export default function Main() {
     const [charList, setCharList] =
         useState<Card[]>([]);
 
+    const [deletedCard, setDeletedCard] =
+        useState<Card | null>(null);
+
     const nextId = useRef(0);
 
     const [updateAvailable, setUpdateAvailable] =
@@ -49,11 +51,27 @@ export default function Main() {
         if (
             updateAvailable &&
             charList.length === 0 &&
+            deletedCard === null &&
             navigator.onLine
         ) {
             applyAvailableUpdate();
         }
-    }, [updateAvailable, charList.length]);
+    }, [
+        updateAvailable,
+        charList.length,
+        deletedCard
+    ]);
+
+    useEffect(() => {
+        if (!deletedCard) return;
+
+        const timeout = window.setTimeout(
+            () => setDeletedCard(null),
+            10000
+        );
+
+        return () => window.clearTimeout(timeout);
+    }, [deletedCard]);
 
     function generateNewChar(event: FormEvent) {
         event.preventDefault();
@@ -93,6 +111,36 @@ export default function Main() {
         );
     }
 
+    function deleteCharacter(cardId: number) {
+        const card = charList.find(
+            entry => entry.id === cardId
+        );
+
+        if (!card) return;
+
+        setDeletedCard(card);
+
+        setCharList(previous =>
+            previous.filter(
+                entry => entry.id !== cardId
+            )
+        );
+    }
+
+    function undoDelete() {
+        if (!deletedCard) return;
+
+        const restored = deletedCard;
+
+        setCharList(previous =>
+            [...previous, restored].sort(
+                (a, b) => b.id - a.id
+            )
+        );
+
+        setDeletedCard(null);
+    }
+
     return (
         <main className="main">
             <div className="title">
@@ -105,7 +153,8 @@ export default function Main() {
                 <h1>NPCinator</h1>
 
                 {updateAvailable &&
-                    charList.length > 0 && (
+                    (charList.length > 0 ||
+                        deletedCard !== null) && (
                     <button
                         type="button"
                         className="update-button"
@@ -164,10 +213,40 @@ export default function Main() {
                             onReroll={field =>
                                 rerollField(card.id, field)
                             }
+                            onDelete={() =>
+                                deleteCharacter(card.id)
+                            }
                         />
                     ))
                 )}
             </div>
+
+            {deletedCard && (
+                <div className="undo-notification">
+                    <span role="status">
+                        {deletedCard.firstName}{' '}
+                        {deletedCard.lastName} deleted.
+                    </span>
+
+                    <button
+                        type="button"
+                        onClick={undoDelete}
+                    >
+                        Undo
+                    </button>
+
+                    <button
+                        type="button"
+                        className="undo-dismiss"
+                        aria-label="Dismiss notification"
+                        onClick={() =>
+                            setDeletedCard(null)
+                        }
+                    >
+                        ×
+                    </button>
+                </div>
+            )}
         </main>
     );
 }

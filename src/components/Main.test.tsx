@@ -269,3 +269,209 @@ describe('NPC field re-roll controls', () => {
         ).toHaveTextContent('Hero');
     });
 });
+describe('NPC card management', () => {
+    it('copies the current NPC', async () => {
+        const interaction = userEvent.setup();
+
+        const { container } = render(<Main />);
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: /^Go$/
+            })
+        );
+
+        const card = container.querySelector(
+            '.card'
+        ) as HTMLElement;
+
+        await interaction.click(
+            within(card).getByRole('button', {
+                name: 'Re-roll goal'
+            })
+        );
+
+        const goal = card.querySelector(
+            '[data-field="goal"]'
+        )?.textContent;
+
+        await interaction.click(
+            within(card).getByRole('button', {
+                name: 'Copy NPC'
+            })
+        );
+
+        expect(
+            await within(card).findByText('✓ Copied')
+        ).toBeInTheDocument();
+
+        const clipboard =
+            await navigator.clipboard.readText();
+
+        expect(clipboard).toContain(goal);
+        expect(clipboard).not.toContain('Copy NPC');
+        expect(clipboard).not.toContain('Delete NPC');
+    });
+
+    it('reports clipboard failures', async () => {
+        const interaction = userEvent.setup();
+
+        vi.spyOn(
+            navigator.clipboard,
+            'writeText'
+        ).mockRejectedValueOnce(
+            new Error('Permission denied')
+        );
+
+        render(<Main />);
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: /^Go$/
+            })
+        );
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Copy NPC'
+            })
+        );
+
+        expect(
+            await screen.findByText(/Copy failed/)
+        ).toBeInTheDocument();
+    });
+
+    it('deletes only the selected NPC', async () => {
+        const interaction = userEvent.setup();
+
+        const { container } = render(<Main />);
+
+        const generate = screen.getByRole('button', {
+            name: /^Go$/
+        });
+
+        await interaction.click(generate);
+        await interaction.click(generate);
+
+        const cards = container.querySelectorAll('.card');
+
+        const remaining = cards[1].textContent;
+
+        await interaction.click(
+            within(cards[0] as HTMLElement)
+                .getByRole('button', {
+                    name: 'Delete NPC'
+                })
+        );
+
+        expect(
+            container.querySelectorAll('.card')
+        ).toHaveLength(1);
+
+        expect(
+            container.querySelector('.card')
+                ?.textContent
+        ).toBe(remaining);
+    });
+
+    it('restores the deleted NPC in its original position', async () => {
+        const interaction = userEvent.setup();
+
+        const { container } = render(<Main />);
+
+        const generate = screen.getByRole('button', {
+            name: /^Go$/
+        });
+
+        await interaction.click(generate);
+        await interaction.click(generate);
+        await interaction.click(generate);
+
+        const cards = container.querySelectorAll('.card');
+
+        const original = Array.from(cards)
+            .map(card => card.textContent);
+
+        await interaction.click(
+            within(cards[1] as HTMLElement)
+                .getByRole('button', {
+                    name: 'Delete NPC'
+                })
+        );
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Undo'
+            })
+        );
+
+        expect(
+            Array.from(
+                container.querySelectorAll('.card')
+            ).map(card => card.textContent)
+        ).toEqual(original);
+    });
+
+    it('can restore the last remaining NPC', async () => {
+        const interaction = userEvent.setup();
+
+        const { container } = render(<Main />);
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: /^Go$/
+            })
+        );
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Delete NPC'
+            })
+        );
+
+        expect(
+            container.querySelectorAll('.card')
+        ).toHaveLength(0);
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Undo'
+            })
+        );
+
+        expect(
+            container.querySelectorAll('.card')
+        ).toHaveLength(1);
+    });
+
+    it('can dismiss the undo notification', async () => {
+        const interaction = userEvent.setup();
+
+        render(<Main />);
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: /^Go$/
+            })
+        );
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Delete NPC'
+            })
+        );
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Dismiss notification'
+            })
+        );
+
+        expect(
+            screen.queryByRole('button', {
+                name: 'Undo'
+            })
+        ).not.toBeInTheDocument();
+    });
+});

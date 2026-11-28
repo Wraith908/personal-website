@@ -317,3 +317,188 @@ test('field re-roll works offline', async ({
         await context.setOffline(false);
     }
 });
+test('NPC deletion and undo preserve card order', async ({
+    page
+}) => {
+    await page.goto('/');
+
+    const generate = page.getByRole('button', {
+        name: 'Go',
+        exact: true
+    });
+
+    await generate.click();
+    await generate.click();
+    await generate.click();
+
+    const cards = page.locator('.card');
+
+    await expect(cards).toHaveCount(3);
+
+    const original = await cards.allInnerTexts();
+
+    await cards.nth(1).getByRole('button', {
+        name: 'Delete NPC',
+        exact: true
+    }).click();
+
+    await expect(cards).toHaveCount(2);
+
+    await page.getByRole('button', {
+        name: 'Undo',
+        exact: true
+    }).click();
+
+    await expect(cards).toHaveCount(3);
+
+    expect(await cards.allInnerTexts())
+        .toEqual(original);
+});
+
+test('NPC copy produces current plain text', async ({
+    page,
+    context,
+    browserName
+}) => {
+    test.skip(
+        browserName !== 'chromium',
+        'Native clipboard permission test uses Chromium'
+    );
+
+    await context.grantPermissions([
+        'clipboard-read',
+        'clipboard-write'
+    ]);
+
+    await page.goto('/');
+
+    await page.getByRole('button', {
+        name: 'Go',
+        exact: true
+    }).click();
+
+    const card = page.locator('.card').first();
+
+    await card.getByRole('button', {
+        name: 'Re-roll goal',
+        exact: true
+    }).click();
+
+    const goal = await card.locator(
+        '[data-field="goal"]'
+    ).innerText();
+
+    await card.getByRole('button', {
+        name: 'Copy NPC',
+        exact: true
+    }).click();
+
+    await expect(
+        card.getByRole('status')
+    ).toHaveText('✓ Copied');
+
+    const clipboard = await page.evaluate(
+        () => navigator.clipboard.readText()
+    );
+
+    expect(clipboard).toContain(
+        goal.replace(/\s+/g, ' ').trim()
+    );
+
+    expect(clipboard).not.toContain('Copy NPC');
+    expect(clipboard).not.toContain('Delete NPC');
+});
+
+test('clipboard failure is handled gracefully', async ({
+    page
+}) => {
+    await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true,
+            value: {
+                writeText: async () => {
+                    throw new Error('Permission denied');
+                }
+            }
+        });
+    });
+
+    await page.goto('/');
+
+    await page.getByRole('button', {
+        name: 'Go',
+        exact: true
+    }).click();
+
+    const card = page.locator('.card').first();
+
+    await card.getByRole('button', {
+        name: 'Copy NPC',
+        exact: true
+    }).click();
+
+    await expect(
+        card.getByRole('status')
+    ).toContainText('Copy failed');
+
+    await expect(card).toBeVisible();
+});
+
+test('card management works offline', async ({
+    page,
+    context,
+    browserName
+}) => {
+    if (browserName === 'chromium') {
+        await context.grantPermissions([
+            'clipboard-read',
+            'clipboard-write'
+        ]);
+    }
+
+    await page.goto('/');
+
+    await page.waitForFunction(
+        () => !!navigator.serviceWorker?.controller
+    );
+
+    await context.setOffline(true);
+
+    try {
+        await page.reload();
+
+        await page.getByRole('button', {
+            name: 'Go',
+            exact: true
+        }).click();
+
+        const cards = page.locator('.card');
+
+        if (browserName === 'chromium') {
+            await cards.first().getByRole('button', {
+                name: 'Copy NPC',
+                exact: true
+            }).click();
+
+            await expect(
+                cards.first().getByRole('status')
+            ).toHaveText('✓ Copied');
+        }
+
+        await cards.first().getByRole('button', {
+            name: 'Delete NPC',
+            exact: true
+        }).click();
+
+        await expect(cards).toHaveCount(0);
+
+        await page.getByRole('button', {
+            name: 'Undo',
+            exact: true
+        }).click();
+
+        await expect(cards).toHaveCount(1);
+    } finally {
+        await context.setOffline(false);
+    }
+});
