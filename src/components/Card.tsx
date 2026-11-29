@@ -3,15 +3,9 @@ import '../mainstyle.css';
 import { useState, useEffect } from 'react';
 import { patronPrefix } from '../patronSelection';
 
-import type {
-    Card,
-    RerollField
-} from '../models/Card';
+import type { Card, RerollField } from '../models/Card';
 
-import {
-    cardReferences,
-    cardToText
-} from '../models/Card';
+import { cardReferences, cardToText } from '../models/Card';
 
 interface CardProps {
     char: Card;
@@ -27,27 +21,20 @@ interface FieldProps {
     onReroll: (field: RerollField) => void;
 }
 
-function RerollableField({
-    field,
-    label,
-    value,
-    punctuation = '',
-    onReroll
-}: FieldProps) {
+function RerollableField({ field, label, value, punctuation = '', onReroll }: FieldProps) {
     const words = value.trim().split(/\s+/);
     const lastWord = words.pop() ?? '';
     const prefix = words.join(' ');
 
-    const ending = /[.!?]$/.test(lastWord)
-        ? ''
-        : punctuation;
+    const ending = /[.!?]$/.test(lastWord) ? '' : punctuation;
 
     return (
         <span className="rerollable-field">
             <span data-field={field}>
                 {prefix && `${prefix} `}
                 <span className="field-ending">
-                    {lastWord}{ending}
+                    {lastWord}
+                    {ending}
                     <button
                         type="button"
                         className="reroll-button"
@@ -61,30 +48,20 @@ function RerollableField({
     );
 }
 
-export default function CharCard({
-    char,
-    onReroll,
-    onDelete
-}: CardProps) {
-    const [copyStatus, setCopyStatus] =
-        useState<'idle' | 'copied' | 'error'>('idle');
+export default function CharCard({ char, onReroll, onDelete }: CardProps) {
+    const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
 
     useEffect(() => {
         if (copyStatus === 'idle') return;
 
-        const timeout = window.setTimeout(
-            () => setCopyStatus('idle'),
-            2500
-        );
+        const timeout = window.setTimeout(() => setCopyStatus('idle'), 2500);
 
         return () => window.clearTimeout(timeout);
     }, [copyStatus]);
 
     async function copyCharacter() {
         try {
-            await navigator.clipboard.writeText(
-                cardToText(char)
-            );
+            await navigator.clipboard.writeText(cardToText(char));
 
             setCopyStatus('copied');
         } catch {
@@ -92,12 +69,7 @@ export default function CharCard({
         }
     }
 
-    function field(
-        key: RerollField,
-        label: string,
-        value: string,
-        punctuation = ''
-    ) {
+    function field(key: RerollField, label: string, value: string, punctuation = '') {
         return (
             <RerollableField
                 field={key}
@@ -110,24 +82,15 @@ export default function CharCard({
     }
 
     return (
-        <article
-            className="card"
-            aria-labelledby={`npc-${char.id}-name`}
-        >
+        <article className="card" aria-labelledby={`npc-${char.id}-name`}>
             <header className="cardHeader">
-                <h2
-                    className="cardName"
-                    id={`npc-${char.id}-name`}
-                >
-                    {field('firstName', 'first name', char.firstName)}
-                    {' '}
+                <h2 className="cardName" id={`npc-${char.id}-name`}>
+                    {field('firstName', 'first name', char.firstName)}{' '}
                     {field('lastName', 'surname', char.lastName)}
                 </h2>
 
                 <div className="cardToolbar">
-                    <span className="cardType">
-                        {char.charType}
-                    </span>
+                    <span className="cardType">{char.charType}</span>
 
                     <div className="cardActions">
                         <button
@@ -137,17 +100,8 @@ export default function CharCard({
                             title="Copy NPC"
                             onClick={copyCharacter}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                            >
-                                <rect
-                                    x="8"
-                                    y="8"
-                                    width="12"
-                                    height="12"
-                                    rx="2"
-                                />
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="8" y="8" width="12" height="12" rx="2" />
                                 <path d="M16 8V4H4V16H8" />
                             </svg>
                         </button>
@@ -159,10 +113,7 @@ export default function CharCard({
                             title="Delete NPC"
                             onClick={onDelete}
                         >
-                            <svg
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                            >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M3 6H21M9 6V3H15V6" />
                                 <path d="M5 6L6 21H18L19 6" />
                                 <path d="M10 10V17M14 10V17" />
@@ -171,19 +122,14 @@ export default function CharCard({
                     </div>
                 </div>
 
-                <div
-                    className="copy-feedback"
-                    role="status"
-                >
+                <div className="copy-feedback" role="status">
                     {copyStatus === 'copied' && '✓ Copied'}
-                    {copyStatus === 'error' &&
-                        'Copy failed. Select and copy the text manually.'}
+                    {copyStatus === 'error' && 'Copy failed. Select and copy the text manually.'}
                 </div>
             </header>
 
             <p className="cardIdentity">
-                {field('genderPres', 'gender', char.genderPres)}
-                {' '}
+                {field('genderPres', 'gender', char.genderPres)}{' '}
                 {field('race', 'ancestry', char.race.text)}
                 {' and '}
                 {field('charClass', 'class', char.charClass.text, '.')}
@@ -195,14 +141,12 @@ export default function CharCard({
                 {' They are '}
                 {field('goal', 'goal', char.goal.text, '.')}
                 {' They '}
-                {field('challenge', 'challenge', char.challenge.text, '.')}
-                {' '}{patronPrefix(char.patron, char.charClass.text)}
+                {field('challenge', 'challenge', char.challenge.text, '.')}{' '}
+                {patronPrefix(char.patron, char.charClass.text)}
                 {field('patron', 'patron', char.patron.text, '.')}
             </p>
 
-            <p className="cardReferences">
-                References: {cardReferences(char)}
-            </p>
+            <p className="cardReferences">References: {cardReferences(char)}</p>
         </article>
     );
 }

@@ -1,4 +1,3 @@
-
 import { describe, it, expect } from 'vitest';
 
 import race from './race.json';
@@ -22,7 +21,8 @@ const datasets: Record<string, DataEntry[]> = {
     patron: patron.Patron as DataEntry[]
 };
 
-const validTags = new Set(`
+const validTags = new Set(
+    `
     altruistic selfish cruel honourable deceptive
     ambition wealth power revenge freedom survival
     knowledge duty redemption leadership servitude
@@ -32,7 +32,10 @@ const validTags = new Set(`
     reckless manipulative compassionate eccentric
     oppression danger hardship supernatural
     corruption exploration
-`.trim().split(/\s+/));
+`
+        .trim()
+        .split(/\s+/)
+);
 
 const referenceTypes = new Set([
     'ancestry',
@@ -62,14 +65,10 @@ describe('Dataset integrity', () => {
 
                 expect(Array.isArray(entry.tags)).toBe(true);
 
-                expect(new Set(entry.tags).size)
-                    .toBe(entry.tags.length);
+                expect(new Set(entry.tags).size).toBe(entry.tags.length);
 
                 for (const tag of entry.tags) {
-                    expect(
-                        validTags.has(tag),
-                        `${entry.text}: unknown tag ${tag}`
-                    ).toBe(true);
+                    expect(validTags.has(tag), `${entry.text}: unknown tag ${tag}`).toBe(true);
                 }
             }
         });
@@ -77,15 +76,10 @@ describe('Dataset integrity', () => {
         it(`${name} contains valid references`, () => {
             for (const entry of entries) {
                 for (const ref of entry.references ?? []) {
-                    expect(
-                        ref.text?.trim() ||
-                        ref.book?.trim()
-                    ).toBeTruthy();
+                    expect(ref.text?.trim() || ref.book?.trim()).toBeTruthy();
 
                     if (ref.type !== undefined) {
-                        expect(
-                            referenceTypes.has(ref.type)
-                        ).toBe(true);
+                        expect(referenceTypes.has(ref.type)).toBe(true);
                     }
                 }
             }

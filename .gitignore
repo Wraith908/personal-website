@@ -25,6 +25,8 @@ yarn-error.log*
 
 build.log*
 browser.log*
+lint.log*
+format.log*
 
 # Browser test outputs
 /playwright-report/

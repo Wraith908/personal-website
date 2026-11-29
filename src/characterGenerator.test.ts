@@ -1,21 +1,8 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
 
-import {
-    describe,
-    it,
-    expect,
-    vi,
-    afterEach
-} from 'vitest';
+import { generateCharacter, rerollCharacter, characterTypes } from './characterGenerator';
 
-import {
-    generateCharacter,
-    rerollCharacter,
-    characterTypes
-} from './characterGenerator';
-
-import type {
-    RerollField
-} from './models/Card';
+import type { RerollField } from './models/Card';
 
 import { cardReferences } from './models/Card';
 import { entryWeight } from './weightedPick';
@@ -37,73 +24,50 @@ const fields: RerollField[] = [
 ];
 
 describe('Character generation', () => {
-    it.each(characterTypes)(
-        'generates a complete %s',
-        type => {
-            const card = generateCharacter(1, type);
+    it.each(characterTypes)('generates a complete %s', type => {
+        const card = generateCharacter(1, type);
 
-            expect(card.id).toBe(1);
-            expect(card.charType).toBe(type);
+        expect(card.id).toBe(1);
+        expect(card.charType).toBe(type);
 
-            for (const field of fields) {
-                const value = card[field];
+        for (const field of fields) {
+            const value = card[field];
 
-                expect(
-                    typeof value === 'string'
-                        ? value.trim()
-                        : value.text.trim()
-                ).not.toBe('');
-            }
+            expect(typeof value === 'string' ? value.trim() : value.text.trim()).not.toBe('');
         }
-    );
+    });
 });
 
 describe('Individual field re-roll', () => {
-    it.each(fields)(
-        'changes only %s',
-        field => {
-            const original = generateCharacter(1, 'Hero');
+    it.each(fields)('changes only %s', field => {
+        const original = generateCharacter(1, 'Hero');
 
-            const before = JSON.stringify(original);
+        const before = JSON.stringify(original);
 
-            const updated = rerollCharacter(
-                original,
-                field
-            );
+        const updated = rerollCharacter(original, field);
 
-            expect(updated).not.toBe(original);
+        expect(updated).not.toBe(original);
 
-            const originalValue = original[field];
-            const updatedValue = updated[field];
+        const originalValue = original[field];
+        const updatedValue = updated[field];
 
-            expect(
-                typeof updatedValue === 'string'
-                    ? updatedValue
-                    : updatedValue.text
-            ).not.toBe(
-                typeof originalValue === 'string'
-                    ? originalValue
-                    : originalValue.text
-            );
+        expect(typeof updatedValue === 'string' ? updatedValue : updatedValue.text).not.toBe(
+            typeof originalValue === 'string' ? originalValue : originalValue.text
+        );
 
-            for (const key of fields) {
-                if (key !== field) {
-                    expect(updated[key]).toBe(original[key]);
-                }
+        for (const key of fields) {
+            if (key !== field) {
+                expect(updated[key]).toBe(original[key]);
             }
-
-            expect(updated.id).toBe(original.id);
-            expect(updated.charType).toBe(original.charType);
-
-            expect(JSON.stringify(original)).toBe(before);
         }
-    );
 
-    it.each([
-        'background',
-        'goal',
-        'challenge'
-    ] as const)(
+        expect(updated.id).toBe(original.id);
+        expect(updated.charType).toBe(original.charType);
+
+        expect(JSON.stringify(original)).toBe(before);
+    });
+
+    it.each(['background', 'goal', 'challenge'] as const)(
         'retains character-type eligibility for %s',
         field => {
             for (const type of characterTypes) {
@@ -112,9 +76,7 @@ describe('Individual field re-roll', () => {
                 for (let i = 0; i < 20; i++) {
                     card = rerollCharacter(card, field);
 
-                    expect(
-                        entryWeight(card[field], type)
-                    ).toBeGreaterThan(0);
+                    expect(entryWeight(card[field], type)).toBeGreaterThan(0);
                 }
             }
         }
@@ -123,10 +85,7 @@ describe('Individual field re-roll', () => {
     it('preserves complete dataset metadata', () => {
         const original = generateCharacter(1, 'Villain');
 
-        const updated = rerollCharacter(
-            original,
-            'firstName'
-        );
+        const updated = rerollCharacter(original, 'firstName');
 
         expect(updated.background).toBe(original.background);
         expect(updated.goal).toBe(original.goal);
@@ -139,25 +98,17 @@ describe('Individual field re-roll', () => {
             ...generateCharacter(1, 'Character'),
             race: {
                 text: 'Test ancestry',
-                references: [
-                    { text: 'OLD-REFERENCE' }
-                ]
+                references: [{ text: 'OLD-REFERENCE' }]
             }
         };
 
-        expect(cardReferences(original))
-            .toContain('OLD-REFERENCE');
+        expect(cardReferences(original)).toContain('OLD-REFERENCE');
 
-        const updated = rerollCharacter(
-            original,
-            'race'
-        );
+        const updated = rerollCharacter(original, 'race');
 
-        expect(cardReferences(updated))
-            .not.toContain('OLD-REFERENCE');
+        expect(cardReferences(updated)).not.toContain('OLD-REFERENCE');
 
-        expect(cardReferences(original))
-            .toContain('OLD-REFERENCE');
+        expect(cardReferences(original)).toContain('OLD-REFERENCE');
     });
 
     it('deduplicates identical references', () => {
@@ -165,22 +116,15 @@ describe('Individual field re-roll', () => {
             ...generateCharacter(1, 'Character'),
             race: {
                 text: 'Test ancestry',
-                references: [
-                    { text: 'TEST-REFERENCE' }
-                ]
+                references: [{ text: 'TEST-REFERENCE' }]
             },
             charClass: {
                 text: 'Test class',
-                references: [
-                    { text: 'TEST-REFERENCE' }
-                ]
+                references: [{ text: 'TEST-REFERENCE' }]
             }
         };
 
-        expect(
-            cardReferences(card)
-                .split('TEST-REFERENCE').length - 1
-        ).toBe(1);
+        expect(cardReferences(card).split('TEST-REFERENCE').length - 1).toBe(1);
     });
 
     it('terminates when first-name generation repeats', () => {
@@ -188,10 +132,7 @@ describe('Individual field re-roll', () => {
 
         const original = generateCharacter(1, 'Character');
 
-        const updated = rerollCharacter(
-            original,
-            'firstName'
-        );
+        const updated = rerollCharacter(original, 'firstName');
 
         expect(updated.firstName).toBe(original.firstName);
     });

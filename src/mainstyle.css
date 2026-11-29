@@ -1,135 +1,135 @@
 body {
-  background-color: #A0C49D;
+    background-color: #a0c49d;
 }
 #root {
-  /* Phone */
-  position: relative;
-  min-height: 125vh;
+    /* Phone */
+    position: relative;
+    min-height: 125vh;
 }
 @media (min-width: 768px) {
-  #root {
-    /* Small Screen and up */
-    min-height: 100vh;
-  }
+    #root {
+        /* Small Screen and up */
+        min-height: 100vh;
+    }
 }
 .main {
-  padding-bottom: 45vh;
+    padding-bottom: 45vh;
 }
 @media (min-width: 480px) {
-  .main {
-    padding-bottom: 30vh;
-  }
+    .main {
+        padding-bottom: 30vh;
+    }
 }
 @media (min-width: 768px) {
-  .main {
-    padding-bottom: 25vh;
-  }
+    .main {
+        padding-bottom: 25vh;
+    }
 }
 @media (min-width: 2000px) {
-  .main {
-    padding-bottom: 15vh;
-  }
+    .main {
+        padding-bottom: 15vh;
+    }
 }
 .title {
-  color: #364734;
-  display: inline-flex;
-  align-content: center;
+    color: #364734;
+    display: inline-flex;
+    align-content: center;
 }
 .card {
-  max-width: 95%;
-  margin: 3%;
-  padding: 3%;
-  background-image: linear-gradient(to bottom right, #E1ECC8, #F7FFE5);
-  display: inline-block;
-  align-items: center;
+    max-width: 95%;
+    margin: 3%;
+    padding: 3%;
+    background-image: linear-gradient(to bottom right, #e1ecc8, #f7ffe5);
+    display: inline-block;
+    align-items: center;
 }
 .card .cardName {
-  width: 49%;
-  color: #364734;
-  display: inline-block;
-  margin: 0px;
+    width: 49%;
+    color: #364734;
+    display: inline-block;
+    margin: 0px;
 }
 .card .cardType {
-  width: 49%;
-  color: #364734;
-  text-align: right;
-  float: right;
-  margin: 0px;
+    width: 49%;
+    color: #364734;
+    text-align: right;
+    float: right;
+    margin: 0px;
 }
 .card p {
-  display: block;
-  color: #364734;
+    display: block;
+    color: #364734;
 }
 @media (min-width: 480px) {
-  .card {
-    max-width: 48%;
-    margin: 0.5%;
-    padding: 0.5%;
-  }
+    .card {
+        max-width: 48%;
+        margin: 0.5%;
+        padding: 0.5%;
+    }
 }
 @media (min-width: 800px) {
-  .card {
-    max-width: 31%;
-    margin: 0.5%;
-    padding: 0.5%;
-  }
+    .card {
+        max-width: 31%;
+        margin: 0.5%;
+        padding: 0.5%;
+    }
 }
 @media (min-width: 1200px) {
-  .card {
-    max-width: 24%;
-    margin: 0.25%;
-    padding: 0.25%;
-  }
+    .card {
+        max-width: 24%;
+        margin: 0.25%;
+        padding: 0.25%;
+    }
 }
 .charform {
-  padding-left: 0.5%;
-  margin-bottom: 0.5%;
-  color: #364734;
+    padding-left: 0.5%;
+    margin-bottom: 0.5%;
+    color: #364734;
 }
 .Logo {
-  width: 90px;
-  height: 75px;
+    width: 90px;
+    height: 75px;
 }
 footer {
-  position: absolute;
-  bottom: 0;
-  text-align: center;
-  width: 100%;
-  color: #364734;
-  font-size: 0.75em;
+    position: absolute;
+    bottom: 0;
+    text-align: center;
+    width: 100%;
+    color: #364734;
+    font-size: 0.75em;
 }
 @media (min-width: 1200px) {
-  footer {
-    font-size: 1em;
-  }
+    footer {
+        font-size: 1em;
+    }
 }
 
 .update-button {
-  margin-left: auto;
-  padding: 0.5rem 0.9rem;
-  background: #242424;
-  color: white;
-  border: 1px solid #d6a64c;
-  border-radius: 6px;
-  font: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
+    margin-left: auto;
+    padding: 0.5rem 0.9rem;
+    background: #242424;
+    color: white;
+    border: 1px solid #d6a64c;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
 }
 
 .update-button:hover {
-  background: #393939;
+    background: #393939;
 }
 
 .update-button:focus-visible {
-  outline: 2px solid #d6a64c;
-  outline-offset: 3px;
+    outline: 2px solid #d6a64c;
+    outline-offset: 3px;
 }
 
 .build-info {
-  margin-top: 1rem;
-  font-size: 0.75rem;
-  opacity: 0.65;
-  text-align: center;
+    margin-top: 1rem;
+    font-size: 0.75rem;
+    opacity: 0.65;
+    text-align: center;
 }
 
 /* Individual NPC field controls */
@@ -146,7 +146,7 @@ footer {
 .cardHeader {
     padding-bottom: 8px;
     margin-bottom: 8px;
-    border-bottom: 1px solid #A0C49D;
+    border-bottom: 1px solid #a0c49d;
 }
 
 .card .cardName {
@@ -166,7 +166,7 @@ footer {
     text-align: left;
     font-size: 0.8em;
     font-weight: normal;
-    color: #52684D;
+    color: #52684d;
 }
 
 .card .cardIdentity,
@@ -197,7 +197,7 @@ footer {
     border: 0;
     border-radius: 4px;
     background: transparent;
-    color: #52684D;
+    color: #52684d;
     font-size: 0.85rem;
     font-weight: bold;
     line-height: 1;
@@ -205,16 +205,16 @@ footer {
 }
 
 .reroll-button::before {
-    content: "↻";
+    content: '↻';
 }
 
 .reroll-button:hover {
-    background: #C4D7B2;
+    background: #c4d7b2;
     color: #364734;
 }
 
 .reroll-button:active {
-    background: #A0C49D;
+    background: #a0c49d;
 }
 
 .reroll-button:focus-visible {
@@ -225,7 +225,7 @@ footer {
 .card .cardReferences {
     font-size: 0.8em;
     line-height: 1.4;
-    border-top: 1px solid #A0C49D;
+    border-top: 1px solid #a0c49d;
     padding-top: 8px;
     margin: 10px 0 0;
 }
@@ -257,7 +257,7 @@ footer {
     border: 1px solid transparent;
     border-radius: 4px;
     background: transparent;
-    color: #52684D;
+    color: #52684d;
     cursor: pointer;
 }
 
@@ -272,13 +272,13 @@ footer {
 }
 
 .card-action:hover {
-    background: #C4D7B2;
+    background: #c4d7b2;
     color: #364734;
 }
 
 .delete-action:hover {
-    background: #F1D6CE;
-    color: #8B3028;
+    background: #f1d6ce;
+    color: #8b3028;
 }
 
 .card-action:focus-visible {
@@ -310,7 +310,7 @@ footer {
     padding: 10px 14px;
     border-radius: 6px;
     background: #364734;
-    color: #FFFFFF;
+    color: #ffffff;
     box-shadow: 0 3px 12px #0003;
     z-index: 1000;
     font-size: 0.9rem;
@@ -319,17 +319,17 @@ footer {
 .undo-notification button {
     min-height: 32px;
     padding: 4px 10px;
-    border: 1px solid #E1ECC8;
+    border: 1px solid #e1ecc8;
     border-radius: 4px;
     background: transparent;
-    color: #FFFFFF;
+    color: #ffffff;
     font: inherit;
     font-weight: bold;
     cursor: pointer;
 }
 
 .undo-notification button:hover {
-    background: #52684D;
+    background: #52684d;
 }
 
 .undo-notification .undo-dismiss {

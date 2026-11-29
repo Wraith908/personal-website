@@ -1,4 +1,3 @@
-
 import fs from 'node:fs';
 
 const datasets = {
@@ -22,10 +21,7 @@ function canonicalise(value: unknown): unknown {
         return Object.fromEntries(
             Object.keys(object)
                 .sort()
-                .map(key => [
-                    key,
-                    canonicalise(object[key])
-                ])
+                .map(key => [key, canonicalise(object[key])])
         );
     }
 
@@ -37,9 +33,7 @@ let totalDuplicates = 0;
 for (const [name, key] of Object.entries(datasets)) {
     const path = `src/data/${name}.json`;
 
-    const root = JSON.parse(
-        fs.readFileSync(path, 'utf8')
-    );
+    const root = JSON.parse(fs.readFileSync(path, 'utf8'));
 
     const entries: unknown[] = root[key];
 
@@ -51,17 +45,12 @@ for (const [name, key] of Object.entries(datasets)) {
     let duplicates = 0;
 
     entries.forEach((entry, index) => {
-        const fingerprint = JSON.stringify(
-            canonicalise(entry)
-        );
+        const fingerprint = JSON.stringify(canonicalise(entry));
 
         const previous = seen.get(fingerprint);
 
         if (previous !== undefined) {
-            console.error(
-                `${path}: duplicate entries ` +
-                `${previous + 1} and ${index + 1}`
-            );
+            console.error(`${path}: duplicate entries ` + `${previous + 1} and ${index + 1}`);
 
             console.error(JSON.stringify(entry));
 
@@ -79,7 +68,5 @@ for (const [name, key] of Object.entries(datasets)) {
 console.log(`\nTotal duplicates: ${totalDuplicates}`);
 
 if (totalDuplicates > 0) {
-    console.warn(
-        `WARNING: ${totalDuplicates} duplicate entries found.`
-    );
+    console.warn(`WARNING: ${totalDuplicates} duplicate entries found.`);
 }

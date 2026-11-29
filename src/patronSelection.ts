@@ -1,37 +1,44 @@
-import type {
-    PatronEntry,
-    PatronCategory
-} from './models/DataEntry';
+import type { PatronEntry, PatronCategory } from './models/DataEntry';
 
-type AlignmentGroup =
-    'good' | 'neutral' | 'evil' | 'unknown';
+type AlignmentGroup = 'good' | 'neutral' | 'evil' | 'unknown';
 
-type AlignmentProfile =
-    Record<AlignmentGroup, number>;
+type AlignmentProfile = Record<AlignmentGroup, number>;
 
 const alignmentProfiles: Record<string, AlignmentProfile> = {
     Character: {
-        good: 25, neutral: 25, evil: 25, unknown: 25
+        good: 25,
+        neutral: 25,
+        evil: 25,
+        unknown: 25
     },
     Hero: {
-        good: 62, neutral: 17, evil: 3, unknown: 18
+        good: 62,
+        neutral: 17,
+        evil: 3,
+        unknown: 18
     },
     Villain: {
-        good: 2, neutral: 15, evil: 67, unknown: 16
+        good: 2,
+        neutral: 15,
+        evil: 67,
+        unknown: 16
     },
     Lackey: {
-        good: 7, neutral: 22, evil: 50, unknown: 21
+        good: 7,
+        neutral: 22,
+        evil: 50,
+        unknown: 21
     },
     Sidekick: {
-        good: 35, neutral: 25, evil: 15, unknown: 25
+        good: 35,
+        neutral: 25,
+        evil: 15,
+        unknown: 25
     }
 };
 
-export function alignmentGroup(
-    patron: PatronEntry
-): AlignmentGroup {
-    const alignment =
-        patron.alignment?.trim().toUpperCase();
+export function alignmentGroup(patron: PatronEntry): AlignmentGroup {
+    const alignment = patron.alignment?.trim().toUpperCase();
 
     switch (alignment) {
         case 'LG':
@@ -59,28 +66,26 @@ export function alignmentGroup(
 // Explicit category overrides take precedence.
 // These mappings retain the original type descriptions.
 const namedCategories: Record<string, PatronCategory> = {
-    'lolth': 'deity',
-    'blibdoolpoolp': 'deity',
-    'maglubiyet': 'deity',
-    'dendar': 'elder-evil',
-    'meershaulk': 'deity',
-    'sseth': 'deity',
+    lolth: 'deity',
+    blibdoolpoolp: 'deity',
+    maglubiyet: 'deity',
+    dendar: 'elder-evil',
+    meershaulk: 'deity',
+    sseth: 'deity',
     'queen titania': 'fey',
     'queen of air and darkness': 'fey',
     'strahd von zarovich': 'undead',
-    'xanathar': 'aberration',
-    'acererak': 'undead',
-    'kas': 'undead',
-    'primus': 'legendary',
-    'kolyarut': 'legendary',
+    xanathar: 'aberration',
+    acererak: 'undead',
+    kas: 'undead',
+    primus: 'legendary',
+    kolyarut: 'legendary',
     'lady of pain': 'legendary',
     'zaerith menyar-ag-gith': 'legendary',
     'amlaruil moonflower': 'legendary'
 };
 
-export function patronCategory(
-    patron: PatronEntry
-): PatronCategory {
+export function patronCategory(patron: PatronEntry): PatronCategory {
     if (patron.category) {
         return patron.category;
     }
@@ -96,59 +101,55 @@ export function patronCategory(
         return namedCategories[name];
     }
 
-    const description =
-        type === 'patron' || !type ? name : type;
+    const description = type === 'patron' || !type ? name : type;
 
-    if (/dracolich|lich\b|vampire|undead/.test(description))
-        return 'undead';
+    if (/dracolich|lich\b|vampire|undead/.test(description)) return 'undead';
 
-    if (/archduke|archduchess|duke of|duchess of|devil|demon|fiend|succubus|incubus|yugoloth/.test(description))
+    if (
+        /archduke|archduchess|duke of|duchess of|devil|demon|fiend|succubus|incubus|yugoloth/.test(
+            description
+        )
+    )
         return 'fiend';
 
-    if (/elder evil|chained god/.test(description))
-        return 'elder-evil';
+    if (/elder evil|chained god/.test(description)) return 'elder-evil';
 
-    if (/genie|djinni|efreet|marid|dao\b/.test(description))
-        return 'genie';
+    if (/genie|djinni|efreet|marid|dao\b/.test(description)) return 'genie';
 
-    if (/elemental/.test(description))
-        return 'elemental';
+    if (/elemental/.test(description)) return 'elemental';
 
-    if (/dragon|greatwyrm/.test(description))
-        return 'dragon';
+    if (/dragon|greatwyrm/.test(description)) return 'dragon';
 
-    if (/archfey|fey\b|hag\b|summer queen|gloaming queen/.test(description))
-        return 'fey';
+    if (/archfey|fey\b|hag\b|summer queen|gloaming queen/.test(description)) return 'fey';
 
     if (/angel|deva\b|planetar|solar\b|celestial|ki-rin|unicorn/.test(description))
         return 'celestial';
 
-    if (/beholder|aboleth|morkoth|mind flayer|aberration/.test(description))
-        return 'aberration';
+    if (/beholder|aboleth|morkoth|mind flayer|aberration/.test(description)) return 'aberration';
 
-    if (/legendary mage|wizard|archmage/.test(description))
-        return 'mage';
+    if (/legendary mage|wizard|archmage/.test(description)) return 'mage';
 
-    if (/artificer|alchemist/.test(description))
-        return 'artisan';
+    if (/artificer|alchemist/.test(description)) return 'artisan';
 
-    if (/legendary|ancient elf|ancient dwarf|warlord/.test(description))
-        return 'legendary';
+    if (/legendary|ancient elf|ancient dwarf|warlord/.test(description)) return 'legendary';
 
-    if (/^(nature|the sun|the moon|mother earth|the sea)$/.test(name))
-        return 'nature';
+    if (/^(nature|the sun|the moon|mother earth|the sea)$/.test(name)) return 'nature';
 
     return 'unknown';
 }
 
-const classPreferences: Record<
-    string, PatronCategory[]
-> = {
+const classPreferences: Record<string, PatronCategory[]> = {
     cleric: ['deity', 'demigod', 'celestial'],
     paladin: ['deity', 'celestial', 'faction'],
     warlock: [
-        'fiend', 'fey', 'celestial', 'elder-evil',
-        'aberration', 'undead', 'genie', 'elemental'
+        'fiend',
+        'fey',
+        'celestial',
+        'elder-evil',
+        'aberration',
+        'undead',
+        'genie',
+        'elemental'
     ],
     druid: ['nature', 'fey', 'elemental'],
     ranger: ['nature', 'faction', 'fey'],
@@ -162,9 +163,7 @@ const classPreferences: Record<
     monk: ['legendary', 'deity', 'faction']
 };
 
-const warlockPreferences: Record<
-    string, PatronCategory[]
-> = {
+const warlockPreferences: Record<string, PatronCategory[]> = {
     archfey: ['fey'],
     fiend: ['fiend'],
     'great old one': ['elder-evil', 'aberration'],
@@ -175,15 +174,12 @@ const warlockPreferences: Record<
     fathomless: ['aberration', 'elemental']
 };
 
-function warlockCategories(
-    className: string
-): PatronCategory[] | undefined {
+function warlockCategories(className: string): PatronCategory[] | undefined {
     const name = className.toLowerCase();
 
     if (!/\bwarlock\b/.test(name)) return undefined;
 
-    for (const [subclass, categories] of
-        Object.entries(warlockPreferences)) {
+    for (const [subclass, categories] of Object.entries(warlockPreferences)) {
         if (name.includes(subclass)) {
             return categories;
         }
@@ -192,10 +188,7 @@ function warlockCategories(
     return undefined;
 }
 
-export function compatibilityWeight(
-    patron: PatronEntry,
-    className: string
-): number {
+export function compatibilityWeight(patron: PatronEntry, className: string): number {
     const name = className.toLowerCase();
     const category = patronCategory(patron);
 
@@ -207,16 +200,11 @@ export function compatibilityWeight(
         return 0.15;
     }
 
-    for (const [baseClass, categories] of
-        Object.entries(classPreferences)) {
-        const pattern = new RegExp(
-            `\\b${baseClass}\\b`
-        );
+    for (const [baseClass, categories] of Object.entries(classPreferences)) {
+        const pattern = new RegExp(`\\b${baseClass}\\b`);
 
         if (pattern.test(name)) {
-            return categories.includes(category)
-                ? 3
-                : 1;
+            return categories.includes(category) ? 3 : 1;
         }
     }
 
@@ -228,14 +216,15 @@ export function patronWeights(
     charType: string,
     className: string
 ): number[] {
-    const profile =
-        alignmentProfiles[charType] ??
-        alignmentProfiles.Character;
+    const profile = alignmentProfiles[charType] ?? alignmentProfiles.Character;
 
     const groups = patrons.map(alignmentGroup);
 
     const counts: AlignmentProfile = {
-        good: 0, neutral: 0, evil: 0, unknown: 0
+        good: 0,
+        neutral: 0,
+        evil: 0,
+        unknown: 0
     };
 
     for (const group of groups) {
@@ -245,11 +234,9 @@ export function patronWeights(
     return patrons.map((patron, index) => {
         const group = groups[index];
 
-        const alignmentWeight =
-            profile[group] / counts[group];
+        const alignmentWeight = profile[group] / counts[group];
 
-        return alignmentWeight *
-            compatibilityWeight(patron, className);
+        return alignmentWeight * compatibilityWeight(patron, className);
     });
 }
 
@@ -263,21 +250,13 @@ export function pickPatron(
         throw new Error('No patrons available');
     }
 
-    const alternatives = patrons.filter(
-        patron => patron.text !== excludeText
-    );
+    const alternatives = patrons.filter(patron => patron.text !== excludeText);
 
-    const candidates = alternatives.length
-        ? alternatives
-        : patrons;
+    const candidates = alternatives.length ? alternatives : patrons;
 
-    const weights = patronWeights(
-        candidates, charType, className
-    );
+    const weights = patronWeights(candidates, charType, className);
 
-    const total = weights.reduce(
-        (sum, weight) => sum + weight, 0
-    );
+    const total = weights.reduce((sum, weight) => sum + weight, 0);
 
     let roll = Math.random() * total;
 
@@ -294,10 +273,7 @@ export function pickPatron(
 
 // Returns the sentence prefix, keeping the patron
 // name separate for the individual re-roll control.
-export function patronPrefix(
-    patron: PatronEntry,
-    className: string
-): string {
+export function patronPrefix(patron: PatronEntry, className: string): string {
     const category = patronCategory(patron);
     const subclass = warlockCategories(className);
 

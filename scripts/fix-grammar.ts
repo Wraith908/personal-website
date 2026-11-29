@@ -1,10 +1,10 @@
-
 import fs from 'node:fs';
 
 const apply = process.argv.includes('--apply');
 
 function normalise(text: string): string {
-    return text.trim()
+    return text
+        .trim()
         .replace(/[.!?]+$/, '')
         .replace(/^is\b/i, 'are')
         .replace(/^was\b/i, 'were')
@@ -24,15 +24,12 @@ for (const name of ['goal', 'challenge']) {
         let entry: unknown;
 
         try {
-            entry = JSON.parse(
-                line.trim().replace(/,$/, '')
-            );
+            entry = JSON.parse(line.trim().replace(/,$/, ''));
         } catch {
             return line;
         }
 
-        if (!Array.isArray(entry) ||
-            typeof entry[0] !== 'string') {
+        if (!Array.isArray(entry) || typeof entry[0] !== 'string') {
             return line;
         }
 

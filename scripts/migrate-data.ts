@@ -1,9 +1,5 @@
-
 import fs from 'node:fs';
-import type {
-    DataEntry,
-    PatronEntry
-} from '../src/models/DataEntry.ts';
+import type { DataEntry, PatronEntry } from '../src/models/DataEntry.ts';
 
 const apply = process.argv.includes('--apply');
 
@@ -18,11 +14,7 @@ const datasets = {
 
 type Dataset = keyof typeof datasets;
 
-function convert(
-    name: Dataset,
-    row: unknown
-): DataEntry | PatronEntry | null {
-
+function convert(name: Dataset, row: unknown): DataEntry | PatronEntry | null {
     if (name === 'background') {
         if (typeof row !== 'string' || !row.trim()) {
             throw new Error('Invalid background entry');
@@ -37,14 +29,8 @@ function convert(
         return null;
     }
 
-    if (
-        !Array.isArray(row) ||
-        !row.every(value => typeof value === 'string') ||
-        !row[0]?.trim()
-    ) {
-        throw new Error(
-            `Unexpected entry: ${JSON.stringify(row)}`
-        );
+    if (!Array.isArray(row) || !row.every(value => typeof value === 'string') || !row[0]?.trim()) {
+        throw new Error(`Unexpected entry: ${JSON.stringify(row)}`);
     }
 
     const [text, second, third, fourth] = row;
@@ -53,28 +39,21 @@ function convert(
         case 'race':
         case 'class': {
             const valid =
-                row.length === 2 ||
-                (
-                    name === 'class' &&
-                    row.length === 3 &&
-                    third === 'NPC'
-                );
+                row.length === 2 || (name === 'class' && row.length === 3 && third === 'NPC');
 
             if (!valid) {
-                throw new Error(
-                    `Unexpected reference: ${JSON.stringify(row)}`
-                );
+                throw new Error(`Unexpected reference: ${JSON.stringify(row)}`);
             }
 
             const entry: DataEntry = { text };
 
             if (second) {
-                entry.references = [{
-                    text: second,
-                    ...(third === 'NPC'
-                        ? { type: 'statblock' as const }
-                        : {})
-                }];
+                entry.references = [
+                    {
+                        text: second,
+                        ...(third === 'NPC' ? { type: 'statblock' as const } : {})
+                    }
+                ];
             }
 
             return entry;
@@ -83,25 +62,19 @@ function convert(
         case 'goal':
         case 'challenge': {
             if (row.length !== 3) {
-                throw new Error(
-                    `Unexpected relationship: ${JSON.stringify(row)}`
-                );
+                throw new Error(`Unexpected relationship: ${JSON.stringify(row)}`);
             }
 
             const entry: DataEntry = { text };
 
             if (second || third) {
                 entry.relationship = {
-                    ...(second
-                        ? { connector: second }
-                        : {}),
+                    ...(second ? { connector: second } : {}),
                     targets: third
                         .split(/,|\s+or\s+/i)
                         .map(value => value.trim().toLowerCase())
                         .filter(Boolean),
-                    ...(third
-                        ? { originalTargets: third }
-                        : {})
+                    ...(third ? { originalTargets: third } : {})
                 };
             }
 
@@ -110,9 +83,7 @@ function convert(
 
         case 'patron': {
             if (row.length < 3 || row.length > 4) {
-                throw new Error(
-                    `Unexpected patron: ${JSON.stringify(row)}`
-                );
+                throw new Error(`Unexpected patron: ${JSON.stringify(row)}`);
             }
 
             return {
@@ -134,9 +105,7 @@ for (const name of Object.keys(datasets) as Dataset[]) {
     const path = `src/data/${name}.json`;
     const key = datasets[name];
 
-    const original = JSON.parse(
-        fs.readFileSync(path, 'utf8')
-    );
+    const original = JSON.parse(fs.readFileSync(path, 'utf8'));
 
     const rows: unknown[] = original[key];
 
@@ -157,14 +126,12 @@ for (const name of Object.keys(datasets) as Dataset[]) {
             if (entry !== null) {
                 converted.push(entry);
             } else {
-                console.log(
-                    `${name}: removed empty entry at index ${index}`
-                );
+                console.log(`${name}: removed empty entry at index ${index}`);
             }
         } catch (error) {
-            throw new Error(
-                `${path}, entry ${index}: ${String(error)}`
-            );
+            throw new Error(`${path}, entry ${index}: ${String(error)}`, {
+                cause: error
+            });
         }
     });
 
@@ -174,9 +141,7 @@ for (const name of Object.keys(datasets) as Dataset[]) {
         const key = JSON.stringify(entry);
 
         if (seen.has(key)) {
-            console.warn(
-                `Duplicate after migration: ${name}: ${key}`
-            );
+            console.warn(`Duplicate after migration: ${name}: ${key}`);
         }
 
         seen.add(key);
@@ -185,9 +150,7 @@ for (const name of Object.keys(datasets) as Dataset[]) {
     const content = [
         '{',
         `    "${key}": [`,
-        converted
-            .map(entry => `        ${JSON.stringify(entry)}`)
-            .join(',\n'),
+        converted.map(entry => `        ${JSON.stringify(entry)}`).join(',\n'),
         '    ]',
         '}',
         ''
@@ -195,9 +158,7 @@ for (const name of Object.keys(datasets) as Dataset[]) {
 
     pending.push({ path, content });
 
-    console.log(
-        `${name}: ${rows.length} -> ${converted.length} entries`
-    );
+    console.log(`${name}: ${rows.length} -> ${converted.length} entries`);
 
     console.log('Sample:', JSON.stringify(converted[0]));
 }
@@ -209,8 +170,4 @@ if (apply) {
     }
 }
 
-console.log(
-    apply
-        ? '\nMigration complete.'
-        : '\nPreview complete. No files modified.'
-);
+console.log(apply ? '\nMigration complete.' : '\nPreview complete. No files modified.');

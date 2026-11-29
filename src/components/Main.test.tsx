@@ -1,24 +1,12 @@
-
 // @vitest-environment jsdom
 
 import '@testing-library/jest-dom/vitest';
 
-import {
-    render,
-    screen,
-    within,
-    cleanup
-} from '@testing-library/react';
+import { render, screen, within, cleanup } from '@testing-library/react';
 
 import userEvent from '@testing-library/user-event';
 
-import {
-    describe,
-    it,
-    expect,
-    vi,
-    afterEach
-} from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 
 import Main from './Main';
 
@@ -53,19 +41,13 @@ describe('NPCinator main screen', () => {
     it('starts without generated cards', () => {
         render(<Main />);
 
-        expect(
-            screen.getByText(
-                'Make a character by pressing the button'
-            )
-        ).toBeInTheDocument();
+        expect(screen.getByText('Make a character by pressing the button')).toBeInTheDocument();
     });
 
     it('defaults to Character', () => {
         render(<Main />);
 
-        expect(
-            screen.getByRole('combobox')
-        ).toHaveValue('Character');
+        expect(screen.getByRole('combobox')).toHaveValue('Character');
     });
 
     it('offers all supported character types', () => {
@@ -77,62 +59,43 @@ describe('NPCinator main screen', () => {
             within(selector)
                 .getAllByRole('option')
                 .map(option => option.textContent)
-        ).toEqual([
-            'Character',
-            'Villain',
-            'Lackey',
-            'Hero',
-            'Sidekick'
-        ]);
+        ).toEqual(['Character', 'Villain', 'Lackey', 'Hero', 'Sidekick']);
     });
 
-    it.each([
-        'Character',
-        'Villain',
-        'Lackey',
-        'Hero',
-        'Sidekick'
-    ])('generates a complete %s card', async type => {
-        const interaction = userEvent.setup();
+    it.each(['Character', 'Villain', 'Lackey', 'Hero', 'Sidekick'])(
+        'generates a complete %s card',
+        async type => {
+            const interaction = userEvent.setup();
 
-        const { container } = render(<Main />);
+            const { container } = render(<Main />);
 
-        await interaction.selectOptions(
-            screen.getByRole('combobox'),
-            type
-        );
+            await interaction.selectOptions(screen.getByRole('combobox'), type);
 
-        await interaction.click(
-            screen.getByRole('button', {
-                name: 'Go'
-            })
-        );
+            await interaction.click(
+                screen.getByRole('button', {
+                    name: 'Go'
+                })
+            );
 
-        const cards = container.querySelectorAll('.card');
+            const cards = container.querySelectorAll('.card');
 
-        expect(cards).toHaveLength(1);
+            expect(cards).toHaveLength(1);
 
-        const card = cards[0] as HTMLElement;
+            const card = cards[0] as HTMLElement;
 
-        expect(
-            card.querySelector('.cardType')
-        ).toHaveTextContent(type);
+            expect(card.querySelector('.cardType')).toHaveTextContent(type);
 
-        expect(
-            card.querySelector('.cardName')
-                ?.textContent?.trim()
-        ).toBeTruthy();
+            expect(card.querySelector('.cardName')?.textContent?.trim()).toBeTruthy();
 
-        expect(
-            within(card).getByText(/References:/)
-        ).toBeInTheDocument();
+            expect(within(card).getByText(/References:/)).toBeInTheDocument();
 
-        expect(card).toHaveTextContent('They were');
-        const patron = card.querySelector('[data-field="patron"]');
+            expect(card).toHaveTextContent('They were');
+            const patron = card.querySelector('[data-field="patron"]');
 
-        expect(patron).toBeInTheDocument();
-        expect(patron?.textContent?.trim()).toBeTruthy();
-    });
+            expect(patron).toBeInTheDocument();
+            expect(patron?.textContent?.trim()).toBeTruthy();
+        }
+    );
 
     it('preserves existing cards when generating another', async () => {
         const interaction = userEvent.setup();
@@ -145,13 +108,9 @@ describe('NPCinator main screen', () => {
 
         await interaction.click(generate);
 
-        const original = container
-            .querySelector('.card')?.textContent;
+        const original = container.querySelector('.card')?.textContent;
 
-        await interaction.selectOptions(
-            screen.getByRole('combobox'),
-            'Villain'
-        );
+        await interaction.selectOptions(screen.getByRole('combobox'), 'Villain');
 
         await interaction.click(generate);
 
@@ -160,12 +119,9 @@ describe('NPCinator main screen', () => {
         expect(cards).toHaveLength(2);
         expect(cards[1].textContent).toBe(original);
 
-        expect(
-            cards[0].querySelector('.cardType')
-        ).toHaveTextContent('Villain');
+        expect(cards[0].querySelector('.cardType')).toHaveTextContent('Villain');
     });
 });
-
 
 describe('NPC field re-roll controls', () => {
     const fields = [
@@ -180,86 +136,62 @@ describe('NPC field re-roll controls', () => {
         ['patron', 'patron']
     ] as const;
 
-    it.each(fields)(
-        'independently re-rolls %s',
-        async (field, label) => {
-            const interaction = userEvent.setup();
+    it.each(fields)('independently re-rolls %s', async (field, label) => {
+        const interaction = userEvent.setup();
 
-            const { container } = render(<Main />);
+        const { container } = render(<Main />);
 
-            const generate = screen.getByRole('button', {
-                name: 'Go'
-            });
+        const generate = screen.getByRole('button', {
+            name: 'Go'
+        });
 
-            await interaction.click(generate);
-            await interaction.click(generate);
+        await interaction.click(generate);
+        await interaction.click(generate);
 
-            const cards = container.querySelectorAll('.card');
+        const cards = container.querySelectorAll('.card');
 
-            const target = cards[0] as HTMLElement;
-            const other = cards[1] as HTMLElement;
+        const target = cards[0] as HTMLElement;
+        const other = cards[1] as HTMLElement;
 
-            const otherBefore = other.textContent;
+        const otherBefore = other.textContent;
 
-            const before = Object.fromEntries(
-                fields.map(([key]) => [
-                    key,
-                    target.querySelector(
-                        `[data-field="${key}"]`
-                    )?.textContent
-                ])
-            );
+        const before = Object.fromEntries(
+            fields.map(([key]) => [key, target.querySelector(`[data-field="${key}"]`)?.textContent])
+        );
 
-            await interaction.click(
-                within(target).getByRole('button', {
-                    name: `Re-roll ${label}`
-                })
-            );
+        await interaction.click(
+            within(target).getByRole('button', {
+                name: `Re-roll ${label}`
+            })
+        );
 
-            const updated = container
-                .querySelectorAll('.card')[0];
+        const updated = container.querySelectorAll('.card')[0];
 
-            for (const [key] of fields) {
-                const value = updated.querySelector(
-                    `[data-field="${key}"]`
-                )?.textContent;
+        for (const [key] of fields) {
+            const value = updated.querySelector(`[data-field="${key}"]`)?.textContent;
 
-                if (key === field) {
-                    expect(value).not.toBe(before[key]);
-                } else {
-                    expect(value).toBe(before[key]);
-                }
+            if (key === field) {
+                expect(value).not.toBe(before[key]);
+            } else {
+                expect(value).toBe(before[key]);
             }
-
-            expect(
-                container.querySelectorAll('.card')[1]
-                    .textContent
-            ).toBe(otherBefore);
-
-            expect(
-                container.querySelectorAll('.card')
-            ).toHaveLength(2);
         }
-    );
+
+        expect(container.querySelectorAll('.card')[1].textContent).toBe(otherBefore);
+
+        expect(container.querySelectorAll('.card')).toHaveLength(2);
+    });
 
     it('preserves the original character type', async () => {
         const interaction = userEvent.setup();
 
         const { container } = render(<Main />);
 
-        await interaction.selectOptions(
-            screen.getByRole('combobox'),
-            'Hero'
-        );
+        await interaction.selectOptions(screen.getByRole('combobox'), 'Hero');
 
-        await interaction.click(
-            screen.getByRole('button', { name: 'Go' })
-        );
+        await interaction.click(screen.getByRole('button', { name: 'Go' }));
 
-        await interaction.selectOptions(
-            screen.getByRole('combobox'),
-            'Villain'
-        );
+        await interaction.selectOptions(screen.getByRole('combobox'), 'Villain');
 
         await interaction.click(
             screen.getByRole('button', {
@@ -267,9 +199,7 @@ describe('NPC field re-roll controls', () => {
             })
         );
 
-        expect(
-            container.querySelector('.cardType')
-        ).toHaveTextContent('Hero');
+        expect(container.querySelector('.cardType')).toHaveTextContent('Hero');
     });
 });
 describe('NPC card management', () => {
@@ -284,9 +214,7 @@ describe('NPC card management', () => {
             })
         );
 
-        const card = container.querySelector(
-            '.card'
-        ) as HTMLElement;
+        const card = container.querySelector('.card') as HTMLElement;
 
         await interaction.click(
             within(card).getByRole('button', {
@@ -294,9 +222,7 @@ describe('NPC card management', () => {
             })
         );
 
-        const goal = card.querySelector(
-            '[data-field="goal"]'
-        )?.textContent;
+        const goal = card.querySelector('[data-field="goal"]')?.textContent;
 
         await interaction.click(
             within(card).getByRole('button', {
@@ -304,12 +230,9 @@ describe('NPC card management', () => {
             })
         );
 
-        expect(
-            await within(card).findByText('✓ Copied')
-        ).toBeInTheDocument();
+        expect(await within(card).findByText('✓ Copied')).toBeInTheDocument();
 
-        const clipboard =
-            await navigator.clipboard.readText();
+        const clipboard = await navigator.clipboard.readText();
 
         expect(clipboard).toContain(goal);
         expect(clipboard).not.toContain('Copy NPC');
@@ -319,10 +242,7 @@ describe('NPC card management', () => {
     it('reports clipboard failures', async () => {
         const interaction = userEvent.setup();
 
-        vi.spyOn(
-            navigator.clipboard,
-            'writeText'
-        ).mockRejectedValueOnce(
+        vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(
             new Error('Permission denied')
         );
 
@@ -340,9 +260,7 @@ describe('NPC card management', () => {
             })
         );
 
-        expect(
-            await screen.findByText(/Copy failed/)
-        ).toBeInTheDocument();
+        expect(await screen.findByText(/Copy failed/)).toBeInTheDocument();
     });
 
     it('deletes only the selected NPC', async () => {
@@ -362,20 +280,14 @@ describe('NPC card management', () => {
         const remaining = cards[1].textContent;
 
         await interaction.click(
-            within(cards[0] as HTMLElement)
-                .getByRole('button', {
-                    name: 'Delete NPC'
-                })
+            within(cards[0] as HTMLElement).getByRole('button', {
+                name: 'Delete NPC'
+            })
         );
 
-        expect(
-            container.querySelectorAll('.card')
-        ).toHaveLength(1);
+        expect(container.querySelectorAll('.card')).toHaveLength(1);
 
-        expect(
-            container.querySelector('.card')
-                ?.textContent
-        ).toBe(remaining);
+        expect(container.querySelector('.card')?.textContent).toBe(remaining);
     });
 
     it('restores the deleted NPC in its original position', async () => {
@@ -393,14 +305,12 @@ describe('NPC card management', () => {
 
         const cards = container.querySelectorAll('.card');
 
-        const original = Array.from(cards)
-            .map(card => card.textContent);
+        const original = Array.from(cards).map(card => card.textContent);
 
         await interaction.click(
-            within(cards[1] as HTMLElement)
-                .getByRole('button', {
-                    name: 'Delete NPC'
-                })
+            within(cards[1] as HTMLElement).getByRole('button', {
+                name: 'Delete NPC'
+            })
         );
 
         await interaction.click(
@@ -410,9 +320,7 @@ describe('NPC card management', () => {
         );
 
         expect(
-            Array.from(
-                container.querySelectorAll('.card')
-            ).map(card => card.textContent)
+            Array.from(container.querySelectorAll('.card')).map(card => card.textContent)
         ).toEqual(original);
     });
 
@@ -433,9 +341,7 @@ describe('NPC card management', () => {
             })
         );
 
-        expect(
-            container.querySelectorAll('.card')
-        ).toHaveLength(0);
+        expect(container.querySelectorAll('.card')).toHaveLength(0);
 
         await interaction.click(
             screen.getByRole('button', {
@@ -443,9 +349,7 @@ describe('NPC card management', () => {
             })
         );
 
-        expect(
-            container.querySelectorAll('.card')
-        ).toHaveLength(1);
+        expect(container.querySelectorAll('.card')).toHaveLength(1);
     });
 
     it('can dismiss the undo notification', async () => {

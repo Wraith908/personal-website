@@ -1,12 +1,6 @@
-import {
-    describe,
-    it,
-    expect
-} from 'vitest';
+import { describe, it, expect } from 'vitest';
 
-import {
-    cardToText
-} from './Card';
+import { cardToText } from './Card';
 
 import type { Card } from './Card';
 
@@ -42,12 +36,12 @@ describe('NPC clipboard formatting', () => {
     it('formats the complete NPC as plain text', () => {
         expect(cardToText(character)).toBe(
             'Aumorf Pascal — Villain\n\n' +
-            'A masculine Gold Dragonborn and Druid.\n\n' +
-            'They were a ringleader. ' +
-            'They are seeking immortality. ' +
-            'They fear the number 8. ' +
-            'They follow Charmalaine.\n\n' +
-            'References: PHB p.32 PHB p.65'
+                'A masculine Gold Dragonborn and Druid.\n\n' +
+                'They were a ringleader. ' +
+                'They are seeking immortality. ' +
+                'They fear the number 8. ' +
+                'They follow Charmalaine.\n\n' +
+                'References: PHB p.32 PHB p.65'
         );
     });
 
@@ -59,11 +53,9 @@ describe('NPC clipboard formatting', () => {
             }
         };
 
-        expect(cardToText(updated))
-            .toContain('They are seeking redemption.');
+        expect(cardToText(updated)).toContain('They are seeking redemption.');
 
-        expect(cardToText(updated))
-            .not.toContain('seeking immortality');
+        expect(cardToText(updated)).not.toContain('seeking immortality');
     });
 
     it('does not duplicate punctuation', () => {
@@ -74,8 +66,7 @@ describe('NPC clipboard formatting', () => {
             }
         };
 
-        expect(cardToText(updated))
-            .not.toContain('..');
+        expect(cardToText(updated)).not.toContain('..');
     });
 
     it('omits an empty references section', () => {
@@ -85,8 +76,7 @@ describe('NPC clipboard formatting', () => {
             charClass: { text: 'Druid' }
         };
 
-        expect(cardToText(updated))
-            .not.toContain('References:');
+        expect(cardToText(updated)).not.toContain('References:');
     });
 
     it('excludes interface controls', () => {

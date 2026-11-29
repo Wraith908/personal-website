@@ -1,16 +1,6 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
 
-import {
-    describe,
-    it,
-    expect,
-    vi,
-    afterEach
-} from 'vitest';
-
-import {
-    entryWeight,
-    weightedPick
-} from './weightedPick';
+import { entryWeight, weightedPick } from './weightedPick';
 
 import type { DataEntry } from './models/DataEntry';
 
@@ -45,9 +35,7 @@ describe('Entry weighting', () => {
     });
 
     it('supports entries without tags', () => {
-        expect(
-            entryWeight({ text: 'a farmer' }, 'Hero')
-        ).toBe(1);
+        expect(entryWeight({ text: 'a farmer' }, 'Hero')).toBe(1);
     });
 
     it('favours altruistic heroes', () => {
@@ -55,9 +43,7 @@ describe('Entry weighting', () => {
     });
 
     it('favours cruel villains', () => {
-        expect(
-            entryWeight(villain, 'Villain')
-        ).toBeGreaterThan(1);
+        expect(entryWeight(villain, 'Villain')).toBeGreaterThan(1);
     });
 
     it('reduces inappropriate weights without excluding entries', () => {
@@ -73,26 +59,30 @@ describe('Entry weighting', () => {
             tags: ['ambition', 'power', 'leadership']
         };
 
-        expect(
-            entryWeight(entry, 'Villain')
-        ).toBeCloseTo(Math.cbrt(3 * 4 * 2));
+        expect(entryWeight(entry, 'Villain')).toBeCloseTo(Math.cbrt(3 * 4 * 2));
     });
 
     it('ignores tags without defined preferences', () => {
         expect(
-            entryWeight({
-                text: 'a protector',
-                tags: ['altruistic', 'artisan']
-            }, 'Hero')
+            entryWeight(
+                {
+                    text: 'a protector',
+                    tags: ['altruistic', 'artisan']
+                },
+                'Hero'
+            )
         ).toBe(entryWeight(hero, 'Hero'));
     });
 
     it('does not count repeated tags twice', () => {
         expect(
-            entryWeight({
-                text: 'a conqueror',
-                tags: ['power', 'power', 'ambition']
-            }, 'Villain')
+            entryWeight(
+                {
+                    text: 'a conqueror',
+                    tags: ['power', 'power', 'ambition']
+                },
+                'Villain'
+            )
         ).toBeCloseTo(Math.sqrt(4 * 3));
     });
 });
@@ -109,39 +99,25 @@ describe('Weighted selection', () => {
     it('selects uniformly for Character', () => {
         vi.spyOn(Math, 'random').mockReturnValue(0.4);
 
-        expect(
-            weightedPick(
-                [neutral, hero, villain],
-                'Character'
-            )
-        ).toBe(hero);
+        expect(weightedPick([neutral, hero, villain], 'Character')).toBe(hero);
     });
 
     it('selects according to cumulative weights', () => {
         vi.spyOn(Math, 'random').mockReturnValue(0.4);
 
-        expect(
-            weightedPick(
-                [neutral, villain],
-                'Villain'
-            )
-        ).toBe(villain);
+        expect(weightedPick([neutral, villain], 'Villain')).toBe(villain);
     });
 
     it('handles the start of the random range', () => {
         vi.spyOn(Math, 'random').mockReturnValue(0);
 
-        expect(
-            weightedPick([neutral, hero], 'Hero')
-        ).toBe(neutral);
+        expect(weightedPick([neutral, hero], 'Hero')).toBe(neutral);
     });
 
     it('handles the end of the random range', () => {
         vi.spyOn(Math, 'random').mockReturnValue(0.999999);
 
-        expect(
-            weightedPick([neutral, hero], 'Hero')
-        ).toBe(hero);
+        expect(weightedPick([neutral, hero], 'Hero')).toBe(hero);
     });
 
     it('preserves the complete selected entry', () => {

@@ -184,4 +184,4 @@ The availability of this source repository does not imply unrestricted redistrib
 
 Feedback
 
-Suggestions, defect reports and feature requests are welcome through the contact info is on the website footer.
+Suggestions, defect reports and feature requests are welcome via the contact info on the website footer.

@@ -1,4 +1,3 @@
-
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -11,13 +10,12 @@ test('home page loads correctly', async ({ page }) => {
         })
     ).toBeVisible();
 
-    await expect(
-        page.getByRole('combobox')
-    ).toHaveValue('Character');
+    await expect(page.getByRole('combobox')).toHaveValue('Character');
 
     await expect(
         page.getByRole('button', {
-            name: 'Go', exact: true
+            name: 'Go',
+            exact: true
         })
     ).toBeVisible();
 });
@@ -25,45 +23,36 @@ test('home page loads correctly', async ({ page }) => {
 test('all character types generate successfully', async ({ page }) => {
     await page.goto('/');
 
-    for (const type of [
-        'Character',
-        'Hero',
-        'Villain',
-        'Lackey',
-        'Sidekick'
-    ]) {
-        await page.getByRole('combobox')
-            .selectOption(type);
+    for (const type of ['Character', 'Hero', 'Villain', 'Lackey', 'Sidekick']) {
+        await page.getByRole('combobox').selectOption(type);
 
-        await page.getByRole('button', {
-            name: 'Go', exact: true
-        }).click();
+        await page
+            .getByRole('button', {
+                name: 'Go',
+                exact: true
+            })
+            .click();
 
         const card = page.locator('.card').first();
 
         await expect(card).toBeVisible();
 
-        await expect(
-            card.locator('.cardType')
-        ).toHaveText(type);
+        await expect(card.locator('.cardType')).toHaveText(type);
 
-        await expect(
-            card.locator('.cardName')
-        ).not.toBeEmpty();
+        await expect(card.locator('.cardName')).not.toBeEmpty();
 
         await expect(card).toContainText('References:');
     }
 
-    await expect(
-        page.locator('.card')
-    ).toHaveCount(5);
+    await expect(page.locator('.card')).toHaveCount(5);
 });
 
 test('existing cards remain unchanged', async ({ page }) => {
     await page.goto('/');
 
     const generate = page.getByRole('button', {
-        name: 'Go', exact: true
+        name: 'Go',
+        exact: true
     });
 
     const cards = page.locator('.card');
@@ -75,9 +64,7 @@ test('existing cards remain unchanged', async ({ page }) => {
     const firstCard = cards.first();
 
     // Wait for React to populate the card.
-    await expect(
-        firstCard.locator('.cardName')
-    ).toHaveText(/\S/);
+    await expect(firstCard.locator('.cardName')).toHaveText(/\S/);
 
     await expect(firstCard).toContainText('They were');
     const patron = firstCard.locator('[data-field="patron"]');
@@ -91,9 +78,7 @@ test('existing cards remain unchanged', async ({ page }) => {
 
     await expect(cards).toHaveCount(2);
 
-    await expect(
-        cards.first().locator('.cardName')
-    ).toHaveText(/\S/);
+    await expect(cards.first().locator('.cardName')).toHaveText(/\S/);
 
     await expect(cards.nth(1)).toHaveText(original, {
         useInnerText: true
@@ -118,28 +103,25 @@ for (const viewport of viewports) {
         await page.goto('/');
 
         const generate = page.getByRole('button', {
-            name: 'Go', exact: true
+            name: 'Go',
+            exact: true
         });
 
         for (let i = 0; i < 5; i++) {
             await generate.click();
         }
 
-        await expect(
-            page.locator('.card')
-        ).toHaveCount(5);
+        await expect(page.locator('.card')).toHaveCount(5);
 
         await expect(generate).toBeVisible();
 
         const overflow = await page.evaluate(() => {
-            return document.documentElement.scrollWidth >
-                window.innerWidth + 1;
+            return document.documentElement.scrollWidth > window.innerWidth + 1;
         });
 
         // Advisory until the responsive layout story.
         if (overflow) {
-            const warning =
-                `Horizontal overflow: ${viewport.name}`;
+            const warning = `Horizontal overflow: ${viewport.name}`;
 
             console.warn(warning);
 
@@ -154,18 +136,19 @@ for (const viewport of viewports) {
 test('accessibility audit', async ({ page }) => {
     await page.goto('/');
 
-    await page.getByRole('button', {
-        name: 'Go', exact: true
-    }).click();
+    await page
+        .getByRole('button', {
+            name: 'Go',
+            exact: true
+        })
+        .click();
 
-    const results = await new AxeBuilder({ page })
-        .analyze();
+    const results = await new AxeBuilder({ page }).analyze();
 
     // Advisory until existing issues are addressed.
     for (const violation of results.violations) {
         console.warn(
-            `Accessibility: ${violation.id} ` +
-            `(${violation.impact}) - ${violation.description}`
+            `Accessibility: ${violation.id} ` + `(${violation.impact}) - ${violation.description}`
         );
     }
 
@@ -175,15 +158,11 @@ test('accessibility audit', async ({ page }) => {
     });
 });
 
-test('NPC generation works offline', async ({
-    page,
-    context
-}) => {
+test('NPC generation works offline', async ({ page, context }) => {
     await page.goto('/');
 
     await page.waitForFunction(
-        () => navigator.serviceWorker?.controller !== null
-            && !!navigator.serviceWorker?.controller
+        () => navigator.serviceWorker?.controller !== null && !!navigator.serviceWorker?.controller
     );
 
     await context.setOffline(true);
@@ -191,28 +170,27 @@ test('NPC generation works offline', async ({
     try {
         await page.reload();
 
-        await page.getByRole('button', {
-            name: 'Go', exact: true
-        }).click();
+        await page
+            .getByRole('button', {
+                name: 'Go',
+                exact: true
+            })
+            .click();
 
-        await expect(
-            page.locator('.card')
-        ).toHaveCount(1);
+        await expect(page.locator('.card')).toHaveCount(1);
 
-        await expect(
-            page.locator('.cardName')
-        ).not.toBeEmpty();
+        await expect(page.locator('.cardName')).not.toBeEmpty();
     } finally {
         await context.setOffline(false);
     }
 });
 
-
 test('individual fields can be re-rolled', async ({ page }) => {
     await page.goto('/');
 
     const generate = page.getByRole('button', {
-        name: 'Go', exact: true
+        name: 'Go',
+        exact: true
     });
 
     await generate.click();
@@ -225,9 +203,7 @@ test('individual fields can be re-rolled', async ({ page }) => {
     const target = cards.first();
     const other = cards.nth(1);
 
-    await expect(
-        other.locator('.cardName')
-    ).toHaveText(/\S/);
+    await expect(other.locator('.cardName')).toHaveText(/\S/);
 
     const otherBefore = await other.innerText();
 
@@ -247,31 +223,27 @@ test('individual fields can be re-rolled', async ({ page }) => {
         const before: Record<string, string> = {};
 
         for (const [key] of fields) {
-            const locator = target.locator(
-                `[data-field="${key}"]`
-            );
+            const locator = target.locator(`[data-field="${key}"]`);
 
             await expect(locator).toHaveText(/\S/);
 
             before[key] = await locator.innerText();
         }
 
-        await target.getByRole('button', {
-            name: `Re-roll ${label}`,
-            exact: true
-        }).click();
+        await target
+            .getByRole('button', {
+                name: `Re-roll ${label}`,
+                exact: true
+            })
+            .click();
 
         for (const [key] of fields) {
-            const locator = target.locator(
-                `[data-field="${key}"]`
-            );
+            const locator = target.locator(`[data-field="${key}"]`);
 
             if (key === field) {
-                await expect(locator)
-                    .not.toHaveText(before[key]);
+                await expect(locator).not.toHaveText(before[key]);
             } else {
-                await expect(locator)
-                    .toHaveText(before[key]);
+                await expect(locator).toHaveText(before[key]);
             }
         }
 
@@ -283,24 +255,22 @@ test('individual fields can be re-rolled', async ({ page }) => {
     await expect(cards).toHaveCount(2);
 });
 
-test('field re-roll works offline', async ({
-    page,
-    context
-}) => {
+test('field re-roll works offline', async ({ page, context }) => {
     await page.goto('/');
 
-    await page.waitForFunction(
-        () => !!navigator.serviceWorker?.controller
-    );
+    await page.waitForFunction(() => !!navigator.serviceWorker?.controller);
 
     await context.setOffline(true);
 
     try {
         await page.reload();
 
-        await page.getByRole('button', {
-            name: 'Go', exact: true
-        }).click();
+        await page
+            .getByRole('button', {
+                name: 'Go',
+                exact: true
+            })
+            .click();
 
         const card = page.locator('.card').first();
 
@@ -310,19 +280,19 @@ test('field re-roll works offline', async ({
 
         const original = await goal.innerText();
 
-        await card.getByRole('button', {
-            name: 'Re-roll goal',
-            exact: true
-        }).click();
+        await card
+            .getByRole('button', {
+                name: 'Re-roll goal',
+                exact: true
+            })
+            .click();
 
         await expect(goal).not.toHaveText(original);
     } finally {
         await context.setOffline(false);
     }
 });
-test('NPC deletion and undo preserve card order', async ({
-    page
-}) => {
+test('NPC deletion and undo preserve card order', async ({ page }) => {
     await page.goto('/');
 
     const generate = page.getByRole('button', {
@@ -340,81 +310,71 @@ test('NPC deletion and undo preserve card order', async ({
 
     const original = await cards.allInnerTexts();
 
-    await cards.nth(1).getByRole('button', {
-        name: 'Delete NPC',
-        exact: true
-    }).click();
+    await cards
+        .nth(1)
+        .getByRole('button', {
+            name: 'Delete NPC',
+            exact: true
+        })
+        .click();
 
     await expect(cards).toHaveCount(2);
 
-    await page.getByRole('button', {
-        name: 'Undo',
-        exact: true
-    }).click();
+    await page
+        .getByRole('button', {
+            name: 'Undo',
+            exact: true
+        })
+        .click();
 
     await expect(cards).toHaveCount(3);
 
-    expect(await cards.allInnerTexts())
-        .toEqual(original);
+    expect(await cards.allInnerTexts()).toEqual(original);
 });
 
-test('NPC copy produces current plain text', async ({
-    page,
-    context,
-    browserName
-}) => {
-    test.skip(
-        browserName !== 'chromium',
-        'Native clipboard permission test uses Chromium'
-    );
+test('NPC copy produces current plain text', async ({ page, context, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Native clipboard permission test uses Chromium');
 
-    await context.grantPermissions([
-        'clipboard-read',
-        'clipboard-write'
-    ]);
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 
     await page.goto('/');
 
-    await page.getByRole('button', {
-        name: 'Go',
-        exact: true
-    }).click();
+    await page
+        .getByRole('button', {
+            name: 'Go',
+            exact: true
+        })
+        .click();
 
     const card = page.locator('.card').first();
 
-    await card.getByRole('button', {
-        name: 'Re-roll goal',
-        exact: true
-    }).click();
+    await card
+        .getByRole('button', {
+            name: 'Re-roll goal',
+            exact: true
+        })
+        .click();
 
-    const goal = await card.locator(
-        '[data-field="goal"]'
-    ).innerText();
+    const goal = await card.locator('[data-field="goal"]').innerText();
 
-    await card.getByRole('button', {
-        name: 'Copy NPC',
-        exact: true
-    }).click();
+    await card
+        .getByRole('button', {
+            name: 'Copy NPC',
+            exact: true
+        })
+        .click();
 
-    await expect(
-        card.getByRole('status')
-    ).toHaveText('✓ Copied');
+    await expect(card.getByRole('status')).toHaveText('✓ Copied');
 
-    const clipboard = await page.evaluate(
-        () => navigator.clipboard.readText()
-    );
+    const clipboard = await page.evaluate(() => navigator.clipboard.readText());
 
-    expect(clipboard).toContain(
-        goal.replace(/\s+/g, ' ').trim()
-    );
+    expect(clipboard).toContain(goal.replace(/\s+/g, ' ').trim());
 
     expect(clipboard).not.toContain('Copy NPC');
     expect(clipboard).not.toContain('Delete NPC');
 });
 
-test('clipboard failure is handled gracefully', async ({
-    page
-}) => {
+test('clipboard failure is handled gracefully', async ({ page }) => {
     await page.addInitScript(() => {
         Object.defineProperty(navigator, 'clipboard', {
             configurable: true,
@@ -428,77 +388,78 @@ test('clipboard failure is handled gracefully', async ({
 
     await page.goto('/');
 
-    await page.getByRole('button', {
-        name: 'Go',
-        exact: true
-    }).click();
+    await page
+        .getByRole('button', {
+            name: 'Go',
+            exact: true
+        })
+        .click();
 
     const card = page.locator('.card').first();
 
-    await card.getByRole('button', {
-        name: 'Copy NPC',
-        exact: true
-    }).click();
+    await card
+        .getByRole('button', {
+            name: 'Copy NPC',
+            exact: true
+        })
+        .click();
 
-    await expect(
-        card.getByRole('status')
-    ).toContainText('Copy failed');
+    await expect(card.getByRole('status')).toContainText('Copy failed');
 
     await expect(card).toBeVisible();
 });
 
-test('card management works offline', async ({
-    page,
-    context,
-    browserName
-}) => {
+test('card management works offline', async ({ page, context, browserName }) => {
     if (browserName === 'chromium') {
-        await context.grantPermissions([
-            'clipboard-read',
-            'clipboard-write'
-        ]);
+        await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     }
 
     await page.goto('/');
 
-    await page.waitForFunction(
-        () => !!navigator.serviceWorker?.controller
-    );
+    await page.waitForFunction(() => !!navigator.serviceWorker?.controller);
 
     await context.setOffline(true);
 
     try {
         await page.reload();
 
-        await page.getByRole('button', {
-            name: 'Go',
-            exact: true
-        }).click();
+        await page
+            .getByRole('button', {
+                name: 'Go',
+                exact: true
+            })
+            .click();
 
         const cards = page.locator('.card');
 
         if (browserName === 'chromium') {
-            await cards.first().getByRole('button', {
-                name: 'Copy NPC',
-                exact: true
-            }).click();
+            await cards
+                .first()
+                .getByRole('button', {
+                    name: 'Copy NPC',
+                    exact: true
+                })
+                .click();
 
-            await expect(
-                cards.first().getByRole('status')
-            ).toHaveText('✓ Copied');
+            await expect(cards.first().getByRole('status')).toHaveText('✓ Copied');
         }
 
-        await cards.first().getByRole('button', {
-            name: 'Delete NPC',
-            exact: true
-        }).click();
+        await cards
+            .first()
+            .getByRole('button', {
+                name: 'Delete NPC',
+                exact: true
+            })
+            .click();
 
         await expect(cards).toHaveCount(0);
 
-        await page.getByRole('button', {
-            name: 'Undo',
-            exact: true
-        }).click();
+        await page
+            .getByRole('button', {
+                name: 'Undo',
+                exact: true
+            })
+            .click();
 
         await expect(cards).toHaveCount(1);
     } finally {

@@ -1,12 +1,5 @@
-
 export type ReferenceType =
-    | 'ancestry'
-    | 'class'
-    | 'subclass'
-    | 'statblock'
-    | 'background'
-    | 'lore'
-    | 'general';
+    'ancestry' | 'class' | 'subclass' | 'statblock' | 'background' | 'lore' | 'general';
 
 export interface SourceReference {
     text?: string;
@@ -46,7 +39,7 @@ export type PatronCategory =
     | 'faction'
     | 'nature'
     | 'unknown';
-    
+
 export interface PatronEntry extends DataEntry {
     type?: string;
     alignment?: string;
