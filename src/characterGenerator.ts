@@ -17,7 +17,7 @@ import dataChallenge from './data/challenge.json';
 import dataGoal from './data/goal.json';
 import dataSyllables from './data/syllables.json';
 import dataPatron from './data/patron.json';
-
+import { pickPatron } from './patronSelection';
 import {
     weightedPick,
     entryWeight
@@ -152,6 +152,8 @@ export function generateCharacter(
     id: number,
     charType: string
 ): Card {
+    const charClass = randomEntry(classes);
+
     return {
         id,
         charType,
@@ -159,11 +161,15 @@ export function generateCharacter(
         lastName: randomEntry(surnames),
         genderPres: randomEntry(genders),
         race: randomEntry(races),
-        charClass: randomEntry(classes),
+        charClass,
         background: weightedPick(backgrounds, charType),
         challenge: weightedPick(challenges, charType),
         goal: weightedPick(goals, charType),
-        patron: randomEntry(patrons)
+        patron: pickPatron(
+            patrons,
+            charType,
+            charClass.text
+        )
     };
 }
 
@@ -239,9 +245,14 @@ export function rerollCharacter(
             };
 
         case 'patron':
-            return {
-                ...card,
-                patron: differentEntry(patrons, card.patron)
-            };
+        return {
+            ...card,
+            patron: pickPatron(
+                patrons,
+                card.charType,
+                card.charClass.text,
+                card.patron.text
+            )
+        };
     }
 }

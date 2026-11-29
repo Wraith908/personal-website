@@ -1,0 +1,78 @@
+
+> personal-website@0.1.0 build
+> npm run check && vite build
+
+
+> personal-website@0.1.0 check
+> npm run typecheck && npm run check:duplicates && npm test
+
+
+> personal-website@0.1.0 typecheck
+> tsc --noEmit && tsc -p scripts/tsconfig.json
+
+
+> personal-website@0.1.0 check:duplicates
+> node scripts/check-duplicates.ts
+
+race: 0 duplicates
+class: 0 duplicates
+background: 0 duplicates
+challenge: 0 duplicates
+goal: 0 duplicates
+patron: 0 duplicates
+surnames: 0 duplicates
+
+Total duplicates: 0
+
+> personal-website@0.1.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/workspaces/personal-website[39m
+
+ [32m✓[39m src/components/Main.test.tsx [2m([22m[2m27 tests[22m[2m)[22m[33m 1273[2mms[22m[39m
+ [32m✓[39m src/characterGenerator.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 251[2mms[22m[39m
+ [32m✓[39m src/data/datasets.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 125[2mms[22m[39m
+ [32m✓[39m src/patronSelection.test.ts [2m([22m[2m47 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/weightPick.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/models/Card.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m146 passed[39m[22m[90m (146)[39m
+[2m   Start at [22m 07:42:53
+[2m   Duration [22m 3.64s[2m (tests 62%, environment 20%, import 11%, transform 6%, worker 1%)[22m
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 38 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                    0.74 kB │ gzip:  0.41 kB
+dist/assets/AppLogo-DXZe2hI5.png                   7.39 kB
+dist/assets/index-DJtFgljI.css                     4.09 kB │ gzip:  1.36 kB
+dist/assets/web-vitals-EF2FPrUq.js                 4.34 kB │ gzip:  1.70 kB
+dist/assets/workbox-window.prod.es5-Bd17z0YL.js    5.65 kB │ gzip:  2.20 kB
+dist/assets/index-DXHYNT6Y.js                    303.80 kB │ gzip: 82.86 kB
+
+✓ built in 678ms
+
+PWA v2.0.0
+Building src/sw.ts service worker ("es" format)...
+vite v8.3.8 building client environment for production...
+
+ WARN  inlineDynamicImports option is deprecated, please use codeSplitting: false instead.
+
+transforming...
+✓ 66 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/sw.mjs  16.00 kB │ gzip: 5.37 kB
+
+✓ built in 139ms
+
+PWA v2.0.0
+mode      injectManifest
+format:   es
+precache  11 entries (327.30 KiB)
+files generated
+  dist/sw.js

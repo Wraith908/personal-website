@@ -1,6 +1,7 @@
 import '../mainstyle.css';
 
 import { useState, useEffect } from 'react';
+import { patronPrefix } from '../patronSelection';
 
 import type {
     Card,
@@ -195,7 +196,7 @@ export default function CharCard({
                 {field('goal', 'goal', char.goal.text, '.')}
                 {' They '}
                 {field('challenge', 'challenge', char.challenge.text, '.')}
-                {' They follow '}
+                {' '}{patronPrefix(char.patron, char.charClass.text)}
                 {field('patron', 'patron', char.patron.text, '.')}
             </p>
 

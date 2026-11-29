@@ -3,6 +3,7 @@ import type {
     DataEntry,
     PatronEntry
 } from './DataEntry';
+import { patronPrefix } from '../patronSelection';
 
 export interface Card {
     id: number;
@@ -73,7 +74,10 @@ export function cardToText(card: Card): string {
         sentence(`They were ${clean(card.background.text)}`),
         sentence(`They are ${clean(card.goal.text)}`),
         sentence(`They ${clean(card.challenge.text)}`),
-        sentence(`They follow ${clean(card.patron.text)}`)
+        sentence(
+            patronPrefix(card.patron, card.charClass.text) +
+            clean(card.patron.text)
+        )
     ].join(' ');
 
     const references = cardReferences(card);

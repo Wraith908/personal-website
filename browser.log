@@ -1,0 +1,31 @@
+
+> personal-website@0.1.0 test:browser:build
+> playwright test --project=chromium
+
+
+Running 16 tests using 1 worker
+
+  ✓   1 [chromium] › tests/browser/npcinator.spec.ts:5:1 › home page loads correctly (2.6s)
+  ✓   2 [chromium] › tests/browser/npcinator.spec.ts:25:1 › all character types generate successfully (1.1s)
+  ✓   3 [chromium] › tests/browser/npcinator.spec.ts:62:1 › existing cards remain unchanged (675ms)
+  ✓   4 [chromium] › tests/browser/npcinator.spec.ts:112:5 › responsive layout: Narrow mobile (635ms)
+  ✓   5 [chromium] › tests/browser/npcinator.spec.ts:112:5 › responsive layout: Mobile (691ms)
+  ✓   6 [chromium] › tests/browser/npcinator.spec.ts:112:5 › responsive layout: Tablet portrait (819ms)
+  ✓   7 [chromium] › tests/browser/npcinator.spec.ts:112:5 › responsive layout: Tablet landscape (748ms)
+  ✓   8 [chromium] › tests/browser/npcinator.spec.ts:112:5 › responsive layout: Desktop (726ms)
+Accessibility: color-contrast (serious) - Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds
+  ✓   9 [chromium] › tests/browser/npcinator.spec.ts:154:1 › accessibility audit (1.2s)
+  ✓  10 [chromium] › tests/browser/npcinator.spec.ts:178:1 › NPC generation works offline (639ms)
+  ✓  11 [chromium] › tests/browser/npcinator.spec.ts:211:1 › individual fields can be re-rolled (2.3s)
+  ✓  12 [chromium] › tests/browser/npcinator.spec.ts:286:1 › field re-roll works offline (656ms)
+  ✓  13 [chromium] › tests/browser/npcinator.spec.ts:323:1 › NPC deletion and undo preserve card order (682ms)
+  ✓  14 [chromium] › tests/browser/npcinator.spec.ts:361:1 › NPC copy produces current plain text (563ms)
+  ✓  15 [chromium] › tests/browser/npcinator.spec.ts:415:1 › clipboard failure is handled gracefully (458ms)
+  ✓  16 [chromium] › tests/browser/npcinator.spec.ts:450:1 › card management works offline (766ms)
+
+  16 passed (25.7s)
+
+To open last HTML report run:
+[36m[39m
+[36m  npx playwright show-report[39m
+[36m[39m

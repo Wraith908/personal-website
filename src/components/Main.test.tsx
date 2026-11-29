@@ -128,7 +128,10 @@ describe('NPCinator main screen', () => {
         ).toBeInTheDocument();
 
         expect(card).toHaveTextContent('They were');
-        expect(card).toHaveTextContent('They follow');
+        const patron = card.querySelector('[data-field="patron"]');
+
+        expect(patron).toBeInTheDocument();
+        expect(patron?.textContent?.trim()).toBeTruthy();
     });
 
     it('preserves existing cards when generating another', async () => {

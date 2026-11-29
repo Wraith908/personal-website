@@ -80,7 +80,10 @@ test('existing cards remain unchanged', async ({ page }) => {
     ).toHaveText(/\S/);
 
     await expect(firstCard).toContainText('They were');
-    await expect(firstCard).toContainText('They follow');
+    const patron = firstCard.locator('[data-field="patron"]');
+
+    await expect(patron).toBeVisible();
+    await expect(patron).toHaveText(/\S/);
 
     const original = await firstCard.innerText();
 

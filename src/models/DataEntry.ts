@@ -28,8 +28,28 @@ export interface DataEntry {
     relationship?: Relationship;
 }
 
+export type PatronCategory =
+    | 'deity'
+    | 'demigod'
+    | 'celestial'
+    | 'fiend'
+    | 'fey'
+    | 'dragon'
+    | 'elemental'
+    | 'genie'
+    | 'elder-evil'
+    | 'aberration'
+    | 'undead'
+    | 'mage'
+    | 'artisan'
+    | 'legendary'
+    | 'faction'
+    | 'nature'
+    | 'unknown';
+    
 export interface PatronEntry extends DataEntry {
     type?: string;
     alignment?: string;
     pantheon?: string;
+    category?: PatronCategory;
 }
