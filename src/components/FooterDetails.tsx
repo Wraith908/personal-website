@@ -33,7 +33,7 @@ export default function FooterDetails() {
                 first names are randomly alternating vowel and non-vowel sounds.
             </p>
             <p className="build-info">
-                Build {__BUILD_ID__} ·{' '}
+                v{__APP_VERSION__} · Build {__BUILD_ID__} ·{' '}
                 {new Date(__BUILD_DATE__).toLocaleDateString('en-AU', {
                     day: 'numeric',
                     month: 'short',
