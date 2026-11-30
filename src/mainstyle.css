@@ -1,34 +1,16 @@
 body {
     background-color: #a0c49d;
 }
+
 #root {
-    /* Phone */
-    position: relative;
-    min-height: 125vh;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 16px);
 }
-@media (min-width: 768px) {
-    #root {
-        /* Small Screen and up */
-        min-height: 100vh;
-    }
-}
+
 .main {
-    padding-bottom: 45vh;
-}
-@media (min-width: 480px) {
-    .main {
-        padding-bottom: 30vh;
-    }
-}
-@media (min-width: 768px) {
-    .main {
-        padding-bottom: 25vh;
-    }
-}
-@media (min-width: 2000px) {
-    .main {
-        padding-bottom: 15vh;
-    }
+    flex: 1 0 auto;
+    min-width: 0;
 }
 .card {
     max-width: 95%;
@@ -77,13 +59,15 @@ body {
     }
 }
 footer {
-    position: absolute;
-    bottom: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    margin-top: var(--space-lg);
     text-align: center;
     width: 100%;
     color: #364734;
     font-size: 0.75em;
 }
+
 @media (min-width: 1200px) {
     footer {
         font-size: 1em;

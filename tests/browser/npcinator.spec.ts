@@ -115,6 +115,22 @@ for (const viewport of viewports) {
 
         await expect(generate).toBeVisible();
 
+        const footerOverlapsContent = await page.evaluate(() => {
+            const footer = document.querySelector('footer');
+            const cardList = document.querySelector('.cardlist');
+
+            if (!footer || !cardList) {
+                throw new Error('Required layout elements missing');
+            }
+
+            const footerBounds = footer.getBoundingClientRect();
+            const cardBounds = cardList.getBoundingClientRect();
+
+            return footerBounds.top < cardBounds.bottom - 1;
+        });
+
+        expect(footerOverlapsContent, 'Footer must not overlap NPC cards').toBe(false);
+
         const overflow = await page.evaluate(() => {
             return document.documentElement.scrollWidth > window.innerWidth + 1;
         });
