@@ -27,15 +27,15 @@ describe('NPCinator main screen', () => {
             })
         ).toBeInTheDocument();
     });
-
-    it('renders the application logo', () => {
+    it('renders the application logo with descriptive alternative text', () => {
         render(<Main />);
 
-        expect(
-            screen.getByRole('img', {
-                name: 'Logo'
-            })
-        ).toBeInTheDocument();
+        const logo = screen.getByRole('img', {
+            name: 'Theatrical comedy and drama mask'
+        });
+
+        expect(logo).toBeVisible();
+        expect(logo).toHaveAttribute('src', expect.stringContaining('AppLogo.png'));
     });
     it('displays the brand tagline', () => {
         render(<Main />);

@@ -96,13 +96,21 @@ export default function Main() {
             <header className="encounter-header">
                 <div className="brand-plaque">
                     <div className="brand-identity">
-                        <img src={AppLogo} alt="Logo" className="brand-logo" />
-                        <h1 className="brand-title" aria-label="NPCinator">
-                            <BrandInitials />
-                            <span className="brand-suffix">inator</span>
-                        </h1>
+                        <img
+                            src={AppLogo}
+                            alt="Theatrical comedy and drama mask"
+                            className="brand-logo"
+                        />
+
+                        <div className="brand-wordmark">
+                            <h1 className="brand-title" aria-label="NPCinator">
+                                <BrandInitials />
+                                <span className="brand-suffix">inator</span>
+                            </h1>
+
+                            <p className="brand-tagline">Strangers in Fiction</p>
+                        </div>
                     </div>
-                    <p className="brand-tagline">Strangers in Fiction</p>{' '}
                 </div>
 
                 {updateAvailable && (charList.length > 0 || deletedCard !== null) && (
