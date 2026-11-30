@@ -27,6 +27,7 @@ build.log*
 browser.log*
 lint.log*
 format.log*
+fonts*.log*
 
 # Browser test outputs
 /playwright-report/
