@@ -95,6 +95,12 @@ const viewports = [
 
 for (const viewport of viewports) {
     test(`responsive layout: ${viewport.name}`, async ({ page }) => {
+        await page.setViewportSize({
+            width: viewport.width,
+            height: viewport.height
+        });
+
+        await page.goto('/');
         await page.evaluate(() => document.fonts.ready);
 
         const plaqueOverflow = await page.locator('.brand-plaque').evaluate(plaque => {
@@ -117,12 +123,6 @@ for (const viewport of viewports) {
         });
 
         expect(plaqueOverflow, 'Brand elements must fit inside the plaque').toBe(false);
-        await page.setViewportSize({
-            width: viewport.width,
-            height: viewport.height
-        });
-
-        await page.goto('/');
 
         const generate = page.getByRole('button', {
             name: 'Scry',

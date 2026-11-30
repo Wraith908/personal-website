@@ -5,7 +5,7 @@
     --brand-suffix-size: 0.42em;
     --brand-logo-scale: 1.6;
     --brand-initial-color: var(--color-copper-burnished);
-    --brand-ornament-color: #426b78;
+    --brand-ornament-color: var(--color-copper-blue-dark);
     box-sizing: border-box;
     width: 100%;
     padding: var(--space-md);
@@ -358,7 +358,9 @@
         grid-column: 1;
         grid-row: 3;
     }
-} /* Preserve controls in high-contrast environments */
+}
+
+/* Preserve controls in high-contrast environments */
 
 @media (forced-colors: active) {
     .brand-plaque,
