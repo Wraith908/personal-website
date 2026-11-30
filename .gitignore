@@ -28,7 +28,10 @@ browser.log*
 lint.log*
 format.log*
 fonts*.log*
-
+compatibility.log*
+dev.log*
+preview-check.log*
+reroll.log*
 # Browser test outputs
 /playwright-report/
 /test-results/

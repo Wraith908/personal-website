@@ -24,8 +24,10 @@
     "lint:fix": "eslint src scripts tests *.ts --fix",
     "format": "prettier --write src scripts tests *.ts eslint.config.js",
     "format:check": "prettier --check src scripts tests *.ts eslint.config.js",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run check:duplicates && npm test"
-  },
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run check:duplicates && npm test",
+  "build:log": "bash scripts/test-log.sh build",
+"test:browser:log": "bash scripts/test-log.sh browser",
+"test:compatibility:log": "bash scripts/test-log.sh compatibility"  },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
