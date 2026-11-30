@@ -95,6 +95,28 @@ const viewports = [
 
 for (const viewport of viewports) {
     test(`responsive layout: ${viewport.name}`, async ({ page }) => {
+        await page.evaluate(() => document.fonts.ready);
+
+        const plaqueOverflow = await page.locator('.brand-plaque').evaluate(plaque => {
+            const bounds = plaque.getBoundingClientRect();
+
+            const elements = plaque.querySelectorAll(
+                '.brand-logo, .brand-initials, .brand-suffix, .brand-tagline'
+            );
+
+            return Array.from(elements).some(element => {
+                const rect = element.getBoundingClientRect();
+
+                return (
+                    rect.left < bounds.left - 1 ||
+                    rect.right > bounds.right + 1 ||
+                    rect.top < bounds.top - 1 ||
+                    rect.bottom > bounds.bottom + 1
+                );
+            });
+        });
+
+        expect(plaqueOverflow, 'Brand elements must fit inside the plaque').toBe(false);
         await page.setViewportSize({
             width: viewport.width,
             height: viewport.height

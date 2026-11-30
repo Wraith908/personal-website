@@ -1,10 +1,9 @@
 /* NPCinator brand and encounter controls */
 
 .encounter-header {
-    --brand-initial-size: clamp(3rem, 12vw, 8rem);
+    --brand-initial-size: clamp(1.5rem, 7vw, 8rem);
     --brand-suffix-size: 0.42em;
-    --brand-logo-scale: 0.9;
-
+    --brand-logo-scale: 1.6;
     --brand-initial-color: var(--color-copper-burnished);
     --brand-ornament-color: #426b78;
     box-sizing: border-box;
@@ -27,9 +26,8 @@
 .brand-plaque {
     position: relative;
     box-sizing: border-box;
-    width: fit-content;
-    max-width: 100%;
-
+    width: 100%;
+    max-width: 76rem;
     margin: 0 auto;
     padding: var(--space-md);
 
@@ -67,14 +65,13 @@
 }
 .brand-identity {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
-    gap: var(--space-md);
+    gap: var(--space-sm);
 
     font-size: var(--brand-initial-size);
 }
-
 .brand-logo {
     display: block;
     height: calc(1em * var(--brand-logo-scale));
@@ -83,12 +80,12 @@
     object-fit: contain;
     flex-shrink: 0;
 }
-
 .brand-wordmark {
     display: grid;
     grid-template-columns: auto auto;
     grid-template-rows: auto 1fr;
     align-items: start;
+    justify-content: center;
     column-gap: var(--space-sm);
 
     min-width: 0;
@@ -96,7 +93,15 @@
 
     font-size: var(--brand-initial-size);
 }
+@supports (font-size: 1cqw) {
+    .brand-plaque {
+        container-type: inline-size;
+    }
 
+    .brand-identity {
+        --brand-initial-size: min(7.5cqw, 8rem);
+    }
+}
 .brand-title {
     display: contents;
 
@@ -302,8 +307,8 @@
 /* Narrow screen adjustments */
 @media (max-width: 600px) {
     .encounter-header {
-        --brand-initial-size: clamp(2.5rem, 12vw, 5rem);
-        --brand-suffix-size: 0.52em;
+        --brand-initial-size: clamp(1.5rem, 9vw, 3rem);
+        --brand-suffix-size: 0.48em;
 
         padding: var(--space-sm);
     }
@@ -313,7 +318,8 @@
     }
 
     .brand-identity {
-        gap: var(--space-sm);
+        flex-direction: column;
+        gap: var(--space-xs);
     }
 
     .brand-wordmark {
@@ -323,6 +329,12 @@
     .brand-tagline {
         font-size: 0.65rem;
         letter-spacing: 0.06em;
+    }
+
+    @supports (font-size: 1cqw) {
+        .brand-identity {
+            --brand-initial-size: min(11cqw, 3rem);
+        }
     }
 }
 
@@ -346,9 +358,7 @@
         grid-column: 1;
         grid-row: 3;
     }
-}
-
-/* Preserve controls in high-contrast environments */
+} /* Preserve controls in high-contrast environments */
 
 @media (forced-colors: active) {
     .brand-plaque,
