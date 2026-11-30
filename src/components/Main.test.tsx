@@ -37,7 +37,11 @@ describe('NPCinator main screen', () => {
             })
         ).toBeInTheDocument();
     });
+    it('displays the brand tagline', () => {
+        render(<Main />);
 
+        expect(screen.getByText('Strangers in Fiction')).toBeInTheDocument();
+    });
     it('starts without generated cards', () => {
         render(<Main />);
 
@@ -73,7 +77,7 @@ describe('NPCinator main screen', () => {
 
             await interaction.click(
                 screen.getByRole('button', {
-                    name: 'Go'
+                    name: 'Scry'
                 })
             );
 
@@ -103,7 +107,7 @@ describe('NPCinator main screen', () => {
         const { container } = render(<Main />);
 
         const generate = screen.getByRole('button', {
-            name: 'Go'
+            name: 'Scry'
         });
 
         await interaction.click(generate);
@@ -120,6 +124,41 @@ describe('NPCinator main screen', () => {
         expect(cards[1].textContent).toBe(original);
 
         expect(cards[0].querySelector('.cardType')).toHaveTextContent('Villain');
+    });
+});
+
+describe('Encounter introduction', () => {
+    it.each([
+        ['Character', 'Who is that I see yonder?'],
+        ['Villain', 'What manner of darkness approaches?'],
+        ['Lackey', 'Whose bidding does this one serve?'],
+        ['Hero', 'Who shall rise to meet the hour?'],
+        ['Sidekick', 'Who might accompany us on our travels?']
+    ])('displays the correct introduction for %s', async (type, phrase) => {
+        const interaction = userEvent.setup();
+        const { container } = render(<Main />);
+
+        await interaction.selectOptions(screen.getByRole('combobox'), type);
+
+        expect(screen.getByText(phrase)).toBeInTheDocument();
+
+        expect(container.querySelectorAll('.card')).toHaveLength(0);
+    });
+
+    it('provides an accessible character type selector', () => {
+        render(<Main />);
+
+        expect(
+            screen.getByRole('combobox', {
+                name: 'Character type'
+            })
+        ).toHaveValue('Character');
+    });
+
+    it('displays the default encounter introduction', () => {
+        render(<Main />);
+
+        expect(screen.getByText('Who is that I see yonder?')).toBeInTheDocument();
     });
 });
 
@@ -142,7 +181,7 @@ describe('NPC field re-roll controls', () => {
         const { container } = render(<Main />);
 
         const generate = screen.getByRole('button', {
-            name: 'Go'
+            name: 'Scry'
         });
 
         await interaction.click(generate);
@@ -189,7 +228,7 @@ describe('NPC field re-roll controls', () => {
 
         await interaction.selectOptions(screen.getByRole('combobox'), 'Hero');
 
-        await interaction.click(screen.getByRole('button', { name: 'Go' }));
+        await interaction.click(screen.getByRole('button', { name: 'Scry' }));
 
         await interaction.selectOptions(screen.getByRole('combobox'), 'Villain');
 
@@ -210,7 +249,7 @@ describe('NPC card management', () => {
 
         await interaction.click(
             screen.getByRole('button', {
-                name: /^Go$/
+                name: /^Scry$/
             })
         );
 
@@ -250,7 +289,7 @@ describe('NPC card management', () => {
 
         await interaction.click(
             screen.getByRole('button', {
-                name: /^Go$/
+                name: /^Scry$/
             })
         );
 
@@ -269,7 +308,7 @@ describe('NPC card management', () => {
         const { container } = render(<Main />);
 
         const generate = screen.getByRole('button', {
-            name: /^Go$/
+            name: /^Scry$/
         });
 
         await interaction.click(generate);
@@ -296,7 +335,7 @@ describe('NPC card management', () => {
         const { container } = render(<Main />);
 
         const generate = screen.getByRole('button', {
-            name: /^Go$/
+            name: /^Scry$/
         });
 
         await interaction.click(generate);
@@ -331,7 +370,7 @@ describe('NPC card management', () => {
 
         await interaction.click(
             screen.getByRole('button', {
-                name: /^Go$/
+                name: /^Scry$/
             })
         );
 
@@ -359,7 +398,7 @@ describe('NPC card management', () => {
 
         await interaction.click(
             screen.getByRole('button', {
-                name: /^Go$/
+                name: /^Scry$/
             })
         );
 

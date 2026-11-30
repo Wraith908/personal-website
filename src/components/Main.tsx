@@ -1,4 +1,5 @@
 import '../mainstyle.css';
+import '../styles/header.css';
 
 import { useState, useEffect, useRef } from 'react';
 
@@ -7,12 +8,21 @@ import type { FormEvent } from 'react';
 import { subscribeToUpdates, applyAvailableUpdate } from '../pwaUpdates';
 
 import CharCard from './Card';
+import BrandInitials from './BrandInitials';
 
 import type { Card, RerollField } from '../models/Card';
 
 import { characterTypes, generateCharacter, rerollCharacter } from '../characterGenerator';
 
 import AppLogo from '../media/AppLogo.png';
+
+const encounterPrompts: Record<string, string> = {
+    Character: 'Who is that I see yonder?',
+    Villain: 'What manner of darkness approaches?',
+    Lackey: 'Whose bidding does this one serve?',
+    Hero: 'Who shall rise to meet the hour?',
+    Sidekick: 'Who might accompany us on our travels?'
+};
 
 export default function Main() {
     const [charType, setCharType] = useState<string>('Character');
@@ -83,10 +93,17 @@ export default function Main() {
 
     return (
         <main className="main">
-            <div className="title">
-                <img src={AppLogo} alt="Logo" className="Logo" />
-
-                <h1>NPCinator</h1>
+            <header className="encounter-header">
+                <div className="brand-plaque">
+                    <div className="brand-identity">
+                        <img src={AppLogo} alt="Logo" className="brand-logo" />
+                        <h1 className="brand-title" aria-label="NPCinator">
+                            <BrandInitials />
+                            <span className="brand-suffix">inator</span>
+                        </h1>
+                    </div>
+                    <p className="brand-tagline">Strangers in Fiction</p>{' '}
+                </div>
 
                 {updateAvailable && (charList.length > 0 || deletedCard !== null) && (
                     <button
@@ -98,28 +115,37 @@ export default function Main() {
                         Update available
                     </button>
                 )}
-            </div>
 
-            <br />
+                <form className="encounter-form" onSubmit={generateNewChar}>
+                    <p className="encounter-prompt" aria-live="polite">
+                        {encounterPrompts[charType] ?? encounterPrompts.Character}
+                    </p>
 
-            <div className="charform">
-                <form onSubmit={generateNewChar}>
-                    <label htmlFor="charlist">I need a </label>
-                    <select
-                        id="charlist"
-                        className="charselect"
-                        value={charType}
-                        onChange={event => setCharType(event.target.value)}
-                    >
-                        {characterTypes.map(type => (
-                            <option key={type} value={type}>
-                                {type}
-                            </option>
-                        ))}
-                    </select>{' '}
-                    <button type="submit">Go</button>
+                    <div className="encounter-controls">
+                        <select
+                            id="charlist"
+                            className="encounter-select"
+                            aria-label="Character type"
+                            value={charType}
+                            onChange={event => setCharType(event.target.value)}
+                        >
+                            {characterTypes.map(type => (
+                                <option key={type} value={type}>
+                                    {type}
+                                </option>
+                            ))}
+                        </select>
+
+                        <button type="submit" className="scry-button">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                            <span>Scry</span>
+                        </button>
+                    </div>
                 </form>
-            </div>
+            </header>
 
             <div id="CardList" className="cardlist">
                 {charList.length === 0 ? (

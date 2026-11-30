@@ -30,11 +30,6 @@ body {
         padding-bottom: 15vh;
     }
 }
-.title {
-    color: #364734;
-    display: inline-flex;
-    align-content: center;
-}
 .card {
     max-width: 95%;
     margin: 3%;
@@ -80,15 +75,6 @@ body {
         margin: 0.25%;
         padding: 0.25%;
     }
-}
-.charform {
-    padding-left: 0.5%;
-    margin-bottom: 0.5%;
-    color: #364734;
-}
-.Logo {
-    width: 90px;
-    height: 75px;
 }
 footer {
     position: absolute;

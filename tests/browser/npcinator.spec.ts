@@ -14,7 +14,7 @@ test('home page loads correctly', async ({ page }) => {
 
     await expect(
         page.getByRole('button', {
-            name: 'Go',
+            name: 'Scry',
             exact: true
         })
     ).toBeVisible();
@@ -28,7 +28,7 @@ test('all character types generate successfully', async ({ page }) => {
 
         await page
             .getByRole('button', {
-                name: 'Go',
+                name: 'Scry',
                 exact: true
             })
             .click();
@@ -51,7 +51,7 @@ test('existing cards remain unchanged', async ({ page }) => {
     await page.goto('/');
 
     const generate = page.getByRole('button', {
-        name: 'Go',
+        name: 'Scry',
         exact: true
     });
 
@@ -103,7 +103,7 @@ for (const viewport of viewports) {
         await page.goto('/');
 
         const generate = page.getByRole('button', {
-            name: 'Go',
+            name: 'Scry',
             exact: true
         });
 
@@ -138,7 +138,7 @@ test('accessibility audit', async ({ page }) => {
 
     await page
         .getByRole('button', {
-            name: 'Go',
+            name: 'Scry',
             exact: true
         })
         .click();
@@ -172,7 +172,7 @@ test('NPC generation works offline', async ({ page, context }) => {
 
         await page
             .getByRole('button', {
-                name: 'Go',
+                name: 'Scry',
                 exact: true
             })
             .click();
@@ -189,7 +189,7 @@ test('individual fields can be re-rolled', async ({ page }) => {
     await page.goto('/');
 
     const generate = page.getByRole('button', {
-        name: 'Go',
+        name: 'Scry',
         exact: true
     });
 
@@ -267,7 +267,7 @@ test('field re-roll works offline', async ({ page, context }) => {
 
         await page
             .getByRole('button', {
-                name: 'Go',
+                name: 'Scry',
                 exact: true
             })
             .click();
@@ -296,7 +296,7 @@ test('NPC deletion and undo preserve card order', async ({ page }) => {
     await page.goto('/');
 
     const generate = page.getByRole('button', {
-        name: 'Go',
+        name: 'Scry',
         exact: true
     });
 
@@ -341,7 +341,7 @@ test('NPC copy produces current plain text', async ({ page, context, browserName
 
     await page
         .getByRole('button', {
-            name: 'Go',
+            name: 'Scry',
             exact: true
         })
         .click();
@@ -390,7 +390,7 @@ test('clipboard failure is handled gracefully', async ({ page }) => {
 
     await page
         .getByRole('button', {
-            name: 'Go',
+            name: 'Scry',
             exact: true
         })
         .click();
@@ -425,7 +425,7 @@ test('card management works offline', async ({ page, context, browserName }) => 
 
         await page
             .getByRole('button', {
-                name: 'Go',
+                name: 'Scry',
                 exact: true
             })
             .click();
@@ -464,5 +464,105 @@ test('card management works offline', async ({ page, context, browserName }) => 
         await expect(cards).toHaveCount(1);
     } finally {
         await context.setOffline(false);
+    }
+});
+test('encounter wording follows character selection', async ({ page }) => {
+    await page.goto('/');
+
+    const prompts = [
+        ['Character', 'Who is that I see yonder?'],
+        ['Villain', 'What manner of darkness approaches?'],
+        ['Lackey', 'Whose bidding does this one serve?'],
+        ['Hero', 'Who shall rise to meet the hour?'],
+        ['Sidekick', 'Who might accompany us on our travels?']
+    ];
+
+    const selector = page.getByRole('combobox', {
+        name: 'Character type'
+    });
+
+    for (const [type, phrase] of prompts) {
+        await selector.selectOption(type);
+
+        await expect(page.locator('.encounter-prompt')).toHaveText(phrase);
+
+        await expect(page.locator('.card')).toHaveCount(0);
+    }
+});
+
+test('header fits narrow mobile screens', async ({ page }) => {
+    await page.setViewportSize({
+        width: 320,
+        height: 568
+    });
+
+    await page.goto('/');
+
+    await page.evaluate(() => document.fonts.ready);
+
+    const selector = page.getByRole('combobox');
+
+    const scry = page.getByRole('button', {
+        name: 'Scry',
+        exact: true
+    });
+
+    await expect(selector).toBeVisible();
+    await expect(scry).toBeVisible();
+
+    const selectorBox = await selector.boundingBox();
+    const buttonBox = await scry.boundingBox();
+
+    expect(selectorBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+    expect(buttonBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+
+    const overflow = await page.locator('.encounter-header').evaluate(header => {
+        const bounds = header.getBoundingClientRect();
+
+        return (
+            header.scrollWidth > header.clientWidth + 1 ||
+            bounds.right > window.innerWidth + 1 ||
+            bounds.left < 0
+        );
+    });
+
+    expect(overflow).toBe(false);
+});
+
+test('generation works without custom fonts', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({
+        baseURL,
+        serviceWorkers: 'block'
+    });
+
+    try {
+        const page = await context.newPage();
+
+        await page.route('**/*.woff2', route => route.abort());
+
+        await page.goto('/');
+
+        await page.evaluate(() => document.fonts.ready);
+
+        await expect(
+            page.getByRole('heading', {
+                name: 'NPCinator'
+            })
+        ).toBeVisible();
+
+        await expect(page.locator('.brand-initials-letters')).toHaveText('NPC');
+
+        await expect(page.locator('.brand-initials-ornament')).toHaveCount(0);
+
+        await page
+            .getByRole('button', {
+                name: 'Scry',
+                exact: true
+            })
+            .click();
+
+        await expect(page.locator('.card')).toHaveCount(1);
+    } finally {
+        await context.close();
     }
 });
