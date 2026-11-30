@@ -1,0 +1,72 @@
+/* NPCinator visual identity */
+
+:root {
+    /* Patina */
+    --color-verdigris-dark: #203d36;
+    --color-verdigris: #426b60;
+    --color-copper-blue-dark: #285963;
+    --color-copper-blue: #659eaa;
+
+    /* Metalwork */
+    --color-copper: #97684d;
+    --color-brass: #d5bd89;
+    --color-brass-light: #f2e8d1;
+    --color-brass-edge: #78623f;
+
+    /* Typography */
+    --color-ink: #302a21;
+    --color-ink-muted: #544a39;
+    --color-ivory: #f4ebd6;
+    --color-white: #ffffff;
+
+    /* Semantic colours */
+    --color-page: var(--color-verdigris-dark);
+    --color-page-text: var(--color-ivory);
+    --color-surface: var(--color-brass-light);
+    --color-surface-text: var(--color-ink);
+
+    --color-primary: var(--color-brass);
+    --color-primary-text: var(--color-ink);
+
+    --color-secondary: var(--color-copper-blue-dark);
+    --color-secondary-text: var(--color-white);
+
+    --color-decoration: var(--color-copper);
+    --color-border: var(--color-brass-edge);
+    --color-danger: #8b3028;
+
+    --color-focus-light: #ffffff;
+    --color-focus-dark: #203d36;
+
+    /* Typography stacks */
+    --font-heading: 'Cinzel', Georgia, 'Times New Roman', serif;
+
+    --font-initial: 'Romantique Initials', var(--font-heading);
+
+    --font-narrative: 'IM Fell English', Georgia, 'Times New Roman', serif;
+
+    --font-interface: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    /* Spacing */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+
+    /* Interface geometry */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --touch-target: 44px;
+
+    /* Optional motion */
+    --duration-quick: 150ms;
+    --duration-reveal: 750ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duration-quick: 0ms;
+        --duration-reveal: 0ms;
+    }
+}

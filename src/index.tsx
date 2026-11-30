@@ -2,6 +2,8 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import Main from './components/Main';
 import Footer from './Footer';
+import './styles/theme.css';
+import './styles/fonts.css';
 import './mainstyle.css';
 import { initialisePWA } from './pwaUpdates';
 

@@ -1,0 +1,34 @@
+/* Locally hosted, optional typography enhancements */
+
+@font-face {
+    font-family: 'Romantique Initials';
+    src: url('/fonts/RomantiqueInitials.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+0043, U+004E, U+0050, U+0063, U+006E, U+0070;
+}
+
+@font-face {
+    font-family: 'Cinzel';
+    src: url('/fonts/Cinzel.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IM Fell English';
+    src: url('/fonts/IMFellEnglish.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'IM Fell English';
+    src: url('/fonts/IMFellEnglish-Italic.woff2') format('woff2');
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+}
