@@ -36,3 +36,5 @@ reroll.log*
 /playwright-report/
 /test-results/
 /playwright/.cache/
+/ux-captures/
+ux.log*

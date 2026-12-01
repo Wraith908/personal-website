@@ -88,9 +88,11 @@ test('existing cards remain unchanged', async ({ page }) => {
 const viewports = [
     { name: 'Narrow mobile', width: 320, height: 568 },
     { name: 'Mobile', width: 390, height: 844 },
+    { name: 'Mobile landscape', width: 844, height: 390 },
     { name: 'Tablet portrait', width: 1024, height: 1366 },
     { name: 'Tablet landscape', width: 1366, height: 1024 },
-    { name: 'Desktop', width: 1440, height: 900 }
+    { name: 'Desktop', width: 1440, height: 900 },
+    { name: 'Wide desktop', width: 1920, height: 1080 }
 ];
 
 for (const viewport of viewports) {
@@ -157,17 +159,15 @@ for (const viewport of viewports) {
             return document.documentElement.scrollWidth > window.innerWidth + 1;
         });
 
-        // Advisory until the responsive layout story.
-        if (overflow) {
-            const warning = `Horizontal overflow: ${viewport.name}`;
+        expect(overflow, `Horizontal overflow: ${viewport.name}`).toBe(false);
+        const expectedColumns =
+            viewport.width >= 1560 ? 4 : viewport.width >= 1080 ? 3 : viewport.width >= 680 ? 2 : 1;
 
-            console.warn(warning);
+        const actualColumns = await page.locator('.cardlist').evaluate(element => {
+            return getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length;
+        });
 
-            test.info().annotations.push({
-                type: 'warning',
-                description: warning
-            });
-        }
+        expect(actualColumns).toBe(expectedColumns);
     });
 }
 

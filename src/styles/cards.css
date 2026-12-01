@@ -1,0 +1,280 @@
+/* Responsive NPC collection */
+
+.cardlist {
+    display: block;
+    min-width: 0;
+}
+
+.cardlist > .card {
+    margin-bottom: var(--space-md);
+}
+
+@supports (display: grid) {
+    .cardlist {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        gap: var(--space-md);
+    }
+
+    .cardlist > .card {
+        margin-bottom: 0;
+    }
+
+    @media (min-width: 680px) {
+        .cardlist {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 1080px) {
+        .cardlist {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 1560px) {
+        .cardlist {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    .cardlist > p {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Temporary empty-state presentation */
+
+.cardlist > p {
+    margin: var(--space-xl) 0;
+    color: var(--color-ivory);
+    text-align: center;
+    font-family: var(--font-narrative);
+    font-size: 1.15rem;
+    font-style: italic;
+}
+
+/* Character dossier */
+
+.card {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+
+    padding: var(--space-md);
+
+    background: var(--color-surface);
+    color: var(--color-surface-text);
+
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    overflow-wrap: anywhere;
+    text-align: left;
+    font-family: var(--font-narrative);
+    font-size: 1.125rem;
+    line-height: 1.55;
+}
+
+@supports (background-image: linear-gradient(red, blue)) {
+    .card {
+        background-image: linear-gradient(145deg, var(--color-ivory), var(--color-brass-light));
+
+        box-shadow:
+            inset 0 0 0 1px var(--color-brass),
+            0 2px 6px #0003;
+    }
+}
+
+/* Name and classification */
+
+.cardHeader {
+    padding-bottom: var(--space-sm);
+    margin-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.card .cardName {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-ink);
+}
+
+.card .cardType {
+    font-family: var(--font-interface);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink-muted);
+}
+
+.cardToolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-top: var(--space-xs);
+}
+
+.cardActions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+/* Character description */
+
+.card .cardIdentity {
+    margin: var(--space-sm) 0;
+    font-style: italic;
+}
+
+.card .cardNarrative {
+    margin: var(--space-sm) 0;
+}
+
+.card .cardReferences {
+    margin: var(--space-md) 0 0;
+    padding-top: var(--space-sm);
+
+    border-top: 1px solid var(--color-border);
+
+    font-family: var(--font-interface);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+}
+
+/* Individual field controls */
+
+.rerollable-field {
+    display: inline;
+}
+
+.field-ending {
+    white-space: normal;
+}
+
+.reroll-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: baseline;
+
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+
+    background: transparent;
+    color: var(--color-secondary);
+
+    font-family: var(--font-interface);
+    font-size: 1rem;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.reroll-button::before {
+    content: '↻';
+}
+
+.reroll-button:hover,
+.reroll-button:active {
+    background: var(--color-brass);
+    color: var(--color-ink);
+}
+
+/* Card management controls */
+
+.card-action {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: var(--touch-target);
+    height: var(--touch-target);
+    padding: var(--space-sm);
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+
+    background: transparent;
+    color: var(--color-secondary);
+    cursor: pointer;
+}
+
+.card-action svg {
+    width: 20px;
+    height: 20px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.card-action:hover,
+.card-action:active {
+    background: var(--color-brass);
+    color: var(--color-ink);
+}
+
+.delete-action:hover,
+.delete-action:active {
+    color: var(--color-danger);
+}
+
+.reroll-button:focus-visible,
+.card-action:focus-visible {
+    outline: 2px solid var(--color-focus-dark);
+    outline-offset: 1px;
+}
+
+.copy-feedback {
+    font-family: var(--font-interface);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--color-ink);
+}
+
+.copy-feedback:not(:empty) {
+    margin-top: var(--space-xs);
+}
+
+@media (pointer: coarse) {
+    .reroll-button {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+    }
+}
+
+@media (forced-colors: active) {
+    .card {
+        background-image: none;
+        box-shadow: none;
+        border-color: CanvasText;
+    }
+
+    .reroll-button,
+    .card-action {
+        border: 1px solid ButtonText;
+        color: ButtonText;
+    }
+}

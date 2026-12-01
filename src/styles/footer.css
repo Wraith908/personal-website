@@ -1,0 +1,44 @@
+footer {
+    flex-shrink: 0;
+    box-sizing: border-box;
+
+    width: 100%;
+    max-width: 76rem;
+    margin: var(--space-xl) auto 0;
+    padding: var(--space-md);
+
+    border-top: 1px solid var(--color-border);
+
+    color: var(--color-ivory);
+    font-family: var(--font-interface);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+footer p {
+    margin: 0 0 var(--space-md);
+}
+
+footer a,
+footer a:visited {
+    color: var(--color-brass);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+footer a:hover {
+    color: var(--color-white);
+}
+
+footer a:focus-visible {
+    outline: 2px solid var(--color-focus-light);
+    outline-offset: 3px;
+}
+
+.build-info {
+    margin-top: var(--space-lg);
+    font-size: 0.75rem;
+    color: var(--color-brass);
+}

@@ -5,6 +5,8 @@ import Footer from './Footer';
 import './styles/theme.css';
 import './styles/fonts.css';
 import './mainstyle.css';
+import './styles/cards.css';
+import './styles/footer.css';
 import { initialisePWA } from './pwaUpdates';
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);

@@ -1,316 +1,97 @@
 body {
-    background-color: #a0c49d;
+    margin: var(--space-sm);
+    background-color: var(--color-page);
+    color: var(--color-page-text);
+    font-family: var(--font-interface);
 }
 
 #root {
     display: flex;
     flex-direction: column;
-    min-height: calc(100vh - 16px);
+    min-height: calc(100vh - 2 * var(--space-sm));
+    min-width: 0;
 }
 
 .main {
     flex: 1 0 auto;
     min-width: 0;
-}
-.card {
-    max-width: 95%;
-    margin: 3%;
-    padding: 3%;
-    background-image: linear-gradient(to bottom right, #e1ecc8, #f7ffe5);
-    display: inline-block;
-    align-items: center;
-}
-.card .cardName {
-    width: 49%;
-    color: #364734;
-    display: inline-block;
-    margin: 0px;
-}
-.card .cardType {
-    width: 49%;
-    color: #364734;
-    text-align: right;
-    float: right;
-    margin: 0px;
-}
-.card p {
-    display: block;
-    color: #364734;
-}
-@media (min-width: 480px) {
-    .card {
-        max-width: 48%;
-        margin: 0.5%;
-        padding: 0.5%;
-    }
-}
-@media (min-width: 800px) {
-    .card {
-        max-width: 31%;
-        margin: 0.5%;
-        padding: 0.5%;
-    }
-}
-@media (min-width: 1200px) {
-    .card {
-        max-width: 24%;
-        margin: 0.25%;
-        padding: 0.25%;
-    }
-}
-footer {
-    flex-shrink: 0;
-    box-sizing: border-box;
-    margin-top: var(--space-lg);
-    text-align: center;
     width: 100%;
-    color: #364734;
-    font-size: 0.75em;
-}
-
-@media (min-width: 1200px) {
-    footer {
-        font-size: 1em;
-    }
+    max-width: 112rem;
+    margin: 0 auto;
 }
 
 .update-button {
-    margin-left: auto;
-    padding: 0.5rem 0.9rem;
-    background: #242424;
-    color: white;
-    border: 1px solid #d6a64c;
-    border-radius: 6px;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--color-secondary);
+    color: var(--color-secondary-text);
+    border: 1px solid var(--color-brass);
+    border-radius: var(--radius-sm);
     font: inherit;
     font-size: 0.85rem;
     cursor: pointer;
 }
 
 .update-button:hover {
-    background: #393939;
+    background: var(--color-verdigris);
 }
 
 .update-button:focus-visible {
-    outline: 2px solid #d6a64c;
+    outline: 2px solid var(--color-focus-light);
     outline-offset: 3px;
-}
-
-.build-info {
-    margin-top: 1rem;
-    font-size: 0.75rem;
-    opacity: 0.65;
-    text-align: center;
-}
-
-/* Individual NPC field controls */
-
-.card {
-    vertical-align: top;
-    overflow-wrap: anywhere;
-    box-sizing: border-box;
-    padding: 12px;
-    border-radius: 4px;
-    text-align: left;
-}
-
-.cardHeader {
-    padding-bottom: 8px;
-    margin-bottom: 8px;
-    border-bottom: 1px solid #a0c49d;
-}
-
-.card .cardName {
-    display: block;
-    width: auto;
-    max-width: 100%;
-    margin: 0;
-    font-size: 1.17em;
-    line-height: 1.4;
-}
-
-.card .cardType {
-    display: block;
-    float: none;
-    width: auto;
-    margin-top: 2px;
-    text-align: left;
-    font-size: 0.8em;
-    font-weight: normal;
-    color: #52684d;
-}
-
-.card .cardIdentity,
-.card .cardNarrative {
-    margin: 8px 0;
-    line-height: 1.5;
-}
-
-.rerollable-field {
-    display: inline;
-}
-
-.field-ending {
-    white-space: nowrap;
-}
-
-.reroll-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    vertical-align: baseline;
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
-    min-height: 24px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 4px;
-    background: transparent;
-    color: #52684d;
-    font-size: 0.85rem;
-    font-weight: bold;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.reroll-button::before {
-    content: '↻';
-}
-
-.reroll-button:hover {
-    background: #c4d7b2;
-    color: #364734;
-}
-
-.reroll-button:active {
-    background: #a0c49d;
-}
-
-.reroll-button:focus-visible {
-    outline: 2px solid #364734;
-    outline-offset: 1px;
-}
-
-.card .cardReferences {
-    font-size: 0.8em;
-    line-height: 1.4;
-    border-top: 1px solid #a0c49d;
-    padding-top: 8px;
-    margin: 10px 0 0;
-}
-
-/* Card management controls */
-
-.cardToolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 2px;
-}
-
-.cardActions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-}
-
-.card-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    padding: 6px;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    background: transparent;
-    color: #52684d;
-    cursor: pointer;
-}
-
-.card-action svg {
-    width: 18px;
-    height: 18px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.card-action:hover {
-    background: #c4d7b2;
-    color: #364734;
-}
-
-.delete-action:hover {
-    background: #f1d6ce;
-    color: #8b3028;
-}
-
-.card-action:focus-visible {
-    outline: 2px solid #364734;
-    outline-offset: 1px;
-}
-
-.copy-feedback {
-    color: #364734;
-    font-size: 0.8em;
-    line-height: 1.4;
-}
-
-.copy-feedback:not(:empty) {
-    margin-top: 4px;
 }
 
 .undo-notification {
     position: fixed;
-    bottom: 16px;
+    bottom: var(--space-md);
     left: 50%;
     transform: translateX(-50%);
+
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
+    gap: var(--space-sm);
+
     width: max-content;
-    max-width: calc(100% - 32px);
+    max-width: calc(100% - 2rem);
     box-sizing: border-box;
-    padding: 10px 14px;
-    border-radius: 6px;
-    background: #364734;
-    color: #ffffff;
+
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-brass);
+    border-radius: var(--radius-md);
+
+    background: var(--color-secondary);
+    color: var(--color-secondary-text);
+
     box-shadow: 0 3px 12px #0003;
     z-index: 1000;
     font-size: 0.9rem;
 }
 
 .undo-notification button {
-    min-height: 32px;
-    padding: 4px 10px;
-    border: 1px solid #e1ecc8;
-    border-radius: 4px;
+    min-height: var(--touch-target);
+    padding: var(--space-xs) var(--space-sm);
+
+    border: 1px solid var(--color-brass);
+    border-radius: var(--radius-sm);
+
     background: transparent;
-    color: #ffffff;
+    color: inherit;
     font: inherit;
     font-weight: bold;
     cursor: pointer;
 }
 
 .undo-notification button:hover {
-    background: #52684d;
+    background: var(--color-verdigris);
+}
+
+.undo-notification button:focus-visible {
+    outline: 2px solid var(--color-focus-light);
+    outline-offset: 2px;
 }
 
 .undo-notification .undo-dismiss {
     border-color: transparent;
     font-size: 1.2rem;
-    padding: 4px 8px;
-}
-
-@media (pointer: coarse) {
-    .card-action {
-        width: 36px;
-        height: 36px;
-    }
 }
