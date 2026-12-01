@@ -32,6 +32,7 @@ compatibility.log*
 dev.log*
 preview-check.log*
 reroll.log*
+webkit-install.log*
 # Browser test outputs
 /playwright-report/
 /test-results/

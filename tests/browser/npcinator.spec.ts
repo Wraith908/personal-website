@@ -287,7 +287,7 @@ test('individual fields can be re-rolled', async ({ page }) => {
 
             await expect(locator).toHaveText(/\S/);
 
-            before[key] = await locator.innerText();
+            before[key] = (await locator.textContent()) ?? '';
         }
 
         await target

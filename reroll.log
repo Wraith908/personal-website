@@ -1,30 +1,40 @@
-[WebServer] (node:110522) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:75244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
 Running 10 tests using 1 worker
 
-(node:110561) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:75268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓   1 [chromium] › tests/browser/npcinator.spec.ts:204:1 › individual fields can be re-rolled (3.4s)
-  ✓   2 [chromium] › tests/browser/npcinator.spec.ts:274:1 › field re-roll works offline (831ms)
-(node:110730) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ✓   1 [webkit] › tests/browser/npcinator.spec.ts:248:1 › individual fields can be re-rolled (17.2s)
+(node:75551) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓   3 [chromium] › tests/browser/npcinator.spec.ts:204:1 › individual fields can be re-rolled (3.3s)
-  ✓   4 [chromium] › tests/browser/npcinator.spec.ts:274:1 › field re-roll works offline (811ms)
-(node:110864) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ✓   2 [webkit] › tests/browser/npcinator.spec.ts:248:1 › individual fields can be re-rolled (6.7s)
+(node:75685) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓   5 [chromium] › tests/browser/npcinator.spec.ts:204:1 › individual fields can be re-rolled (3.0s)
-  ✓   6 [chromium] › tests/browser/npcinator.spec.ts:274:1 › field re-roll works offline (1.0s)
-(node:110985) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ✓   3 [webkit] › tests/browser/npcinator.spec.ts:248:1 › individual fields can be re-rolled (7.6s)
+(node:75812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓   7 [chromium] › tests/browser/npcinator.spec.ts:204:1 › individual fields can be re-rolled (3.0s)
-  ✓   8 [chromium] › tests/browser/npcinator.spec.ts:274:1 › field re-roll works offline (1.1s)
-(node:111114) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ✓   4 [webkit] › tests/browser/npcinator.spec.ts:248:1 › individual fields can be re-rolled (7.2s)
+(node:75948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓   9 [chromium] › tests/browser/npcinator.spec.ts:204:1 › individual fields can be re-rolled (3.0s)
-  ✓  10 [chromium] › tests/browser/npcinator.spec.ts:274:1 › field re-roll works offline (968ms)
+  ✓   5 [webkit] › tests/browser/npcinator.spec.ts:248:1 › individual fields can be re-rolled (6.3s)
+(node:76070) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 [webkit] › tests/browser/npcinator.spec.ts:248:1 › individual fields can be re-rolled (6.3s)
+(node:76186) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   7 [webkit] › tests/browser/npcinator.spec.ts:248:1 › individual fields can be re-rolled (6.2s)
+(node:76312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   8 [webkit] › tests/browser/npcinator.spec.ts:248:1 › individual fields can be re-rolled (7.1s)
+(node:76441) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   9 [webkit] › tests/browser/npcinator.spec.ts:248:1 › individual fields can be re-rolled (6.4s)
+(node:76568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  10 [webkit] › tests/browser/npcinator.spec.ts:248:1 › individual fields can be re-rolled (6.5s)
 
-  10 passed (25.9s)
+  10 passed (1.6m)
 
 To open last HTML report run:
 [36m[39m
