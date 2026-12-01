@@ -8,6 +8,10 @@ export default defineConfig({
         environment: 'node',
         isolate: true,
         clearMocks: true,
-        restoreMocks: true
+        restoreMocks: true,
+        reporters: ['default', 'json'],
+        outputFile: {
+            json: './test-results/unit-results.json'
+        }
     }
 });

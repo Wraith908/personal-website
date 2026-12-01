@@ -134,6 +134,37 @@ Install browser testing dependencies before running Playwright for the first tim
 
 npx playwright install --with-deps
 
+## Development verification
+
+Run `npm run verify` to format source files, validate
+TypeScript, check lint rules, discover browser tests,
+validate datasets, build the application and execute
+Chromium regression tests.
+
+Detailed results are written to `build.log` and
+`browser.log`.
+
+## Visual QA
+
+Run `npm run ux:capture -- milestone-name` after
+verification to capture representative mobile, tablet
+and desktop layouts.
+
+Add `--full` to include all configured viewports and
+empty-state screenshots.
+
+The Visual QA captures GitHub Actions workflow provides
+downloadable screenshots, metadata and verification
+reports without requiring an active Codespace.
+
+## Design documentation
+
+See `docs/ux/` for the product design brief, design
+system, decision log and usability review.
+
+The evolving portfolio case study is maintained in
+`docs/portfolio/`.
+
 ## Quality assurance
 
 The application uses automated validation across multiple layers:

@@ -20,7 +20,7 @@ Outstanding: Portrait-mobile wordmark legibility, logo refresh and verification 
 
 D002 — Responsive character collection
 
-Status: Approved; implementation pending validation.
+Status: Accepted and validated through responsive browser testing and representative mobile, tablet and desktop visual review.
 
 Use a responsive grid of parchment-style character dossiers with naturally sized heights and top-aligned rows.
 
@@ -43,14 +43,39 @@ Decorative features must not compromise core generation functionality, offline a
 Use local fonts, native interface controls, solid-colour fallbacks and optional CSS enhancements.
 
 D004 — Repeatable visual evidence
-
-Status: Implementation pending validation.
+Status: Implemented and validated through local visual captures. Automated artefact publication pending workflow validation.
 
 Use automated browser captures to establish comparable before-and-after design evidence across mobile, tablet and desktop viewport sizes.
 
 Seed character generation for more consistent comparisons.
 
 Visual captures supplement rather than replace real-device review and formal accessibility testing.
+
+## D005 — Compact supporting information
+
+Status: Accepted.
+
+Move copyright, attribution, privacy information and content advisories into an expandable native HTML disclosure.
+
+Retain visible product identification and build metadata.
+
+Evidence: Mobile and desktop captures showed that the original footer occupied disproportionate space relative to the generated character content.
+
+Validation: Visual review and a keyboard-operated disclosure regression test.
+
+## D006 — Contextual character controls
+
+Status: Accepted.
+
+Keep individual re-roll controls adjacent to the attribute they modify.
+
+Prevent isolated re-roll icons from wrapping onto separate lines.
+
+Provide immediate visual and textual confirmation when a character is copied.
+
+Evidence: Before-and-after desktop and mobile captures demonstrate improved narrative continuity.
+
+Outstanding: Broader accessibility and real-device touch interaction validation.
 
 Research limitations
 

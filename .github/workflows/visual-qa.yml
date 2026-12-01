@@ -1,0 +1,74 @@
+name: Visual QA captures
+
+on:
+    workflow_dispatch:
+        inputs:
+            full:
+                description: Capture all viewports and empty states
+                required: false
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+
+concurrency:
+    group: visual-qa
+    cancel-in-progress: true
+
+jobs:
+    visual-qa:
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+
+            - name: Configure Node
+              uses: actions/setup-node@v6
+              with:
+                  node-version-file: '.nvmrc'
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Install Chromium
+              run: npx playwright install --with-deps --only-shell chromium
+
+            - name: Verify application
+              run: npm run verify
+
+            - name: Capture visual evidence
+              env:
+                  FULL_CAPTURE: ${{ inputs.full }}
+              run: |
+                  if [ "$FULL_CAPTURE" = "true" ]; then
+                    npm run ux:capture -- "run-${GITHUB_RUN_NUMBER}" --full
+                  else
+                    npm run ux:capture -- "run-${GITHUB_RUN_NUMBER}"
+                  fi
+
+            - name: Save visual captures
+              if: ${{ !cancelled() }}
+              uses: actions/upload-artifact@v5
+              with:
+                  name: npcinator-visual-qa-${{ github.run_number }}
+                  path: ux-captures/
+                  retention-days: 14
+                  if-no-files-found: warn
+
+            - name: Save verification reports
+              if: ${{ !cancelled() }}
+              uses: actions/upload-artifact@v5
+              with:
+                  name: npcinator-verification-${{ github.run_number }}
+                  path: |
+                      build.log
+                      browser.log
+                      format.log
+                      playwright-report/
+                      test-results/
+                  retention-days: 14
+                  if-no-files-found: warn
