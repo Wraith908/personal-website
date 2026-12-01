@@ -28,9 +28,9 @@ Prioritise readable narrative text over maximum card density.
 
 Alternatives considered:
 
-* Fixed-height cards: rejected because narrative length varies.
-* Masonry layout: deferred because predictable reading order is preferable.
-* Dense multi-column layout: rejected at smaller viewport sizes.
+- Fixed-height cards: rejected because narrative length varies.
+- Masonry layout: deferred because predictable reading order is preferable.
+- Dense multi-column layout: rejected at smaller viewport sizes.
 
 Validation: Responsive browser tests, horizontal overflow assertions and representative viewport screenshots.
 
