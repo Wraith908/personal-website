@@ -95,14 +95,21 @@ export default function CharCard({ char, onReroll, onDelete }: CardProps) {
                     <div className="cardActions">
                         <button
                             type="button"
-                            className="card-action"
+
+                            className={`card-action${copyStatus === 'copied' ? ' copy-success' : ''}`}
                             aria-label="Copy NPC"
-                            title="Copy NPC"
+                            title={copyStatus === 'copied' ? 'NPC copied' : 'Copy NPC'}
                             onClick={copyCharacter}
                         >
                             <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <rect x="8" y="8" width="12" height="12" rx="2" />
-                                <path d="M16 8V4H4V16H8" />
+                                {copyStatus === 'copied' ? (
+                                    <path d="M5 12L10 17L19 7" />
+                                ) : (
+                                    <>
+                                        <rect x="8" y="8" width="12" height="12" rx="2" />
+                                        <path d="M16 8V4H4V16H8" />
+                                    </>
+                                )}
                             </svg>
                         </button>
 

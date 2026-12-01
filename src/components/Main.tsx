@@ -156,18 +156,14 @@ export default function Main() {
             </header>
 
             <div id="CardList" className="cardlist">
-                {charList.length === 0 ? (
-                    <p>Make a character by pressing the button</p>
-                ) : (
-                    charList.map(card => (
-                        <CharCard
-                            key={card.id}
-                            char={card}
-                            onReroll={field => rerollField(card.id, field)}
-                            onDelete={() => deleteCharacter(card.id)}
-                        />
-                    ))
-                )}
+                {charList.map(card => (
+                    <CharCard
+                        key={card.id}
+                        char={card}
+                        onReroll={field => rerollField(card.id, field)}
+                        onDelete={() => deleteCharacter(card.id)}
+                    />
+                ))}
             </div>
 
             {deletedCard && (

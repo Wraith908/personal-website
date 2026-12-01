@@ -170,7 +170,29 @@ for (const viewport of viewports) {
         expect(actualColumns).toBe(expectedColumns);
     });
 }
+test('footer credits can be expanded and collapsed', async ({ page }) => {
+    await page.goto('/');
 
+    const details = page.locator('.footer-details');
+    const summary = details.locator('summary');
+
+    const credits = details.getByRole('heading', {
+        name: 'Copyright & Attribution'
+    });
+
+    await expect(details).not.toHaveAttribute('open', '');
+    await expect(credits).not.toBeVisible();
+
+    await summary.focus();
+    await page.keyboard.press('Enter');
+
+    await expect(credits).toBeVisible();
+
+    await page.keyboard.press('Enter');
+
+    await expect(credits).not.toBeVisible();
+    await expect(summary).toBeFocused();
+});
 test('accessibility audit', async ({ page }) => {
     await page.goto('/');
 

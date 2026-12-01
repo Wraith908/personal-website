@@ -1,14 +1,11 @@
 footer {
     flex-shrink: 0;
     box-sizing: border-box;
-
     width: 100%;
     max-width: 76rem;
     margin: var(--space-xl) auto 0;
     padding: var(--space-md);
-
     border-top: 1px solid var(--color-border);
-
     color: var(--color-ivory);
     font-family: var(--font-interface);
     font-size: 0.8rem;
@@ -32,13 +29,58 @@ footer a:hover {
     color: var(--color-white);
 }
 
-footer a:focus-visible {
+footer a:focus-visible,
+.footer-details summary:focus-visible {
     outline: 2px solid var(--color-focus-light);
     outline-offset: 3px;
 }
 
-.build-info {
-    margin-top: var(--space-lg);
+footer .footer-brand {
+    margin-bottom: var(--space-xs);
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+footer .footer-tagline {
+    margin-bottom: var(--space-sm);
+    color: var(--color-brass);
+}
+
+.footer-details {
+    max-width: 48rem;
+    margin: 0 auto;
+}
+
+.footer-details summary {
+    box-sizing: border-box;
+    width: fit-content;
+    min-height: var(--touch-target);
+    margin: 0 auto;
+    padding: var(--space-sm) var(--space-md);
+    color: var(--color-brass);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.footer-details summary:hover {
+    color: var(--color-white);
+}
+
+.footer-information {
+    padding: var(--space-md) 0;
+    text-align: left;
+}
+
+.footer-information h2 {
+    margin: var(--space-md) 0 var(--space-xs);
+    color: var(--color-brass);
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+}
+
+footer .build-info {
+    margin: var(--space-sm) 0 0;
     font-size: 0.75rem;
     color: var(--color-brass);
 }

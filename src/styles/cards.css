@@ -38,21 +38,6 @@
             grid-template-columns: repeat(4, minmax(0, 1fr));
         }
     }
-
-    .cardlist > p {
-        grid-column: 1 / -1;
-    }
-}
-
-/* Temporary empty-state presentation */
-
-.cardlist > p {
-    margin: var(--space-xl) 0;
-    color: var(--color-ivory);
-    text-align: center;
-    font-family: var(--font-narrative);
-    font-size: 1.15rem;
-    font-style: italic;
 }
 
 /* Character dossier */
@@ -158,7 +143,10 @@
 }
 
 .field-ending {
-    white-space: normal;
+    display: inline-block;
+    max-width: 100%;
+    white-space: nowrap;
+    vertical-align: baseline;
 }
 
 .reroll-button {
@@ -181,7 +169,7 @@
     color: var(--color-secondary);
 
     font-family: var(--font-interface);
-    font-size: 1rem;
+    font-size: 1.125rem;
     font-weight: bold;
     line-height: 1;
     cursor: pointer;
@@ -195,6 +183,10 @@
 .reroll-button:active {
     background: var(--color-brass);
     color: var(--color-ink);
+}
+.card-action.copy-success {
+    background: var(--color-verdigris-dark);
+    color: var(--color-white);
 }
 
 /* Card management controls */

@@ -44,8 +44,7 @@ describe('NPCinator main screen', () => {
     });
     it('starts without generated cards', () => {
         render(<Main />);
-
-        expect(screen.getByText('Make a character by pressing the button')).toBeInTheDocument();
+        expect(screen.queryByRole('article')).not.toBeInTheDocument();
     });
 
     it('defaults to Character', () => {
