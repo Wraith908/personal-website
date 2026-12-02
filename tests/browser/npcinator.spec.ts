@@ -193,29 +193,146 @@ test('footer credits can be expanded and collapsed', async ({ page }) => {
     await expect(credits).not.toBeVisible();
     await expect(summary).toBeFocused();
 });
+
 test('accessibility audit', async ({ page }) => {
+    await page.emulateMedia({
+        reducedMotion: 'reduce'
+    });
+
+    await page.setViewportSize({
+        width: 1440,
+        height: 900
+    });
+
     await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const reports: {
+        state: string;
+        violations: {
+            id: string;
+            impact: string | null | undefined;
+            description: string;
+            help: string;
+            helpUrl: string;
+            nodes: {
+                target: unknown;
+                html: string;
+                failureSummary?: string;
+            }[];
+        }[];
+        incomplete: {
+            id: string;
+            description: string;
+            nodes: {
+                target: unknown;
+                html: string;
+                failureSummary?: string;
+            }[];
+        }[];
+    }[] = [];
 
-    await page
-        .getByRole('button', {
-            name: 'Scry',
-            exact: true
-        })
-        .click();
+    async function audit(state: string) {
+        const results = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze();
 
-    const results = await new AxeBuilder({ page }).analyze();
+        const violations = results.violations.map(violation => ({
+            id: violation.id,
+            impact: violation.impact,
+            description: violation.description,
+            help: violation.help,
+            helpUrl: violation.helpUrl,
+            nodes: violation.nodes.map(node => ({
+                target: node.target,
+                html: node.html,
+                failureSummary: node.failureSummary
+            }))
+        }));
 
-    // Advisory until existing issues are addressed.
-    for (const violation of results.violations) {
-        console.warn(
-            `Accessibility: ${violation.id} ` + `(${violation.impact}) - ${violation.description}`
+        reports.push({
+            state,
+            violations,
+            incomplete: results.incomplete.map(item => ({
+                id: item.id,
+                description: item.description,
+                nodes: item.nodes.map(node => ({
+                    target: node.target,
+                    html: node.html,
+                    failureSummary: node.failureSummary
+                }))
+            }))
+        });
+
+        console.log(
+            `Accessibility: ${state} - ` +
+                `${violations.length} violations, ` +
+                `${results.incomplete.length} manual checks`
         );
+
+        for (const violation of violations) {
+            console.log(`${violation.id} (${violation.impact})`);
+
+            for (const node of violation.nodes) {
+                console.log(JSON.stringify(node.target));
+
+                console.log(node.failureSummary);
+            }
+        }
+        for (const item of results.incomplete) {
+            const reasons = new Set<string>();
+
+            for (const node of item.nodes) {
+                for (const check of node.any) {
+                    reasons.add(check.message);
+                }
+            }
+
+            console.log(`Manual check: ${item.id} - ` + `${item.nodes.length} affected elements`);
+
+            for (const reason of reasons) {
+                console.log(`  ${reason}`);
+            }
+        }
     }
 
+    await audit('Empty application');
+
+    const scry = page.getByRole('button', {
+        name: 'Scry',
+        exact: true
+    });
+
+    await scry.click();
+    await scry.click();
+    await scry.click();
+
+    await expect(page.locator('.card')).toHaveCount(3);
+
+    await audit('Populated collection');
+
+    await page.locator('.footer-details summary').click();
+
+    await audit('Expanded footer');
+
+    await page.setViewportSize({
+        width: 320,
+        height: 568
+    });
+
+    await audit('Narrow mobile');
+
     await test.info().attach('accessibility-report', {
-        body: JSON.stringify(results.violations, null, 2),
+        body: JSON.stringify(reports, null, 2),
         contentType: 'application/json'
     });
+    const failures = reports.flatMap(report =>
+        report.violations.map(violation => ({
+            state: report.state,
+            ...violation
+        }))
+    );
+
+    expect(failures, 'WCAG A/AA accessibility violations').toEqual([]);
 });
 
 test('NPC generation works offline', async ({ page, context }) => {

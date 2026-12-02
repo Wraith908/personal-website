@@ -82,3 +82,42 @@ Research limitations
 Current design evidence consists of developer evaluation, observed device-specific issues and automated regression testing.
 
 No formal customer interviews, usability studies or customer satisfaction measurements have yet been conducted.
+
+## D008 — Accessibility contrast assessment
+
+Status: Accepted for baseline palette
+
+Date: 2 December 2026
+
+The Chromium axe WCAG A/AA audit returned zero
+violations across empty, populated, expanded
+footer and 320px mobile states.
+
+Incomplete colour contrast findings arise from
+decorative gradients, overlapping illuminated
+initials and short text fragments.
+
+Calculated palette contrast ratios:
+
+- NPC narrative: 11.66:1
+- References and metadata: 7.14:1
+- Scry button text: 7.76:1
+- Page narrative: 9.93:1
+- Brass secondary text: 6.44:1
+- Reroll icons: 6.39:1
+- Copper brand lettering: 3.73:1
+- Decorative blue ornament: 1.51:1
+
+Retain the existing visual identity.
+
+The ornament is decorative and does not convey
+independent information.
+
+Automated violations are to fail regression
+testing. Incomplete findings remain visible
+in the detailed accessibility report.
+
+This assessment does not establish full WCAG
+compliance. Rendered contrast, keyboard access,
+focus indicators, text enlargement and assistive
+technology behaviour require further verification.
