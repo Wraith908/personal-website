@@ -996,3 +996,101 @@ test('dismissing undo returns keyboard focus to Scry', async ({ page }) => {
 
     await expect(page.locator('.undo-notification')).toHaveCount(0);
 });
+
+test('Tab navigates encounter and character controls', async ({ page }) => {
+    await page.emulateMedia({
+        reducedMotion: 'no-preference'
+    });
+
+    await page.goto('/');
+
+    const selector = page.getByRole('combobox', {
+        name: 'Character type'
+    });
+
+    const scry = page.getByRole('button', {
+        name: 'Scry',
+        exact: true
+    });
+
+    const motion = page.getByRole('checkbox', {
+        name: 'Be still! Disable reveal animation'
+    });
+
+    await page.keyboard.press('Tab');
+    await expect(selector).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(scry).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.card')).toHaveCount(1);
+    await expect(scry).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(motion).toBeFocused();
+
+    await page.keyboard.press('Tab');
+
+    const firstName = page.getByRole('button', {
+        name: 'Re-roll first name',
+        exact: true
+    });
+
+    await expect(firstName).toBeFocused();
+
+    await page.keyboard.press('Tab');
+
+    await expect(
+        page.getByRole('button', {
+            name: 'Re-roll surname',
+            exact: true
+        })
+    ).toBeFocused();
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(firstName).toBeFocused();
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(motion).toBeFocused();
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(scry).toBeFocused();
+
+    await page.keyboard.press('Shift+Tab');
+    await expect(selector).toBeFocused();
+});
+test('tapping Scry enables repeated keyboard generation', async ({ browser }) => {
+    const context = await browser.newContext({
+        hasTouch: true,
+        reducedMotion: 'reduce'
+    });
+
+    try {
+        const page = await context.newPage();
+
+        await page.goto('/');
+
+        const scry = page.getByRole('button', {
+            name: 'Scry',
+            exact: true
+        });
+
+        await scry.tap();
+
+        await expect(page.locator('.card')).toHaveCount(1);
+        await expect(scry).toBeFocused();
+
+        await page.keyboard.press('Enter');
+
+        await expect(page.locator('.card')).toHaveCount(2);
+        await expect(scry).toBeFocused();
+
+        await page.keyboard.press('Enter');
+
+        await expect(page.locator('.card')).toHaveCount(3);
+        await expect(scry).toBeFocused();
+    } finally {
+        await context.close();
+    }
+});

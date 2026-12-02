@@ -295,11 +295,6 @@
     background-image: none;
 }
 
-.encounter-header :is(button, select):focus-visible {
-    outline: 2px solid var(--color-focus-light);
-    outline-offset: 3px;
-}
-
 .encounter-header .update-button {
     min-height: var(--touch-target);
     margin: var(--space-sm) auto 0;
@@ -331,11 +326,6 @@
     flex-shrink: 0;
     accent-color: var(--color-brass);
     cursor: pointer;
-}
-
-.motion-preference input:focus-visible {
-    outline: 2px solid var(--color-focus-light);
-    outline-offset: 3px;
 }
 
 @media (max-width: 440px) {

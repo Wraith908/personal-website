@@ -29,12 +29,6 @@ footer a:hover {
     color: var(--color-white);
 }
 
-footer a:focus-visible,
-.footer-details summary:focus-visible {
-    outline: 2px solid var(--color-focus-light);
-    outline-offset: 3px;
-}
-
 footer .footer-brand {
     margin-bottom: var(--space-xs);
     font-family: var(--font-heading);

@@ -115,6 +115,9 @@ export default function Main() {
         setCharList(previous => [card, ...previous]);
 
         setAnnouncement(`${card.charType} generated: ` + `${card.firstName} ${card.lastName}.`);
+        scryButtonRef.current?.focus({
+            preventScroll: true
+        });
     }
 
     function finishReveal(cardId: number) {

@@ -231,12 +231,6 @@
     color: var(--color-danger);
 }
 
-.reroll-button:focus-visible,
-.card-action:focus-visible {
-    outline: 2px solid var(--color-focus-dark);
-    outline-offset: 1px;
-}
-
 .copy-feedback {
     font-family: var(--font-interface);
     font-size: 0.8rem;

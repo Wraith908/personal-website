@@ -35,11 +35,6 @@ body {
     background: var(--color-verdigris);
 }
 
-.update-button:focus-visible {
-    outline: 2px solid var(--color-focus-light);
-    outline-offset: 3px;
-}
-
 .undo-notification {
     position: fixed;
     bottom: var(--space-md);
@@ -86,11 +81,6 @@ body {
     background: var(--color-verdigris);
 }
 
-.undo-notification button:focus-visible {
-    outline: 2px solid var(--color-focus-light);
-    outline-offset: 2px;
-}
-
 .undo-notification .undo-dismiss {
     border-color: transparent;
     font-size: 1.2rem;
@@ -106,4 +96,28 @@ body {
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+}
+
+/* Consistent focus indicators across all surfaces */
+
+button:focus,
+select:focus,
+input:focus,
+a[href]:focus,
+summary:focus {
+    outline: 3px solid var(--color-focus-light);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--color-focus-dark);
+}
+
+@media (forced-colors: active) {
+    button:focus,
+    select:focus,
+    input:focus,
+    a[href]:focus,
+    summary:focus {
+        outline: 3px solid Highlight;
+        outline-offset: 3px;
+        box-shadow: none;
+    }
 }
