@@ -24,6 +24,18 @@ const encounterPrompts: Record<string, string> = {
     Sidekick: 'Who might accompany us on our travels?'
 };
 
+const rerollLabels: Record<RerollField, string> = {
+    firstName: 'First name',
+    lastName: 'Surname',
+    genderPres: 'Gender',
+    race: 'Ancestry',
+    charClass: 'Class',
+    background: 'Background',
+    goal: 'Goal',
+    challenge: 'Challenge',
+    patron: 'Patron'
+};
+
 export default function Main() {
     const [charType, setCharType] = useState<string>('Character');
 
@@ -37,6 +49,13 @@ export default function Main() {
     const { beStill, setBeStill, systemReduced, motionEnabled } = useScryMotion();
 
     const [revealingIds, setRevealingIds] = useState<number[]>([]);
+    const [announcement, setAnnouncement] = useState('');
+
+    const scryButtonRef = useRef<HTMLButtonElement>(null);
+
+    const undoButtonRef = useRef<HTMLButtonElement>(null);
+
+    const pendingFocus = useRef<'undo' | 'scry' | number | null>(null);
 
     useEffect(() => {
         return subscribeToUpdates(setUpdateAvailable);
@@ -47,14 +66,42 @@ export default function Main() {
             applyAvailableUpdate();
         }
     }, [updateAvailable, charList.length, deletedCard]);
-
     useEffect(() => {
         if (!deletedCard) return;
 
-        const timeout = window.setTimeout(() => setDeletedCard(null), 10000);
+        const timeout = window.setTimeout(() => {
+            const notification = undoButtonRef.current?.parentElement;
+
+            if (notification?.contains(document.activeElement)) {
+                pendingFocus.current = 'scry';
+            }
+
+            setDeletedCard(null);
+        }, 10000);
 
         return () => window.clearTimeout(timeout);
     }, [deletedCard]);
+    useEffect(() => {
+        const target = pendingFocus.current;
+
+        if (target === null) return;
+
+        pendingFocus.current = null;
+
+        if (target === 'undo') {
+            undoButtonRef.current?.focus();
+        } else if (target === 'scry') {
+            scryButtonRef.current?.focus();
+        } else {
+            const button = document.getElementById(`npc-${target}-delete`);
+
+            if (button) {
+                button.focus();
+            } else {
+                scryButtonRef.current?.focus();
+            }
+        }
+    }, [charList, deletedCard]);
 
     function generateNewChar(event: FormEvent) {
         event.preventDefault();
@@ -66,7 +113,10 @@ export default function Main() {
         }
 
         setCharList(previous => [card, ...previous]);
+
+        setAnnouncement(`${card.charType} generated: ` + `${card.firstName} ${card.lastName}.`);
     }
+
     function finishReveal(cardId: number) {
         setRevealingIds(previous => previous.filter(id => id !== cardId));
     }
@@ -78,6 +128,7 @@ export default function Main() {
             setRevealingIds([]);
         }
     }
+
     function rerollField(cardId: number, field: RerollField) {
         const current = charList.find(card => card.id === cardId);
 
@@ -88,7 +139,14 @@ export default function Main() {
         const replacement = rerollCharacter(current, field);
 
         setCharList(previous => previous.map(card => (card.id === cardId ? replacement : card)));
+
+        const entry = replacement[field];
+
+        const value = typeof entry === 'string' ? entry : entry.text;
+
+        setAnnouncement(`${rerollLabels[field]} re-rolled: ${value}`);
     }
+
     function deleteCharacter(cardId: number) {
         const card = charList.find(entry => entry.id === cardId);
 
@@ -96,18 +154,35 @@ export default function Main() {
 
         finishReveal(cardId);
 
+        pendingFocus.current = 'undo';
+
         setDeletedCard(card);
 
         setCharList(previous => previous.filter(entry => entry.id !== cardId));
+
+        setAnnouncement(`${card.firstName} ${card.lastName} deleted. ` + 'Undo available.');
     }
+
     function undoDelete() {
         if (!deletedCard) return;
 
         const restored = deletedCard;
 
+        pendingFocus.current = restored.id;
+
         setCharList(previous => [...previous, restored].sort((a, b) => b.id - a.id));
 
         setDeletedCard(null);
+
+        setAnnouncement(`${restored.firstName} ` + `${restored.lastName} restored.`);
+    }
+
+    function dismissUndo() {
+        pendingFocus.current = 'scry';
+
+        setDeletedCard(null);
+
+        setAnnouncement('Undo dismissed.');
     }
 
     return (
@@ -163,7 +238,8 @@ export default function Main() {
                             ))}
                         </select>
 
-                        <button type="submit" className="scry-button">
+                        <button type="submit" className="scry-button" ref={scryButtonRef}>
+                            {' '}
                             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                 <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
                                 <circle cx="12" cy="12" r="3" />
@@ -190,7 +266,9 @@ export default function Main() {
                     </div>
                 </form>
             </header>
-
+            <div className="visually-hidden" role="status" aria-atomic="true" id="npc-announcement">
+                {announcement}
+            </div>
             <div id="CardList" className="cardlist">
                 {charList.map(card => (
                     <CharCard
@@ -206,11 +284,12 @@ export default function Main() {
 
             {deletedCard && (
                 <div className="undo-notification">
-                    <span role="status">
+                    <span>
                         {deletedCard.firstName} {deletedCard.lastName} deleted.
                     </span>
 
-                    <button type="button" onClick={undoDelete}>
+                    <button type="button" ref={undoButtonRef} onClick={undoDelete}>
+                        {' '}
                         Undo
                     </button>
 
@@ -218,7 +297,7 @@ export default function Main() {
                         type="button"
                         className="undo-dismiss"
                         aria-label="Dismiss notification"
-                        onClick={() => setDeletedCard(null)}
+                        onClick={dismissUndo}
                     >
                         ×
                     </button>

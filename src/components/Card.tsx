@@ -92,7 +92,12 @@ export default function CharCard({
     return (
         <article className="card" aria-labelledby={`npc-${char.id}-name`}>
             <header className="cardHeader">
-                <h2 className="cardName" id={`npc-${char.id}-name`}>
+                <h2
+                    className="cardName"
+                    id={`npc-${char.id}-name`}
+                    aria-label={`${char.firstName} ${char.lastName}`}
+                >
+                    {' '}
                     {field('firstName', 'first name', char.firstName)}{' '}
                     {field('lastName', 'surname', char.lastName)}
                 </h2>
@@ -124,6 +129,7 @@ export default function CharCard({
                         <button
                             type="button"
                             className="card-action delete-action"
+                            id={`npc-${char.id}-delete`}
                             aria-label="Delete NPC"
                             title="Delete NPC"
                             onClick={onDelete}

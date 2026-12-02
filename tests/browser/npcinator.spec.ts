@@ -856,3 +856,143 @@ test('restoring a deleted character does not replay the reveal', async ({ page }
 
     await expect(page.locator('.scry-reveal')).toHaveCount(0);
 });
+test('keyboard generation announces the new NPC', async ({ page }) => {
+    await page.emulateMedia({
+        reducedMotion: 'reduce'
+    });
+
+    await page.goto('/');
+
+    const scry = page.getByRole('button', {
+        name: 'Scry',
+        exact: true
+    });
+
+    await scry.focus();
+    await page.keyboard.press('Enter');
+
+    const card = page.locator('.card').first();
+
+    await expect(card).toBeVisible();
+    await expect(scry).toBeFocused();
+
+    const name = (await card.locator('.cardName').textContent())?.trim();
+
+    await expect(card.getByRole('heading', { level: 2 })).toHaveAccessibleName(name ?? '');
+
+    await expect(page.locator('#npc-announcement')).toHaveText(`Character generated: ${name}.`);
+
+    await page.keyboard.press('Enter');
+
+    await expect(page.locator('.card')).toHaveCount(2);
+    await expect(scry).toBeFocused();
+});
+
+test('keyboard re-roll retains focus and announces the result', async ({ page }) => {
+    await page.emulateMedia({
+        reducedMotion: 'reduce'
+    });
+
+    await page.goto('/');
+
+    await page
+        .getByRole('button', {
+            name: 'Scry',
+            exact: true
+        })
+        .click();
+
+    const card = page.locator('.card').first();
+
+    const reroll = card.getByRole('button', {
+        name: 'Re-roll goal',
+        exact: true
+    });
+
+    const goal = card.locator('[data-field="goal"]');
+
+    const original = await goal.textContent();
+
+    await reroll.focus();
+    await page.keyboard.press('Enter');
+
+    await expect(goal).not.toHaveText(original ?? '');
+    await expect(reroll).toBeFocused();
+
+    await expect(page.locator('#npc-announcement')).toHaveText(/^Goal re-rolled: .+/);
+});
+
+test('keyboard deletion and restoration manage focus', async ({ page }) => {
+    await page.emulateMedia({
+        reducedMotion: 'reduce'
+    });
+
+    await page.goto('/');
+
+    await page
+        .getByRole('button', {
+            name: 'Scry',
+            exact: true
+        })
+        .click();
+
+    const remove = page.getByRole('button', {
+        name: 'Delete NPC',
+        exact: true
+    });
+
+    await remove.focus();
+    await page.keyboard.press('Enter');
+
+    await expect(page.locator('.card')).toHaveCount(0);
+
+    const undo = page.getByRole('button', {
+        name: 'Undo',
+        exact: true
+    });
+
+    await expect(undo).toBeFocused();
+
+    await expect(page.locator('#npc-announcement')).toContainText('deleted. Undo available.');
+
+    await page.keyboard.press('Enter');
+
+    await expect(page.locator('.card')).toHaveCount(1);
+    await expect(remove).toBeFocused();
+
+    await expect(page.locator('#npc-announcement')).toContainText('restored.');
+});
+
+test('dismissing undo returns keyboard focus to Scry', async ({ page }) => {
+    await page.emulateMedia({
+        reducedMotion: 'reduce'
+    });
+
+    await page.goto('/');
+
+    const scry = page.getByRole('button', {
+        name: 'Scry',
+        exact: true
+    });
+
+    await scry.click();
+
+    await page
+        .getByRole('button', {
+            name: 'Delete NPC',
+            exact: true
+        })
+        .click();
+
+    const dismiss = page.getByRole('button', {
+        name: 'Dismiss notification',
+        exact: true
+    });
+
+    await dismiss.focus();
+    await page.keyboard.press('Enter');
+
+    await expect(scry).toBeFocused();
+
+    await expect(page.locator('.undo-notification')).toHaveCount(0);
+});
