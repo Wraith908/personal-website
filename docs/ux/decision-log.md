@@ -1,4 +1,4 @@
-NPCinator — UX Design Decision Log
+# NPCinator — UX Design Decision Log
 
 Product context
 
@@ -6,7 +6,7 @@ NPCinator is an offline-capable D&D character generation application intended to
 
 The interface modernisation aims to improve immersion, readability, accessibility and interaction efficiency while preserving existing generation functionality.
 
-D001 — Illustrated visual identity
+## D001 — Illustrated visual identity
 
 Status: Accepted with deferred refinements.
 
@@ -18,7 +18,7 @@ Evidence: Iterative review on iPad Safari identified insufficient wordmark legib
 
 Outstanding: Portrait-mobile wordmark legibility, logo refresh and verification of underlying decorative font artwork rights.
 
-D002 — Responsive character collection
+## D002 — Responsive character collection
 
 Status: Accepted and validated through responsive browser testing and representative mobile, tablet and desktop visual review.
 
@@ -34,7 +34,7 @@ Alternatives considered:
 
 Validation: Responsive browser tests, horizontal overflow assertions and representative viewport screenshots.
 
-D003 — Progressive enhancement
+##D003 — Progressive enhancement
 
 Status: Ongoing design principle.
 
@@ -42,8 +42,8 @@ Decorative features must not compromise core generation functionality, offline a
 
 Use local fonts, native interface controls, solid-colour fallbacks and optional CSS enhancements.
 
-D004 — Repeatable visual evidence
-Status: Implemented and validated through local visual captures. Automated artefact publication pending workflow validation.
+## D004 — Repeatable visual evidence
+Status: Implemented and validated through local visual captures. Automated artefact publication validated.
 
 Use automated browser captures to establish comparable before-and-after design evidence across mobile, tablet and desktop viewport sizes.
 
@@ -77,11 +77,46 @@ Evidence: Before-and-after desktop and mobile captures demonstrate improved narr
 
 Outstanding: Broader accessibility and real-device touch interaction validation.
 
-Research limitations
+## D007 — Atmospheric character reveal
 
-Current design evidence consists of developer evaluation, observed device-specific issues and automated regression testing.
+Status: Accepted with deferred animation refinement.
 
-No formal customer interviews, usability studies or customer satisfaction measurements have yet been conducted.
+Date: 2 December 2026
+
+Introduce a theatrical scrying reveal when a new
+character is generated.
+
+The approved design uses three curved spiral arms
+with dark verdigris smoke and lighter wisps,
+sweeping rightwards and slightly upwards over
+approximately one second.
+
+Design and interaction decisions:
+
+- Reveal only newly generated characters.
+- Do not replay the effect on existing characters,
+  individual re-rolls or restored characters.
+- Provide a thematic Be still! preference.
+- Persist the motion preference locally.
+- Respect system reduced-motion preferences.
+- Keep character generation independent of animation.
+- Use CSS and SVG without additional runtime dependencies.
+
+Alternatives considered:
+
+- Simple fade: insufficient theatrical impact.
+- Circular smoke segments: insufficiently organic.
+- Longer animation: unnecessary interaction delay.
+
+Validation: Iterative prototype review, production
+acceptance and four browser regression tests
+covering reveal behaviour and motion preferences.
+
+Outstanding: Slight animation jerkiness observed
+during real-device use. Accepted as non-blocking.
+
+Defer animation optimisation to a later visual
+polish pass, preserving the approved visual design.
 
 ## D008 — Accessibility contrast assessment
 
@@ -121,3 +156,10 @@ This assessment does not establish full WCAG
 compliance. Rendered contrast, keyboard access,
 focus indicators, text enlargement and assistive
 technology behaviour require further verification.
+
+
+## Research limitations
+
+Current design evidence consists of developer evaluation, observed device-specific issues and automated regression testing.
+
+No formal customer interviews, usability studies or customer satisfaction measurements have yet been conducted.
