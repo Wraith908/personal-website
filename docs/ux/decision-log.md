@@ -43,6 +43,7 @@ Decorative features must not compromise core generation functionality, offline a
 Use local fonts, native interface controls, solid-colour fallbacks and optional CSS enhancements.
 
 ## D004 — Repeatable visual evidence
+
 Status: Implemented and validated through local visual captures. Automated artefact publication validated.
 
 Use automated browser captures to establish comparable before-and-after design evidence across mobile, tablet and desktop viewport sizes.
@@ -156,7 +157,6 @@ This assessment does not establish full WCAG
 compliance. Rendered contrast, keyboard access,
 focus indicators, text enlargement and assistive
 technology behaviour require further verification.
-
 
 ## Research limitations
 
