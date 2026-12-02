@@ -158,6 +158,65 @@ compliance. Rendered contrast, keyboard access,
 focus indicators, text enlargement and assistive
 technology behaviour require further verification.
 
+## D009 — Accessible interaction continuity
+
+Status: Accepted with platform limitations.
+
+Date: 2 December 2026
+
+Retain keyboard focus during generation and
+individual character re-rolls.
+
+Explicitly establish Scry focus after generation
+to support transitions between touch and keyboard
+interaction.
+
+Provide concise announcements through a persistent
+live region without announcing entire character
+descriptions.
+
+Transfer focus to Undo after deletion and restore
+focus to the relevant character control after
+restoration.
+
+Use explicit accessible character names for
+heading and article navigation.
+
+Standardise focus indicators using contrasting
+white and dark verdigris outlines across all
+interactive controls.
+
+Validation:
+
+- Sequential keyboard navigation passed in
+  Chromium, WebKit and Firefox.
+- Touch-to-keyboard generation passed in all
+  three browser engines.
+- Real-device iPad testing confirmed visible
+  focus, repeated keyboard generation and
+  focus restoration.
+
+Known limitations:
+
+- Ordinary Tab navigation remains inconsistent
+  in iPad Safari.
+- Option+Tab provides working navigation without
+  enabling Full Keyboard Access.
+- The native selection popup exhibits inconsistent
+  keyboard focus and arrow-key behaviour.
+- VoiceOver announcements have not been manually
+  verified.
+
+Retain native controls and browser-managed
+navigation rather than intercepting Tab or
+introducing a custom selection component.
+
+Revisit platform-specific behaviour if future
+browser releases or customer feedback warrant it.
+
+This decision does not establish full WCAG
+compliance.
+
 ## Research limitations
 
 Current design evidence consists of developer evaluation, observed device-specific issues and automated regression testing.

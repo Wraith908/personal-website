@@ -141,16 +141,17 @@
 .rerollable-field {
     display: inline;
 }
-
 .field-ending {
     display: inline-block;
     max-width: 100%;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
     vertical-align: baseline;
 }
 
 .reroll-button {
     display: inline-flex;
+    box-sizing: border-box;
     align-items: center;
     justify-content: center;
     vertical-align: baseline;
@@ -242,12 +243,12 @@
     margin-top: var(--space-xs);
 }
 
-@media (pointer: coarse) {
+@media (any-pointer: coarse) {
     .reroll-button {
-        width: 32px;
-        height: 32px;
-        min-width: 32px;
-        min-height: 32px;
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
     }
 }
 

@@ -50,6 +50,7 @@ body {
     width: max-content;
     max-width: calc(100% - 2rem);
     box-sizing: border-box;
+    overflow-wrap: anywhere;
 
     padding: var(--space-sm) var(--space-md);
     border: 1px solid var(--color-brass);
@@ -64,7 +65,11 @@ body {
 }
 
 .undo-notification button {
+    box-sizing: border-box;
+    min-width: var(--touch-target);
     min-height: var(--touch-target);
+    max-width: 100%;
+    overflow-wrap: anywhere;
     padding: var(--space-xs) var(--space-sm);
 
     border: 1px solid var(--color-brass);

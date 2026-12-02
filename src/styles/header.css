@@ -252,8 +252,9 @@
 
 .scry-button {
     display: inline-flex;
-    flex: 0 0 auto;
-    white-space: nowrap;
+    flex: 0 1 auto;
+    min-width: var(--touch-target);
+    overflow-wrap: anywhere;
     align-items: center;
     justify-content: center;
     gap: var(--space-sm);
@@ -299,14 +300,18 @@
     min-height: var(--touch-target);
     margin: var(--space-sm) auto 0;
 }
+
 .motion-preference {
+    box-sizing: border-box;
     display: inline-flex;
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-sm);
 
+    min-width: 0;
     min-height: var(--touch-target);
+    max-width: 100%;
     padding: 0 var(--space-xs);
 
     color: var(--color-brass);
@@ -314,7 +319,7 @@
     font-size: 1rem;
     font-style: italic;
 
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     cursor: pointer;
 }
 
@@ -334,7 +339,7 @@
     }
 
     .encounter-controls {
-        row-gap: 0;
+        row-gap: var(--space-sm);
     }
 
     .scry-button {

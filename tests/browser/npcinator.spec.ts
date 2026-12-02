@@ -1094,3 +1094,242 @@ test('tapping Scry enables repeated keyboard generation', async ({ browser }) =>
         await context.close();
     }
 });
+
+for (const width of [320, 390, 1024, 1440]) {
+    test(`enlarged text fits at ${width}px`, async ({ page }) => {
+        await page.emulateMedia({
+            reducedMotion: 'reduce'
+        });
+
+        await page.setViewportSize({
+            width,
+            height: 900
+        });
+
+        await page.goto('/');
+
+        const originalSize = await page
+            .locator('.cardlist')
+            .evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+
+        await page.evaluate(() => {
+            const root = document.documentElement;
+
+            const size = parseFloat(getComputedStyle(root).fontSize);
+
+            root.style.fontSize = `${size * 2}px`;
+        });
+
+        await page.evaluate(() => document.fonts.ready);
+
+        const enlargedSize = await page
+            .locator('.cardlist')
+            .evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+
+        expect(enlargedSize).toBeCloseTo(originalSize * 2);
+
+        const scry = page.getByRole('button', {
+            name: 'Scry',
+            exact: true
+        });
+
+        for (let index = 0; index < 3; index++) {
+            await scry.click();
+        }
+
+        await expect(page.locator('.card')).toHaveCount(3);
+
+        const card = page.locator('.card').first();
+
+        await card
+            .getByRole('button', {
+                name: 'Re-roll goal',
+                exact: true
+            })
+            .click();
+
+        await page.locator('.footer-details summary').click();
+
+        const overflow = await page.evaluate(() => {
+            const root = document.documentElement;
+
+            const selectors = [
+                '.encounter-header',
+                '.brand-plaque',
+                '.encounter-controls',
+                '.card',
+                '.field-ending',
+                'footer'
+            ];
+
+            return {
+                page: root.scrollWidth > root.clientWidth + 1,
+                elements: selectors.flatMap(selector =>
+                    Array.from(document.querySelectorAll<HTMLElement>(selector))
+                        .filter(element => {
+                            const tolerance = selector === '.field-ending' ? 2 : 1;
+
+                            return element.scrollWidth > element.clientWidth + tolerance;
+                        })
+                        .map(element => ({
+                            selector,
+                            width: element.clientWidth,
+                            content: element.scrollWidth
+                        }))
+                )
+            };
+        });
+
+        expect(overflow.page, 'Page must not overflow').toBe(false);
+
+        expect(overflow.elements, 'Individual elements must not overflow').toEqual([]);
+
+        await card
+            .getByRole('button', {
+                name: 'Delete NPC',
+                exact: true
+            })
+            .click();
+
+        const undo = page.getByRole('button', {
+            name: 'Undo',
+            exact: true
+        });
+
+        await expect(undo).toBeVisible();
+
+        await undo.click();
+
+        await expect(page.locator('.card')).toHaveCount(3);
+    });
+}
+test('long character words wrap without overflow', async ({ page }) => {
+    await page.emulateMedia({
+        reducedMotion: 'reduce'
+    });
+
+    await page.setViewportSize({
+        width: 320,
+        height: 568
+    });
+
+    await page.goto('/');
+
+    await page
+        .getByRole('button', {
+            name: 'Scry',
+            exact: true
+        })
+        .click();
+
+    const field = page.locator('[data-field="firstName"] .field-ending');
+
+    await field.evaluate(element => {
+        const textNode = Array.from(element.childNodes).find(
+            node => node.nodeType === Node.TEXT_NODE
+        );
+
+        if (!textNode) {
+            throw new Error('Expected character name text');
+        }
+
+        textNode.textContent = 'Thalassandriavexorian'.repeat(5);
+    });
+
+    await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+    });
+
+    await page.evaluate(() => document.fonts.ready);
+
+    const overflow = await field.evaluate(element => ({
+        field: element.scrollWidth > element.clientWidth + 1,
+        page: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+    }));
+
+    expect(overflow).toEqual({
+        field: false,
+        page: false
+    });
+
+    await expect(
+        page.getByRole('button', {
+            name: 'Re-roll first name',
+            exact: true
+        })
+    ).toBeVisible();
+});
+test('interactive controls meet touch target sizes', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({
+        baseURL,
+        hasTouch: true,
+        viewport: {
+            width: 390,
+            height: 844
+        },
+        reducedMotion: 'no-preference'
+    });
+
+    try {
+        const page = await context.newPage();
+
+        await page.goto('/');
+
+        await page
+            .getByRole('button', {
+                name: 'Scry',
+                exact: true
+            })
+            .tap();
+
+        await expect(page.locator('.card')).toHaveCount(1);
+
+        async function checkTargets(selector: string, minimum: number) {
+            const targets = page.locator(selector);
+
+            expect(await targets.count()).toBeGreaterThan(0);
+
+            for (const target of await targets.all()) {
+                const bounds = await target.boundingBox();
+
+                expect(bounds, selector).not.toBeNull();
+
+                // Allow negligible floating-point differences
+                // in browser geometry calculations.
+
+                const tolerance = 0.01;
+
+                expect(bounds?.width ?? 0, `${selector} width`).toBeGreaterThanOrEqual(
+                    minimum - tolerance
+                );
+
+                expect(bounds?.height ?? 0, `${selector} height`).toBeGreaterThanOrEqual(
+                    minimum - tolerance
+                );
+            }
+        }
+
+        await checkTargets('.encounter-select', 44);
+        await checkTargets('.scry-button', 44);
+        await checkTargets('.motion-preference', 44);
+        await checkTargets('.card-action', 44);
+        await checkTargets('.footer-details summary', 44);
+
+        const coarsePointer = await page.evaluate(
+            () => matchMedia('(any-pointer: coarse)').matches
+        );
+
+        await checkTargets('.reroll-button', coarsePointer ? 36 : 28);
+
+        await page
+            .getByRole('button', {
+                name: 'Delete NPC',
+                exact: true
+            })
+            .tap();
+
+        await checkTargets('.undo-notification button', 44);
+    } finally {
+        await context.close();
+    }
+});
