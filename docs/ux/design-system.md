@@ -57,7 +57,7 @@ Core functionality must not depend on decorative fonts, gradients or animation.
 
 Respect reduced-motion preferences and forced-colour display modes.
 
-The planned mist reveal must not delay character generation or interfere with existing cards.
+The atmospheric scrying reveal is implemented as an optional CSS and SVG enhancement. It must not delay character generation or interfere with existing cards.
 
 Accessibility status
 

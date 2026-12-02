@@ -6,6 +6,12 @@ NPCinator is an offline-capable D&D character generation application intended to
 
 The interface modernisation aims to improve immersion, readability, accessibility and interaction efficiency while preserving existing generation functionality.
 
+## Research limitations
+
+Current design evidence consists of developer evaluation, observed device-specific issues and automated regression testing.
+
+No formal customer interviews, usability studies or customer satisfaction measurements have yet been conducted.
+
 ## D001 — Illustrated visual identity
 
 Status: Accepted with deferred refinements.
@@ -34,7 +40,7 @@ Alternatives considered:
 
 Validation: Responsive browser tests, horizontal overflow assertions and representative viewport screenshots.
 
-##D003 — Progressive enhancement
+## D003 — Progressive enhancement
 
 Status: Ongoing design principle.
 
@@ -70,7 +76,7 @@ Status: Accepted.
 
 Keep individual re-roll controls adjacent to the attribute they modify.
 
-Prevent isolated re-roll icons from wrapping onto separate lines.
+Keep re-roll icons adjacent to their associated words wherever space permits. Allow wrapping under constrained layouts rather than clipping content or introducing horizontal overflow.
 
 Provide immediate visual and textual confirmation when a character is copied.
 
@@ -217,8 +223,48 @@ browser releases or customer feedback warrant it.
 This decision does not establish full WCAG
 compliance.
 
-## Research limitations
+## D010 — Responsive accessibility and touch targets
 
-Current design evidence consists of developer evaluation, observed device-specific issues and automated regression testing.
+Status: Accepted with validation limitations.
 
-No formal customer interviews, usability studies or customer satisfaction measurements have yet been conducted.
+Date: 2 December 2026
+
+Preserve readable character dossiers and usable
+controls across narrow viewports and enlarged
+text settings.
+
+Design decisions:
+
+- Retain the responsive character grid.
+- Maintain 44px minimum primary action targets.
+- Use 28px desktop re-roll targets.
+- Increase re-roll targets to 36px whenever a
+  coarse pointer is available.
+- Support hybrid touchscreen and trackpad devices.
+- Allow long words and field endings to wrap.
+- Permit encounter controls to adapt to available
+  space.
+- Preserve the established visual identity.
+
+Validation:
+
+- Automated enlarged-text scenarios at 320,
+  390, 1024 and 1440 CSS pixels.
+- Extreme long-word wrapping tests.
+- Measured interactive target dimensions.
+- Cross-browser geometry tolerances limited
+  to minor rendering and numerical differences.
+- Basic real-device usage review completed.
+
+Limitations:
+
+- Root font enlargement approximates rather
+  than reproduces browser zoom.
+- Comprehensive manual accessibility testing
+  has not been undertaken.
+- Target dimensions do not establish practical
+  touch accuracy or absence of focus obstruction.
+- Final cross-browser regression results verified.
+
+This decision does not establish full WCAG
+compliance.
