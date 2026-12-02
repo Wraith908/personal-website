@@ -9,7 +9,7 @@ import { subscribeToUpdates, applyAvailableUpdate } from '../pwaUpdates';
 
 import CharCard from './Card';
 import BrandInitials from './BrandInitials';
-
+import { useScryMotion } from '../hooks/useScryMotion';
 import type { Card, RerollField } from '../models/Card';
 
 import { characterTypes, generateCharacter, rerollCharacter } from '../characterGenerator';
@@ -34,6 +34,9 @@ export default function Main() {
     const nextId = useRef(0);
 
     const [updateAvailable, setUpdateAvailable] = useState(false);
+    const { beStill, setBeStill, systemReduced, motionEnabled } = useScryMotion();
+
+    const [revealingIds, setRevealingIds] = useState<number[]>([]);
 
     useEffect(() => {
         return subscribeToUpdates(setUpdateAvailable);
@@ -58,29 +61,45 @@ export default function Main() {
 
         const card = generateCharacter(nextId.current++, charType);
 
+        if (motionEnabled) {
+            setRevealingIds(previous => [...previous, card.id]);
+        }
+
         setCharList(previous => [card, ...previous]);
     }
+    function finishReveal(cardId: number) {
+        setRevealingIds(previous => previous.filter(id => id !== cardId));
+    }
 
+    function changeMotionPreference(checked: boolean) {
+        setBeStill(checked);
+
+        if (checked) {
+            setRevealingIds([]);
+        }
+    }
     function rerollField(cardId: number, field: RerollField) {
         const current = charList.find(card => card.id === cardId);
 
         if (!current) return;
 
+        finishReveal(cardId);
+
         const replacement = rerollCharacter(current, field);
 
         setCharList(previous => previous.map(card => (card.id === cardId ? replacement : card)));
     }
-
     function deleteCharacter(cardId: number) {
         const card = charList.find(entry => entry.id === cardId);
 
         if (!card) return;
 
+        finishReveal(cardId);
+
         setDeletedCard(card);
 
         setCharList(previous => previous.filter(entry => entry.id !== cardId));
     }
-
     function undoDelete() {
         if (!deletedCard) return;
 
@@ -151,6 +170,23 @@ export default function Main() {
                             </svg>
                             <span>Scry</span>
                         </button>
+                        <label
+                            className="motion-preference"
+                            title={
+                                systemReduced
+                                    ? 'Reduced motion is enabled on your device'
+                                    : 'Disable the scrying reveal animation'
+                            }
+                        >
+                            <input
+                                type="checkbox"
+                                checked={beStill || systemReduced}
+                                disabled={systemReduced}
+                                onChange={event => changeMotionPreference(event.target.checked)}
+                                aria-label="Be still! Disable reveal animation"
+                            />
+                            <span>Be still!</span>
+                        </label>
                     </div>
                 </form>
             </header>
@@ -160,6 +196,8 @@ export default function Main() {
                     <CharCard
                         key={card.id}
                         char={card}
+                        reveal={motionEnabled && revealingIds.includes(card.id)}
+                        onRevealComplete={() => finishReveal(card.id)}
                         onReroll={field => rerollField(card.id, field)}
                         onDelete={() => deleteCharacter(card.id)}
                     />

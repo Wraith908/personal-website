@@ -626,3 +626,116 @@ test('generation works without custom fonts', async ({ browser, baseURL }) => {
         await context.close();
     }
 });
+
+test('scry reveal only animates newly generated characters', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+
+    const scry = page.getByRole('button', {
+        name: 'Scry',
+        exact: true
+    });
+
+    const cards = page.locator('.card');
+
+    await scry.click();
+
+    await expect(cards).toHaveCount(1);
+
+    await expect(cards.first().locator('.scry-reveal')).toHaveCount(1);
+
+    await expect(page.locator('.scry-reveal')).toHaveCount(0);
+
+    await scry.click();
+
+    await expect(cards).toHaveCount(2);
+
+    await expect(cards.first().locator('.scry-reveal')).toHaveCount(1);
+
+    await expect(cards.nth(1).locator('.scry-reveal')).toHaveCount(0);
+
+    await expect(page.locator('.scry-reveal')).toHaveCount(0);
+});
+
+test('Be still disables reveals and remembers the preference', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+
+    const still = page.getByRole('checkbox', {
+        name: 'Be still! Disable reveal animation'
+    });
+
+    await still.check();
+
+    await page
+        .getByRole('button', {
+            name: 'Scry',
+            exact: true
+        })
+        .click();
+
+    await expect(page.locator('.card')).toHaveCount(1);
+
+    await expect(page.locator('.scry-reveal')).toHaveCount(0);
+
+    await page.reload();
+
+    await expect(still).toBeChecked();
+
+    await still.uncheck();
+
+    await expect(still).not.toBeChecked();
+});
+
+test('scry reveal respects system reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+
+    const still = page.getByRole('checkbox', {
+        name: 'Be still! Disable reveal animation'
+    });
+
+    await expect(still).toBeChecked();
+    await expect(still).toBeDisabled();
+
+    await page
+        .getByRole('button', {
+            name: 'Scry',
+            exact: true
+        })
+        .click();
+
+    await expect(page.locator('.card')).toHaveCount(1);
+
+    await expect(page.locator('.scry-reveal')).toHaveCount(0);
+});
+
+test('restoring a deleted character does not replay the reveal', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+
+    await page
+        .getByRole('button', {
+            name: 'Scry',
+            exact: true
+        })
+        .click();
+
+    await page
+        .getByRole('button', {
+            name: 'Delete NPC',
+            exact: true
+        })
+        .click();
+
+    await page
+        .getByRole('button', {
+            name: 'Undo',
+            exact: true
+        })
+        .click();
+
+    await expect(page.locator('.card')).toHaveCount(1);
+
+    await expect(page.locator('.scry-reveal')).toHaveCount(0);
+});

@@ -2,7 +2,7 @@ import '../mainstyle.css';
 
 import { useState, useEffect } from 'react';
 import { patronPrefix } from '../patronSelection';
-
+import ScryReveal from './ScryReveal';
 import type { Card, RerollField } from '../models/Card';
 
 import { cardReferences, cardToText } from '../models/Card';
@@ -11,6 +11,8 @@ interface CardProps {
     char: Card;
     onReroll: (field: RerollField) => void;
     onDelete: () => void;
+    reveal?: boolean;
+    onRevealComplete?: () => void;
 }
 
 interface FieldProps {
@@ -48,7 +50,13 @@ function RerollableField({ field, label, value, punctuation = '', onReroll }: Fi
     );
 }
 
-export default function CharCard({ char, onReroll, onDelete }: CardProps) {
+export default function CharCard({
+    char,
+    onReroll,
+    onDelete,
+    reveal = false,
+    onRevealComplete
+}: CardProps) {
     const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
 
     useEffect(() => {
@@ -154,6 +162,7 @@ export default function CharCard({ char, onReroll, onDelete }: CardProps) {
             </p>
 
             <p className="cardReferences">References: {cardReferences(char)}</p>
+            {reveal && onRevealComplete && <ScryReveal onComplete={onRevealComplete} />}
         </article>
     );
 }

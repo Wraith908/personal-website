@@ -1,0 +1,128 @@
+/* Optional atmospheric scrying reveal */
+
+.card {
+    position: relative;
+}
+
+.scry-reveal {
+    display: none;
+}
+
+@supports (animation-name: scry-veil) and (transform: rotate(1deg)) {
+    .scry-reveal {
+        display: block;
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+
+        overflow: hidden;
+        border-radius: inherit;
+        pointer-events: none;
+        user-select: none;
+
+        animation: scry-veil var(--duration-reveal) ease-in-out both;
+    }
+
+    .scry-spiral {
+        position: absolute;
+        inset: -65%;
+        width: 230%;
+        height: 230%;
+
+        transform-origin: center;
+        filter: blur(5px);
+
+        animation: scry-spiral-sweep var(--duration-reveal) cubic-bezier(0.35, 0.05, 0.65, 1) both;
+    }
+
+    .scry-haze {
+        position: absolute;
+        inset: -45%;
+
+        background:
+            radial-gradient(ellipse at 40% 60%, #1a302c 0%, #435d50b0 24%, transparent 58%),
+            radial-gradient(ellipse at 70% 30%, #85998a 0%, #344c4188 30%, transparent 60%);
+
+        filter: blur(12px);
+
+        animation: scry-haze-sweep var(--duration-reveal) ease-out both;
+    }
+}
+
+@keyframes scry-veil {
+    0% {
+        opacity: 1;
+        background-color: #293e37;
+    }
+
+    22% {
+        opacity: 1;
+        background-color: #293e3770;
+    }
+
+    45% {
+        opacity: 1;
+        background-color: transparent;
+    }
+
+    82% {
+        opacity: 0.8;
+    }
+
+    100% {
+        opacity: 0;
+        background-color: transparent;
+    }
+}
+
+@keyframes scry-spiral-sweep {
+    0% {
+        transform: translate(-18%, 5%) rotate(-110deg) scale(1.15);
+    }
+
+    30% {
+        transform: translate(-6%, 3%) rotate(-20deg) scale(1);
+    }
+
+    60% {
+        transform: translate(30%, -8%) rotate(65deg) scale(1.12);
+    }
+
+    100% {
+        transform: translate(115%, -30%) rotate(160deg) scale(1.3);
+    }
+}
+
+@keyframes scry-haze-sweep {
+    0% {
+        transform: translate(-15%, 5%) rotate(-25deg);
+
+        opacity: 1;
+    }
+
+    40% {
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: translate(110%, -28%) rotate(100deg);
+
+        opacity: 0;
+    }
+}
+
+.card:focus-within .scry-reveal {
+    visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .scry-reveal {
+        display: none;
+        animation: none;
+    }
+
+    .scry-spiral,
+    .scry-haze {
+        animation: none;
+    }
+}

@@ -231,7 +231,7 @@
     box-sizing: border-box;
     min-height: var(--touch-target);
     max-width: 100%;
-    padding: 0.6rem 1rem;
+    padding: 0.6rem 0.75rem;
 
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
@@ -242,7 +242,7 @@
 
 .encounter-select {
     flex: 1 1 9rem;
-    min-width: 0;
+    min-width: min(9rem, 100%);
 
     background-color: var(--color-surface);
     color: var(--color-surface-text);
@@ -252,7 +252,8 @@
 
 .scry-button {
     display: inline-flex;
-    flex: 1 1 6rem;
+    flex: 0 0 auto;
+    white-space: nowrap;
     align-items: center;
     justify-content: center;
     gap: var(--space-sm);
@@ -303,7 +304,53 @@
     min-height: var(--touch-target);
     margin: var(--space-sm) auto 0;
 }
+.motion-preference {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-sm);
 
+    min-height: var(--touch-target);
+    padding: 0 var(--space-xs);
+
+    color: var(--color-brass);
+    font-family: var(--font-narrative);
+    font-size: 1rem;
+    font-style: italic;
+
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.motion-preference input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+
+    flex-shrink: 0;
+    accent-color: var(--color-brass);
+    cursor: pointer;
+}
+
+.motion-preference input:focus-visible {
+    outline: 2px solid var(--color-focus-light);
+    outline-offset: 3px;
+}
+
+@media (max-width: 440px) {
+    .motion-preference {
+        flex-basis: 100%;
+    }
+
+    .encounter-controls {
+        row-gap: 0;
+    }
+
+    .scry-button {
+        padding-inline: var(--space-sm);
+    }
+}
 /* Narrow screen adjustments */
 @media (max-width: 600px) {
     .encounter-header {

@@ -62,7 +62,7 @@
 
     /* Optional motion */
     --duration-quick: 150ms;
-    --duration-reveal: 750ms;
+    --duration-reveal: 1000ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
