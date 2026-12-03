@@ -50,7 +50,9 @@ export default function Main() {
 
     const [revealingIds, setRevealingIds] = useState<number[]>([]);
     const [announcement, setAnnouncement] = useState('');
-
+    if (!motionEnabled && revealingIds.length > 0) {
+        setRevealingIds([]);
+    }
     const scryButtonRef = useRef<HTMLButtonElement>(null);
 
     const undoButtonRef = useRef<HTMLButtonElement>(null);
@@ -66,21 +68,6 @@ export default function Main() {
             applyAvailableUpdate();
         }
     }, [updateAvailable, charList.length, deletedCard]);
-    useEffect(() => {
-        if (!deletedCard) return;
-
-        const timeout = window.setTimeout(() => {
-            const notification = undoButtonRef.current?.parentElement;
-
-            if (notification?.contains(document.activeElement)) {
-                pendingFocus.current = 'scry';
-            }
-
-            setDeletedCard(null);
-        }, 10000);
-
-        return () => window.clearTimeout(timeout);
-    }, [deletedCard]);
     useEffect(() => {
         const target = pendingFocus.current;
 
@@ -122,14 +109,6 @@ export default function Main() {
 
     function finishReveal(cardId: number) {
         setRevealingIds(previous => previous.filter(id => id !== cardId));
-    }
-
-    function changeMotionPreference(checked: boolean) {
-        setBeStill(checked);
-
-        if (checked) {
-            setRevealingIds([]);
-        }
     }
 
     function rerollField(cardId: number, field: RerollField) {
@@ -266,17 +245,48 @@ export default function Main() {
                                 type="checkbox"
                                 checked={beStill || systemReduced}
                                 disabled={systemReduced}
-                                onChange={event => changeMotionPreference(event.target.checked)}
+                                onChange={event => setBeStill(event.target.checked)}
                                 aria-label="Be still! Disable reveal animation"
                             />
                             <span>Be still!</span>
                         </label>
+
+                        {deletedCard && (
+                            <div className="undo-notification">
+                                <button
+                                    type="button"
+                                    className="undo-button"
+                                    ref={undoButtonRef}
+                                    onClick={undoDelete}
+                                    aria-label={`Revivify ${deletedCard.firstName} — undo deletion of ${deletedCard.firstName} ${deletedCard.lastName}`}
+                                    title={`Undo deletion of ${deletedCard.firstName} ${deletedCard.lastName}`}
+                                >
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                        <path d="M9 14 4 9l5-5" />
+                                        <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+                                    </svg>
+                                    <span>Revivify</span>
+                                </button>
+
+                                <span className="undo-name">{deletedCard.firstName}</span>
+
+                                <button
+                                    type="button"
+                                    className="undo-dismiss"
+                                    aria-label={`Dismiss recovery of ${deletedCard.firstName} ${deletedCard.lastName}`}
+                                    onClick={dismissUndo}
+                                >
+                                    ×
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </form>
             </header>
             <div className="visually-hidden" role="status" aria-atomic="true" id="npc-announcement">
                 {announcement}
             </div>
+
             <div id="CardList" className="cardlist">
                 {charList.map(card => (
                     <CharCard
@@ -289,28 +299,6 @@ export default function Main() {
                     />
                 ))}
             </div>
-
-            {deletedCard && (
-                <div className="undo-notification">
-                    <span>
-                        {deletedCard.firstName} {deletedCard.lastName} deleted.
-                    </span>
-
-                    <button type="button" ref={undoButtonRef} onClick={undoDelete}>
-                        {' '}
-                        Undo
-                    </button>
-
-                    <button
-                        type="button"
-                        className="undo-dismiss"
-                        aria-label="Dismiss notification"
-                        onClick={dismissUndo}
-                    >
-                        ×
-                    </button>
-                </div>
-            )}
         </main>
     );
 }

@@ -197,7 +197,7 @@
 /* Encounter introduction */
 
 .encounter-form {
-    max-width: 36rem;
+    max-width: 48rem;
     margin: var(--space-md) auto 0;
 }
 
@@ -266,7 +266,8 @@
     font-weight: 700;
 }
 
-.scry-button svg {
+.scry-button svg,
+.undo-button svg {
     width: 1.25rem;
     height: 1.25rem;
     flex-shrink: 0;
@@ -350,6 +351,9 @@
     }
 
     .motion-preference {
+        grid-column: 1 / -1;
+    }
+    .undo-notification {
         grid-column: 1 / -1;
     }
 }

@@ -268,3 +268,26 @@ Limitations:
 
 This decision does not establish full WCAG
 compliance.
+
+## D011 — Thematic recovery controls
+
+Status: Accepted for implementation
+Date: 3 December 2026
+
+- Present character recovery as Revivify.
+- Use a conventional curved return arrow to distinguish
+  recovery from attribute re-rolling.
+- Display the deleted character's first name after the
+  recovery button.
+- Retain conventional Undo terminology in application
+  logic, accessible descriptions and regression tests.
+- Position recovery alongside encounter controls where
+  space permits, wrapping below on narrow screens.
+- Retain single-level recovery without automatic expiry.
+- Prefer native controls, shared styling and simple
+  responsive layouts over specialised accessibility
+  infrastructure.
+
+Rationale: Reinforce the D&D identity while preserving
+recognisable interaction patterns, contextual clarity
+and predictable keyboard behaviour.

@@ -353,7 +353,7 @@ describe('NPC card management', () => {
 
         await interaction.click(
             screen.getByRole('button', {
-                name: 'Undo'
+                name: /^Revivify .+ — undo deletion of .+$/
             })
         );
 
@@ -383,7 +383,7 @@ describe('NPC card management', () => {
 
         await interaction.click(
             screen.getByRole('button', {
-                name: 'Undo'
+                name: /^Revivify .+ — undo deletion of .+$/
             })
         );
 
@@ -409,13 +409,13 @@ describe('NPC card management', () => {
 
         await interaction.click(
             screen.getByRole('button', {
-                name: 'Dismiss notification'
+                name: /^Dismiss recovery of .+$/
             })
         );
 
         expect(
             screen.queryByRole('button', {
-                name: 'Undo'
+                name: /^Revivify .+ — undo deletion of .+$/
             })
         ).not.toBeInTheDocument();
     });

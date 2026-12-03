@@ -499,8 +499,7 @@ test('NPC deletion and undo preserve card order', async ({ page }) => {
 
     await page
         .getByRole('button', {
-            name: 'Undo',
-            exact: true
+            name: /^Revivify /
         })
         .click();
 
@@ -633,8 +632,7 @@ test('card management works offline', async ({ page, context, browserName }) => 
 
         await page
             .getByRole('button', {
-                name: 'Undo',
-                exact: true
+                name: /^Revivify /
             })
             .click();
 
@@ -847,8 +845,7 @@ test('restoring a deleted character does not replay the reveal', async ({ page }
 
     await page
         .getByRole('button', {
-            name: 'Undo',
-            exact: true
+            name: /^Revivify /
         })
         .click();
 
@@ -947,8 +944,7 @@ test('keyboard deletion and restoration manage focus', async ({ page }) => {
     await expect(page.locator('.card')).toHaveCount(0);
 
     const undo = page.getByRole('button', {
-        name: 'Undo',
-        exact: true
+        name: /^Revivify /
     });
 
     await expect(undo).toBeFocused();
@@ -985,8 +981,7 @@ test('dismissing undo returns keyboard focus to Scry', async ({ page }) => {
         .click();
 
     const dismiss = page.getByRole('button', {
-        name: 'Dismiss notification',
-        exact: true
+        name: /^Dismiss recovery of /
     });
 
     await dismiss.focus();
@@ -1194,8 +1189,7 @@ for (const width of [320, 390, 1024, 1440]) {
             .click();
 
         const undo = page.getByRole('button', {
-            name: 'Undo',
-            exact: true
+            name: /^Revivify /
         });
 
         await expect(undo).toBeVisible();
@@ -1334,4 +1328,87 @@ test('interactive controls meet touch target sizes', async ({ browser, baseURL }
     } finally {
         await context.close();
     }
+});
+test('Undo remains available without a time limit', async ({ page }) => {
+    await page.clock.install();
+
+    await page.emulateMedia({
+        reducedMotion: 'reduce'
+    });
+
+    await page.goto('/');
+
+    const scry = page.getByRole('button', {
+        name: 'Scry',
+        exact: true
+    });
+
+    await scry.click();
+
+    await page
+        .getByRole('button', {
+            name: 'Delete NPC',
+            exact: true
+        })
+        .click();
+
+    const undo = page.getByRole('button', {
+        name: /^Revivify /
+    });
+
+    await expect(undo).toBeVisible();
+    await expect(undo).toHaveAccessibleName(/^Revivify .+ — undo deletion of .+/);
+    await page.clock.fastForward(60000);
+
+    await expect(undo).toBeVisible();
+
+    await scry.click();
+
+    await expect(undo).toBeVisible();
+    await expect(page.locator('.card')).toHaveCount(1);
+
+    await undo.click();
+
+    await expect(page.locator('.card')).toHaveCount(2);
+    await expect(page.locator('.undo-notification')).toHaveCount(0);
+});
+test('interrupted reveals do not replay when motion returns', async ({ page }) => {
+    await page.emulateMedia({
+        reducedMotion: 'no-preference'
+    });
+
+    await page.goto('/');
+
+    await page.addStyleTag({
+        content: '.scry-reveal { animation-play-state: paused; }'
+    });
+
+    const scry = page.getByRole('button', {
+        name: 'Scry',
+        exact: true
+    });
+
+    await scry.click();
+
+    await expect(page.locator('.scry-reveal')).toHaveCount(1);
+
+    await page.emulateMedia({
+        reducedMotion: 'reduce'
+    });
+
+    await expect(page.locator('.scry-reveal')).toHaveCount(0);
+
+    await page.emulateMedia({
+        reducedMotion: 'no-preference'
+    });
+
+    await expect(page.locator('.scry-reveal')).toHaveCount(0);
+
+    await scry.click();
+
+    await expect(page.locator('.card')).toHaveCount(2);
+
+    await expect(page.locator('.card').first().locator('.scry-reveal')).toHaveCount(1);
+
+    await expect(page.locator('.card').nth(1).locator('.scry-reveal')).toHaveCount(0);
 });

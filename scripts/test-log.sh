@@ -22,8 +22,10 @@ case "$1" in
         ;;
 esac
 
+errors="${log%.log}-errors.log"
+
 mkdir -p test-results
-rm -f "$report"
+rm -f "$report" "$errors"
 
 echo "Running $command..."
 echo "Detailed output: $log"
@@ -34,7 +36,15 @@ status=$?
 node scripts/test-summary.mjs "$1" "$status" >> "$log" 2>&1
 
 if [ "$status" -ne 0 ]; then
+    grep -E 'FAIL |Error:|AssertionError:|error |error TS[0-9]+|❯ src/|Tests |Result:|Exit code:|failed|Error Context:' "$log" > "$errors"
+
+    if [ ! -s "$errors" ]; then
+        tail -n 80 "$log" > "$errors"
+    fi
+
     tail -n 40 "$log"
+    echo ""
+    echo "Failure details: $errors"
 else
     tail -n 12 "$log"
 fi
