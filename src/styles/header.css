@@ -332,20 +332,28 @@
     accent-color: var(--color-brass);
     cursor: pointer;
 }
-
 @media (max-width: 440px) {
-    .motion-preference {
-        flex-basis: 100%;
+    .encounter-controls {
+        display: grid;
+        grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+        gap: var(--space-sm);
     }
 
-    .encounter-controls {
-        row-gap: var(--space-sm);
+    .encounter-select,
+    .scry-button {
+        width: 100%;
+        min-width: 0;
     }
 
     .scry-button {
         padding-inline: var(--space-sm);
     }
+
+    .motion-preference {
+        grid-column: 1 / -1;
+    }
 }
+
 /* Narrow screen adjustments */
 @media (max-width: 600px) {
     .encounter-header {

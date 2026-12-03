@@ -232,6 +232,11 @@ export default function Main() {
                             className="encounter-select"
                             aria-label="Character type"
                             value={charType}
+                            onPointerDown={event => {
+                                event.currentTarget.focus({
+                                    preventScroll: true
+                                });
+                            }}
                             onChange={event => setCharType(event.target.value)}
                         >
                             {characterTypes.map(type => (
@@ -241,7 +246,7 @@ export default function Main() {
                             ))}
                         </select>
 
-                        <button type="submit" className="scry-button" ref={scryButtonRef}>
+                        <button type="submit" className="scry-button" ref={scryButtonRef} autoFocus>
                             {' '}
                             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                 <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />

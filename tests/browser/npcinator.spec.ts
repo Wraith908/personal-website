@@ -1017,7 +1017,9 @@ test('Tab navigates encounter and character controls', async ({ page }) => {
         name: 'Be still! Disable reveal animation'
     });
 
-    await page.keyboard.press('Tab');
+    await expect(scry).toBeFocused();
+
+    await page.keyboard.press('Shift+Tab');
     await expect(selector).toBeFocused();
 
     await page.keyboard.press('Tab');
