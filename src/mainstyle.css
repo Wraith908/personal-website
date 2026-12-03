@@ -40,7 +40,7 @@ body {
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: var(--space-xs);
+    gap: var(--space-sm);
 
     min-width: 0;
     max-width: 100%;
@@ -82,12 +82,12 @@ body {
     min-width: 0;
     color: var(--color-brass);
     font-family: var(--font-narrative);
-    font-size: 1.125rem;
+    font-size: 1.3rem;
     font-style: italic;
     font-weight: 700;
+    line-height: 1.4;
     overflow-wrap: anywhere;
 }
-
 .undo-notification .undo-dismiss {
     background: transparent;
     border-color: transparent;

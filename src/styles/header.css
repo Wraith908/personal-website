@@ -317,7 +317,8 @@
 
     color: var(--color-brass);
     font-family: var(--font-narrative);
-    font-size: 1.125rem;
+    font-size: 1.3rem;
+    line-height: 1.4;
     font-style: italic;
 
     overflow-wrap: anywhere;
