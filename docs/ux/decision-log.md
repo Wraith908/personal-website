@@ -270,8 +270,7 @@ This decision does not establish full WCAG
 compliance.
 
 ## D011 — Thematic recovery controls
-
-Status: Accepted for implementation
+Status: Accepted and implemented.
 Date: 3 December 2026
 
 - Present character recovery as Revivify.
@@ -291,3 +290,19 @@ Date: 3 December 2026
 Rationale: Reinforce the D&D identity while preserving
 recognisable interaction patterns, contextual clarity
 and predictable keyboard behaviour.
+
+Implementation outcomes:
+
+- Reserve recovery space to maintain Scry positioning.
+- Place Revivify beneath Character and Be still beneath
+  Scry, with full-width rows on narrow screens.
+- Match recovery name and motion preference text sizes
+  to the character card heading.
+- Maintain clearance around keyboard focus indicators.
+- Clear interrupted reveals when motion is disabled.
+
+Regression coverage includes recovery without expiry,
+interrupted reveal handling and stable Scry positioning
+at mobile, tablet and desktop viewport widths.
+
+Defer the Revivify rising animation to story 6.4f.3.
