@@ -1412,3 +1412,63 @@ test('interrupted reveals do not replay when motion returns', async ({ page }) =
 
     await expect(page.locator('.card').nth(1).locator('.scry-reveal')).toHaveCount(0);
 });
+
+for (const width of [390, 1024, 1440]) {
+    test(`Scry remains stationary during recovery at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({
+            width,
+            height: 900
+        });
+
+        await page.emulateMedia({
+            reducedMotion: 'reduce'
+        });
+
+        await page.goto('/');
+        await page.evaluate(() => document.fonts.ready);
+
+        const scry = page.getByRole('button', {
+            name: 'Scry',
+            exact: true
+        });
+
+        await scry.click();
+
+        const before = await scry.boundingBox();
+
+        await page
+            .getByRole('button', {
+                name: 'Delete NPC',
+                exact: true
+            })
+            .click();
+
+        const revivify = page.getByRole('button', {
+            name: /^Revivify /
+        });
+
+        await expect(revivify).toBeVisible();
+
+        const after = await scry.boundingBox();
+
+        expect(before).not.toBeNull();
+        expect(after).not.toBeNull();
+
+        expect(after!.x).toBeCloseTo(before!.x, 0);
+        expect(after!.y).toBeCloseTo(before!.y, 0);
+        expect(after!.width).toBeCloseTo(before!.width, 0);
+        expect(after!.height).toBeCloseTo(before!.height, 0);
+
+        await revivify.click();
+
+        await expect(page.locator('.card')).toHaveCount(1);
+
+        const restored = await scry.boundingBox();
+
+        expect(restored).not.toBeNull();
+        expect(restored!.x).toBeCloseTo(before!.x, 0);
+        expect(restored!.y).toBeCloseTo(before!.y, 0);
+        expect(restored!.width).toBeCloseTo(before!.width, 0);
+        expect(restored!.height).toBeCloseTo(before!.height, 0);
+    });
+}

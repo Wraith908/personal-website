@@ -233,23 +233,6 @@ export default function Main() {
                             </svg>
                             <span>Scry</span>
                         </button>
-                        <label
-                            className="motion-preference"
-                            title={
-                                systemReduced
-                                    ? 'Reduced motion is enabled on your device'
-                                    : 'Disable the scrying reveal animation'
-                            }
-                        >
-                            <input
-                                type="checkbox"
-                                checked={beStill || systemReduced}
-                                disabled={systemReduced}
-                                onChange={event => setBeStill(event.target.checked)}
-                                aria-label="Be still! Disable reveal animation"
-                            />
-                            <span>Be still!</span>
-                        </label>
 
                         {deletedCard && (
                             <div className="undo-notification">
@@ -280,6 +263,23 @@ export default function Main() {
                                 </button>
                             </div>
                         )}
+                        <label
+                            className="motion-preference"
+                            title={
+                                systemReduced
+                                    ? 'Reduced motion is enabled on your device'
+                                    : 'Disable the scrying reveal animation'
+                            }
+                        >
+                            <input
+                                type="checkbox"
+                                checked={beStill || systemReduced}
+                                disabled={systemReduced}
+                                onChange={event => setBeStill(event.target.checked)}
+                                aria-label="Be still! Disable reveal animation"
+                            />
+                            <span>Be still!</span>
+                        </label>
                     </div>
                 </form>
             </header>
