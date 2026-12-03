@@ -270,6 +270,7 @@ This decision does not establish full WCAG
 compliance.
 
 ## D011 — Thematic recovery controls
+
 Status: Accepted and implemented.
 Date: 3 December 2026
 
@@ -306,3 +307,34 @@ interrupted reveal handling and stable Scry positioning
 at mobile, tablet and desktop viewport widths.
 
 Defer the Revivify rising animation to story 6.4f.3.
+
+## D012 — Evidence-led performance optimisation
+
+Status: Accepted
+Date: 3 December 2026
+
+Establish repeatable performance measurements using
+the existing Netlify Lighthouse and Playwright
+infrastructure.
+
+Retain the current application architecture while
+measured performance remains satisfactory.
+
+- Prefer measurement before optimisation.
+- Keep performance benchmarks separate from
+  functional deployment gates.
+- Retain milestone performance baselines.
+- Investigate material regressions.
+- Avoid speculative rendering, caching and state
+  management complexity.
+- Preserve the established visual identity.
+
+The initial baseline supports collections of up to
+100 NPCs without observable interaction degradation
+under the measured conditions.
+
+Further font optimisation, rendering optimisation
+and animation refinement remain deferred unless
+supported by evidence.
+
+See performance-baseline.md.

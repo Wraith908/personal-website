@@ -41,3 +41,6 @@ webkit-install.log*
 /playwright/.cache/
 /ux-captures/
 ux.log*
+# Generated performance measurements
+performance-results/
+performance.log
