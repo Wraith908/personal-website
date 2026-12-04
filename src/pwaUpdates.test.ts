@@ -22,7 +22,9 @@ describe('PWA update service', () => {
 
         Object.defineProperty(navigator, 'serviceWorker', {
             configurable: true,
-            value: new EventTarget()
+            value: Object.assign(new EventTarget(), {
+                controller: {}
+            })
         });
 
         vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
@@ -79,7 +81,18 @@ describe('PWA update service', () => {
 
         expect(service.getPWAState().available).toBe(true);
     });
+    it('does not mistake first installation for an update', async () => {
+        Object.defineProperty(navigator.serviceWorker, 'controller', {
+            configurable: true,
+            value: null
+        });
 
+        const { service } = await setup(true);
+
+        expect(service.getPWAState().available).toBe(false);
+        expect(service.getPWAState().applying).toBe(false);
+        expect(mocks.updateSW).not.toHaveBeenCalled();
+    });
     it('publishes update availability to subscribers', async () => {
         const { service, options } = await setup();
 

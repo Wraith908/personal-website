@@ -54,9 +54,8 @@ export function subscribeToUpdates(listener: Listener) {
         listeners.delete(listener);
     };
 }
-
 function detectWaitingWorker() {
-    if (registration?.waiting) {
+    if (navigator.serviceWorker.controller && registration?.waiting) {
         setState({
             available: true,
             message: 'An update is available.'
@@ -149,7 +148,7 @@ export async function applyAvailableUpdate() {
     }, 15000);
 
     try {
-        await updateSW(true);
+        await updateSW(false);
     } catch (error) {
         console.warn('PWA update activation failed:', error);
 
@@ -177,13 +176,13 @@ export function initialisePWA() {
     });
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-        window.clearTimeout(activationTimer);
+        if (!state.applying) return;
 
-        if (state.applying) {
-            setState({
-                message: 'Update installed. Reloading…'
-            });
-        }
+        setState({
+            message: 'Update installed. Reloading…'
+        });
+
+        window.location.reload();
     });
 
     updateSW = registerSW({
