@@ -4,8 +4,8 @@ import '../styles/header.css';
 import { useState, useEffect, useRef } from 'react';
 
 import type { FormEvent } from 'react';
-
-import { subscribeToUpdates, applyAvailableUpdate } from '../pwaUpdates';
+import { applyAvailableUpdate } from '../pwaUpdates';
+import { usePWAUpdates } from '../hooks/usePWAUpdates';
 
 import CharCard from './Card';
 import BrandInitials from './BrandInitials';
@@ -47,10 +47,11 @@ export default function Main() {
         setDeletedCard,
         nextId,
         storageAvailable,
-        storageWarning
+        storageWarning,
+        saveCollection
     } = useCollectionSession();
 
-    const [updateAvailable, setUpdateAvailable] = useState(false);
+    const pwa = usePWAUpdates();
     const { beStill, setBeStill, systemReduced, motionEnabled } = useScryMotion();
 
     const [revealingIds, setRevealingIds] = useState<number[]>([]);
@@ -65,20 +66,29 @@ export default function Main() {
     const pendingFocus = useRef<'undo' | 'scry' | number | null>(null);
 
     useEffect(() => {
-        return subscribeToUpdates(setUpdateAvailable);
-    }, []);
-
-    useEffect(() => {
         if (
-            updateAvailable &&
+            pwa.available &&
+            pwa.online &&
+            !pwa.applying &&
+            !pwa.error &&
             storageAvailable &&
             charList.length === 0 &&
-            deletedCard === null &&
-            navigator.onLine
+            deletedCard === null
         ) {
-            applyAvailableUpdate();
+            if (saveCollection()) {
+                void applyAvailableUpdate();
+            }
         }
-    }, [updateAvailable, storageAvailable, charList.length, deletedCard]);
+    }, [
+        pwa.available,
+        pwa.online,
+        pwa.applying,
+        pwa.error,
+        storageAvailable,
+        charList.length,
+        deletedCard,
+        saveCollection
+    ]);
     useEffect(() => {
         const target = pendingFocus.current;
 
@@ -178,6 +188,25 @@ export default function Main() {
         setAnnouncement('Undo dismissed.');
     }
 
+    function requestUpdate() {
+        if (!pwa.online || pwa.applying) return;
+
+        const saved = saveCollection();
+
+        if (
+            !saved &&
+            !window.confirm(
+                'Session saving is unavailable. ' +
+                    'Updating may clear your current characters. ' +
+                    'Continue?'
+            )
+        ) {
+            return;
+        }
+
+        void applyAvailableUpdate();
+    }
+
     return (
         <main className="main">
             <header className="encounter-header">
@@ -199,29 +228,28 @@ export default function Main() {
                         </div>
                     </div>
                 </div>
+                {pwa.available && (
+                    <div className="update-notification">
+                        <button
+                            type="button"
+                            className="update-button"
+                            onClick={requestUpdate}
+                            disabled={!pwa.online || pwa.applying}
+                            title="Install the latest version of NPCinator"
+                        >
+                            {pwa.applying ? 'Updating…' : 'Update available'}
+                        </button>
 
-                {updateAvailable && (charList.length > 0 || deletedCard !== null) && (
-                    <button
-                        type="button"
-                        className="update-button"
-                        onClick={() => {
-                            if (
-                                storageAvailable ||
-                                window.confirm(
-                                    'Session saving is unavailable. ' +
-                                        'Updating will clear your current characters. ' +
-                                        'Continue?'
-                                )
-                            ) {
-                                applyAvailableUpdate();
-                            }
-                        }}
-                        title="Install the latest version of NPCinator"
-                    >
-                        Update available
-                    </button>
+                        <p role="status">
+                            {pwa.applying
+                                ? pwa.message
+                                : !pwa.online
+                                  ? 'Reconnect to install the update.'
+                                  : pwa.error ||
+                                    'Your session will be preserved if saving is available.'}
+                        </p>
+                    </div>
                 )}
-
                 <form className="encounter-form" onSubmit={generateNewChar}>
                     <p className="encounter-prompt" aria-live="polite">
                         {encounterPrompts[charType] ?? encounterPrompts.Character}

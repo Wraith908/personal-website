@@ -1,4 +1,4 @@
-import { useState, useLayoutEffect, useRef } from 'react';
+import { useState, useLayoutEffect, useRef, useCallback } from 'react';
 
 import type { Card } from '../models/Card';
 
@@ -17,11 +17,10 @@ export function useCollectionSession() {
 
     const [storageAvailable, setStorageAvailable] = useState(initial.status !== 'unavailable');
 
-    const [storageWarning, setStorageWarning] = useState(
-        initial.status === 'invalid' ? 'The previous session could not be restored.' : ''
-    );
+    const restorationWarning =
+        initial.status === 'invalid' ? 'The previous session could not be restored.' : '';
 
-    useLayoutEffect(() => {
+    const saveCollection = useCallback(() => {
         const saved = writeSessionCollection({
             charType,
             cards: charList,
@@ -31,14 +30,18 @@ export function useCollectionSession() {
 
         setStorageAvailable(saved);
 
-        if (!saved) {
-            setStorageWarning(
-                'Session saving is unavailable. ' +
-                    'Copy any characters you wish to keep ' +
-                    'before refreshing or closing NPCinator.'
-            );
-        }
+        return saved;
     }, [charType, charList, deletedCard]);
+
+    useLayoutEffect(() => {
+        saveCollection();
+    }, [saveCollection]);
+
+    const storageWarning = !storageAvailable
+        ? 'Session saving is unavailable. ' +
+          'Copy any characters you wish to keep ' +
+          'before refreshing or closing NPCinator.'
+        : restorationWarning;
 
     return {
         charType,
@@ -49,6 +52,7 @@ export function useCollectionSession() {
         setDeletedCard,
         nextId,
         storageAvailable,
-        storageWarning
+        storageWarning,
+        saveCollection
     };
 }

@@ -146,3 +146,45 @@ summary:focus {
 
     overflow-wrap: anywhere;
 }
+
+.update-notification {
+    box-sizing: border-box;
+    max-width: 36rem;
+    margin: var(--space-md) auto;
+    padding-inline: var(--space-sm);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.update-notification p {
+    margin: var(--space-sm) 0;
+    font-family: var(--font-interface);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.update-button:disabled,
+.footer-update-button:disabled {
+    cursor: default;
+    opacity: 0.65;
+}
+
+.footer-update-button {
+    min-height: var(--touch-target, 44px);
+    min-width: 44px;
+    max-width: 100%;
+    padding: var(--space-sm) var(--space-md);
+
+    border: 1px solid var(--color-brass);
+    border-radius: var(--radius-sm);
+
+    background: var(--color-secondary);
+    color: var(--color-secondary-text);
+
+    font: inherit;
+    font-weight: 600;
+
+    cursor: pointer;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

@@ -1,4 +1,8 @@
+import { usePWAUpdates } from '../hooks/usePWAUpdates';
+import { checkForUpdates } from '../pwaUpdates';
+
 export default function FooterDetails() {
+    const pwa = usePWAUpdates();
     return (
         <div className="footer-content">
             <p className="footer-brand">NPCinator · Strangers in Fiction</p>
@@ -51,7 +55,33 @@ export default function FooterDetails() {
                         NPCinator can work offline once its application files have been cached by
                         your browser.
                     </p>
+                    {pwa.supported && (
+                        <>
+                            <h2>Application Updates</h2>
 
+                            <p>
+                                NPCinator automatically checks for new versions while connected to
+                                the internet.
+                            </p>
+
+                            <button
+                                type="button"
+                                className="footer-update-button"
+                                disabled={!pwa.ready || !pwa.online || pwa.checking || pwa.applying}
+                                onClick={() => {
+                                    void checkForUpdates(true);
+                                }}
+                            >
+                                {pwa.checking ? 'Checking…' : 'Check for updates'}
+                            </button>
+
+                            <p role="status">
+                                {!pwa.online
+                                    ? 'Offline — update checks are paused.'
+                                    : pwa.error || pwa.message}
+                            </p>
+                        </>
+                    )}
                     <h2>Content Advisory</h2>
                     <p>
                         Generated characters may include references to death, difficult situations

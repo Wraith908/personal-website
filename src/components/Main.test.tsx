@@ -10,14 +10,43 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 
 import Main from './Main';
 
+const pwaMock = vi.hoisted(() => ({
+    state: {
+        supported: true,
+        ready: true,
+        online: true,
+        available: false,
+        checking: false,
+        applying: false,
+        message: '',
+        error: ''
+    },
+    apply: vi.fn()
+}));
+
 vi.mock('../pwaUpdates', () => ({
     subscribeToUpdates: vi.fn(() => () => {}),
-    applyAvailableUpdate: vi.fn()
+    getPWAState: () => pwaMock.state,
+    applyAvailableUpdate: pwaMock.apply
 }));
 
 afterEach(() => {
     cleanup();
     sessionStorage.clear();
+
+    pwaMock.state = {
+        supported: true,
+        ready: true,
+        online: true,
+        available: false,
+        checking: false,
+        applying: false,
+        message: '',
+        error: ''
+    };
+
+    pwaMock.apply.mockClear();
+    vi.restoreAllMocks();
 });
 
 describe('NPCinator main screen', () => {
@@ -421,5 +450,182 @@ describe('NPC card management', () => {
                 name: /^Revivify .+ — undo deletion of .+$/
             })
         ).not.toBeInTheDocument();
+    });
+});
+
+describe('Safe application updates', () => {
+    it('automatically updates an empty saved session', () => {
+        pwaMock.state.available = true;
+
+        render(<Main />);
+
+        expect(pwaMock.apply).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not automatically update while offline', () => {
+        pwaMock.state.available = true;
+        pwaMock.state.online = false;
+
+        render(<Main />);
+
+        expect(pwaMock.apply).not.toHaveBeenCalled();
+
+        expect(
+            screen.getByRole('button', {
+                name: 'Update available'
+            })
+        ).toBeDisabled();
+    });
+
+    it('does not automatically retry a failed update', () => {
+        pwaMock.state.available = true;
+        pwaMock.state.error = 'Update failed';
+
+        render(<Main />);
+
+        expect(pwaMock.apply).not.toHaveBeenCalled();
+
+        expect(
+            screen.getByRole('button', {
+                name: 'Update available'
+            })
+        ).toBeEnabled();
+    });
+
+    it('prevents repeated activation while updating', () => {
+        pwaMock.state.available = true;
+        pwaMock.state.applying = true;
+
+        render(<Main />);
+
+        expect(pwaMock.apply).not.toHaveBeenCalled();
+
+        expect(
+            screen.getByRole('button', {
+                name: 'Updating…'
+            })
+        ).toBeDisabled();
+    });
+
+    it('offers a manual update for an active collection', async () => {
+        const interaction = userEvent.setup();
+
+        const first = render(<Main />);
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Scry'
+            })
+        );
+
+        first.unmount();
+
+        pwaMock.state.available = true;
+
+        render(<Main />);
+
+        expect(screen.getAllByRole('article')).toHaveLength(1);
+
+        expect(pwaMock.apply).not.toHaveBeenCalled();
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Update available'
+            })
+        );
+
+        expect(pwaMock.apply).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not automatically update with recovery pending', async () => {
+        const interaction = userEvent.setup();
+
+        const first = render(<Main />);
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Scry'
+            })
+        );
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Delete NPC'
+            })
+        );
+
+        first.unmount();
+
+        pwaMock.state.available = true;
+
+        render(<Main />);
+
+        expect(
+            screen.getByRole('button', {
+                name: /^Revivify /
+            })
+        ).toBeVisible();
+
+        expect(pwaMock.apply).not.toHaveBeenCalled();
+    });
+
+    it('blocks automatic updates when saving fails', () => {
+        pwaMock.state.available = true;
+
+        vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+            throw new Error('Storage unavailable');
+        });
+
+        render(<Main />);
+
+        expect(pwaMock.apply).not.toHaveBeenCalled();
+
+        expect(screen.getByText(/Session saving is unavailable/)).toBeVisible();
+    });
+
+    it('allows cancellation when saving fails', async () => {
+        const interaction = userEvent.setup();
+
+        pwaMock.state.available = true;
+
+        vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+            throw new Error('Storage unavailable');
+        });
+
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+        render(<Main />);
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Update available'
+            })
+        );
+
+        expect(confirm).toHaveBeenCalledTimes(1);
+
+        expect(pwaMock.apply).not.toHaveBeenCalled();
+    });
+
+    it('allows an explicitly confirmed unsafe update', async () => {
+        const interaction = userEvent.setup();
+
+        pwaMock.state.available = true;
+
+        vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+            throw new Error('Storage unavailable');
+        });
+
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+        render(<Main />);
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Update available'
+            })
+        );
+
+        expect(pwaMock.apply).toHaveBeenCalledTimes(1);
     });
 });
