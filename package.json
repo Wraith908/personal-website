@@ -33,10 +33,15 @@
         "test:pwa": "playwright test --config=playwright.pwa.config.ts",
         "test:pwa:build": "npm run pwa:prepare && npm run test:pwa",
         "check": "npm run typecheck && npm run lint && npm run format:check && npm run check:duplicates && npm run test:discover && npm test",
-        "build:log": "bash scripts/test-log.sh build",
-        "verify": "npm run format > format.log 2>&1 && npm run build:log && npm run test:browser:log",
-        "test:browser:log": "bash scripts/test-log.sh browser",
-        "test:compatibility:log": "bash scripts/test-log.sh compatibility"
+        "build:log": "node scripts/verify.mjs build",
+        "verify": "node scripts/verify.mjs full",
+        "verify:quick": "node scripts/verify.mjs quick",
+        "verify:pwa": "node scripts/verify.mjs pwa",
+        "verify:pwa:repeat": "node scripts/verify.mjs repeat",
+        "verify:compatibility": "node scripts/verify.mjs compatibility",
+        "verify:performance": "node scripts/verify.mjs performance",
+        "test:browser:log": "node scripts/verify.mjs browser",
+        "test:compatibility:log": "node scripts/verify.mjs compatibility"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.14.1",
