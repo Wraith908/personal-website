@@ -44,3 +44,8 @@ ux.log*
 # Generated performance measurements
 performance-results/
 performance.log
+
+# PWA lifecycle testing
+/pwa-test-builds/
+/pwa-test-results/
+/pwa-playwright-report/
