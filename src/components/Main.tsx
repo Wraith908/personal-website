@@ -46,7 +46,6 @@ export default function Main() {
         deletedCard,
         setDeletedCard,
         nextId,
-        storageAvailable,
         storageWarning,
         saveCollection
     } = useCollectionSession();
@@ -65,30 +64,6 @@ export default function Main() {
 
     const pendingFocus = useRef<'undo' | 'scry' | number | null>(null);
 
-    useEffect(() => {
-        if (
-            pwa.available &&
-            pwa.online &&
-            !pwa.applying &&
-            !pwa.error &&
-            storageAvailable &&
-            charList.length === 0 &&
-            deletedCard === null
-        ) {
-            if (saveCollection()) {
-                void applyAvailableUpdate();
-            }
-        }
-    }, [
-        pwa.available,
-        pwa.online,
-        pwa.applying,
-        pwa.error,
-        storageAvailable,
-        charList.length,
-        deletedCard,
-        saveCollection
-    ]);
     useEffect(() => {
         const target = pendingFocus.current;
 
@@ -329,7 +304,7 @@ export default function Main() {
                                 : !pwa.online
                                   ? 'Reconnect to install the update.'
                                   : pwa.error ||
-                                    'Your session will be preserved if saving is available.'}
+                                    'Install the update when you are ready. Copy important characters before updating.'}{' '}
                         </p>
                     </div>
                 )}

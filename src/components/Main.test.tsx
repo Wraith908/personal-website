@@ -452,16 +452,127 @@ describe('NPC card management', () => {
         ).not.toBeInTheDocument();
     });
 });
+describe('Non-destructive collection restoration', () => {
+    it.each([
+        ['invalid JSON', '{invalid'],
+        [
+            'unsupported version',
+            JSON.stringify({
+                version: 999,
+                charType: 'Character',
+                cards: [],
+                deletedCard: null,
+                nextId: 0
+            })
+        ],
+        [
+            'invalid card',
+            JSON.stringify({
+                version: 1,
+                charType: 'Character',
+                cards: [{ id: 0 }],
+                deletedCard: null,
+                nextId: 1
+            })
+        ]
+    ])('preserves stored data containing %s', async (_label, raw) => {
+        const interaction = userEvent.setup();
 
+        sessionStorage.setItem('npcinator.collection', raw);
+
+        render(<Main />);
+
+        expect(screen.getByText(/The previous session could not be restored/)).toBeVisible();
+
+        expect(sessionStorage.getItem('npcinator.collection')).toBe(raw);
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Scry'
+            })
+        );
+
+        expect(sessionStorage.getItem('npcinator.collection')).toBe(raw);
+    });
+
+    it('does not overwrite storage after an initial read failure', async () => {
+        const interaction = userEvent.setup();
+
+        const raw = JSON.stringify({
+            version: 1,
+            charType: 'Character',
+            cards: [],
+            deletedCard: null,
+            nextId: 0
+        });
+
+        sessionStorage.setItem('npcinator.collection', raw);
+
+        const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementationOnce(() => {
+            throw new Error('Storage temporarily inaccessible');
+        });
+
+        render(<Main />);
+
+        read.mockRestore();
+
+        expect(screen.getByText(/Session saving is unavailable/)).toBeVisible();
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Scry'
+            })
+        );
+
+        expect(sessionStorage.getItem('npcinator.collection')).toBe(raw);
+    });
+
+    it('preserves invalid storage when an update is requested', async () => {
+        const interaction = userEvent.setup();
+
+        const raw = '{invalid';
+
+        sessionStorage.setItem('npcinator.collection', raw);
+
+        pwaMock.state.available = true;
+
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+        render(<Main />);
+
+        await interaction.click(
+            screen.getByRole('button', {
+                name: 'Update available'
+            })
+        );
+
+        expect(confirm).toHaveBeenCalledTimes(1);
+
+        expect(pwaMock.apply).not.toHaveBeenCalled();
+
+        expect(sessionStorage.getItem('npcinator.collection')).toBe(raw);
+    });
+});
 describe('Safe application updates', () => {
-    it('automatically updates an empty saved session', () => {
+    it('requires manual activation even for an empty saved session', async () => {
+        const interaction = userEvent.setup();
+
         pwaMock.state.available = true;
 
         render(<Main />);
 
+        expect(pwaMock.apply).not.toHaveBeenCalled();
+
+        const button = screen.getByRole('button', {
+            name: 'Update available'
+        });
+
+        expect(button).toBeEnabled();
+
+        await interaction.click(button);
+
         expect(pwaMock.apply).toHaveBeenCalledTimes(1);
     });
-
     it('does not automatically update while offline', () => {
         pwaMock.state.available = true;
         pwaMock.state.online = false;

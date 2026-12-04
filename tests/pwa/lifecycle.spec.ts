@@ -196,19 +196,34 @@ async function expectNoPendingUpdate(page: Page) {
         );
     });
 }
-
-test('empty session automatically activates an update', async ({ page, request }) => {
+test('empty session requires manual update activation', async ({ page, request }) => {
     await openInitialVersion(page);
 
     await expect(page.locator('.card')).toHaveCount(0);
+
+    const before = await collectionSnapshot(page);
 
     await deployVersionB(request);
 
     await checkForUpdate(page);
 
+    await expect(updateButton(page)).toBeEnabled({
+        timeout: 30000
+    });
+
+    await expectBuild(page, 'a');
+
+    await expect(page.locator('.card')).toHaveCount(0);
+
+    expect(await collectionSnapshot(page)).toBe(before);
+
+    await updateButton(page).click();
+
     await expectBuild(page, 'b');
 
     await expect(page.locator('.card')).toHaveCount(0);
+
+    expect(await collectionSnapshot(page)).toBe(before);
 
     await expectNoPendingUpdate(page);
 });

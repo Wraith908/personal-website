@@ -15,12 +15,15 @@ export function useCollectionSession() {
 
     const nextId = useRef(initial.collection.nextId);
 
-    const [storageAvailable, setStorageAvailable] = useState(initial.status !== 'unavailable');
+    const restorationBlocked = initial.status === 'invalid' || initial.status === 'unavailable';
 
-    const restorationWarning =
-        initial.status === 'invalid' ? 'The previous session could not be restored.' : '';
+    const [storageAvailable, setStorageAvailable] = useState(!restorationBlocked);
 
     const saveCollection = useCallback(() => {
+        if (restorationBlocked) {
+            return false;
+        }
+
         const saved = writeSessionCollection({
             charType,
             cards: charList,
@@ -31,17 +34,25 @@ export function useCollectionSession() {
         setStorageAvailable(saved);
 
         return saved;
-    }, [charType, charList, deletedCard]);
+    }, [charType, charList, deletedCard, restorationBlocked]);
 
     useLayoutEffect(() => {
         saveCollection();
     }, [saveCollection]);
 
-    const storageWarning = !storageAvailable
-        ? 'Session saving is unavailable. ' +
-          'Copy any characters you wish to keep ' +
-          'before refreshing or closing NPCinator.'
-        : restorationWarning;
+    let storageWarning = '';
+
+    if (initial.status === 'invalid') {
+        storageWarning =
+            'The previous session could not be restored. ' +
+            'Its stored data has been retained for recovery. ' +
+            'New characters will not be saved in this session.';
+    } else if (!storageAvailable) {
+        storageWarning =
+            'Session saving is unavailable. ' +
+            'Copy any characters you wish to keep ' +
+            'before refreshing or closing NPCinator.';
+    }
 
     return {
         charType,
