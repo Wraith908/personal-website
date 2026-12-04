@@ -1,5 +1,3 @@
-import { registerSW } from 'virtual:pwa-register';
-
 export interface PWAState {
     supported: boolean;
     ready: boolean;
@@ -26,11 +24,13 @@ let state: PWAState = {
 
 let registration: ServiceWorkerRegistration | null = null;
 
-let updateSW: ((reloadPage?: boolean) => Promise<void>) | null = null;
-
 let initialised = false;
 
 let activationTimer: number | undefined;
+
+let activatingWorker: ServiceWorker | null = null;
+
+let reloading = false;
 
 const listeners = new Set<Listener>();
 
@@ -54,11 +54,21 @@ export function subscribeToUpdates(listener: Listener) {
         listeners.delete(listener);
     };
 }
+
 function detectWaitingWorker() {
-    if (navigator.serviceWorker.controller && registration?.waiting) {
+    if (state.applying) return;
+
+    const available = Boolean(navigator.serviceWorker.controller && registration?.waiting);
+
+    if (available) {
         setState({
             available: true,
             message: 'An update is available.'
+        });
+    } else if (state.available) {
+        setState({
+            available: false,
+            message: ''
         });
     }
 }
@@ -88,7 +98,6 @@ export async function checkForUpdates(manual = false) {
 
     setState({
         checking: true,
-        error: '',
         message: manual ? 'Checking for updates…' : state.message
     });
 
@@ -99,7 +108,7 @@ export async function checkForUpdates(manual = false) {
 
         detectWaitingWorker();
 
-        if (manual && !state.available) {
+        if (manual && !state.available && !state.applying) {
             setState({
                 message: registration.installing
                     ? 'An application update is being prepared.'
@@ -124,16 +133,24 @@ export async function checkForUpdates(manual = false) {
 function activationFailed(message: string) {
     window.clearTimeout(activationTimer);
 
+    activatingWorker = null;
+
     setState({
         applying: false,
         error: message
     });
+
+    detectWaitingWorker();
 }
 
 export async function applyAvailableUpdate() {
-    if (!state.available || !navigator.onLine || state.applying || !updateSW) {
+    const worker = registration?.waiting;
+
+    if (!state.available || !navigator.onLine || state.applying || !worker || reloading) {
         return;
     }
+
+    activatingWorker = worker;
 
     setState({
         applying: true,
@@ -148,12 +165,26 @@ export async function applyAvailableUpdate() {
     }, 15000);
 
     try {
-        await updateSW(false);
+        worker.postMessage({
+            type: 'SKIP_WAITING'
+        });
     } catch (error) {
         console.warn('PWA update activation failed:', error);
 
         activationFailed('Unable to install the update. Please try again.');
     }
+}
+
+function observeInstallingWorker() {
+    const worker = registration?.installing;
+
+    if (!worker) return;
+
+    worker.addEventListener('statechange', () => {
+        if (worker.state === 'installed') {
+            detectWaitingWorker();
+        }
+    });
 }
 
 export function initialisePWA() {
@@ -176,7 +207,19 @@ export function initialisePWA() {
     });
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!state.applying) return;
+        if (
+            !state.applying ||
+            reloading ||
+            navigator.serviceWorker.controller !== activatingWorker
+        ) {
+            detectWaitingWorker();
+
+            return;
+        }
+
+        reloading = true;
+
+        window.clearTimeout(activationTimer);
 
         setState({
             message: 'Update installed. Reloading…'
@@ -185,46 +228,28 @@ export function initialisePWA() {
         window.location.reload();
     });
 
-    updateSW = registerSW({
-        immediate: true,
-
-        onNeedRefresh() {
-            setState({
-                available: true,
-                message: 'An update is available.'
-            });
-        },
-
-        onOfflineReady() {
-            console.info('NPCinator is ready for offline use');
-        },
-
-        onRegisteredSW(_url, registered) {
-            if (!registered) return;
-
+    void navigator.serviceWorker
+        .register(`${import.meta.env.BASE_URL}sw.js`, {
+            type: 'classic',
+            scope: import.meta.env.BASE_URL
+        })
+        .then(registered => {
             registration = registered;
 
             setState({
                 ready: true
             });
 
+            registered.addEventListener('updatefound', observeInstallingWorker);
+
+            observeInstallingWorker();
+
             detectWaitingWorker();
-
-            registered.addEventListener('updatefound', () => {
-                const worker = registered.installing;
-
-                if (!worker) return;
-
-                worker.addEventListener('statechange', () => {
-                    if (worker.state === 'installed') {
-                        detectWaitingWorker();
-                    }
-                });
-            });
 
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden) {
                     detectWaitingWorker();
+
                     void checkForUpdates();
                 }
             });
@@ -237,15 +262,13 @@ export function initialisePWA() {
             );
 
             void checkForUpdates();
-        },
-
-        onRegisterError(error) {
+        })
+        .catch(error => {
             console.error('PWA registration failed:', error);
 
             setState({
                 ready: false,
                 message: 'Offline application support could not be initialised.'
             });
-        }
-    });
+        });
 }

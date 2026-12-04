@@ -2,17 +2,11 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-const mocks = vi.hoisted(() => ({
-    registerSW: vi.fn(),
-    updateSW: vi.fn(),
-    update: vi.fn()
-}));
-
-vi.mock('virtual:pwa-register', () => ({
-    registerSW: mocks.registerSW
-}));
-
 describe('PWA update service', () => {
+    const register = vi.fn();
+    const update = vi.fn();
+    const postMessage = vi.fn();
+
     beforeEach(() => {
         vi.resetModules();
         vi.clearAllMocks();
@@ -23,16 +17,16 @@ describe('PWA update service', () => {
         Object.defineProperty(navigator, 'serviceWorker', {
             configurable: true,
             value: Object.assign(new EventTarget(), {
-                controller: {}
+                controller: {},
+                register
             })
         });
 
         vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
 
-        mocks.updateSW.mockResolvedValue(undefined);
-        mocks.update.mockResolvedValue(undefined);
+        update.mockResolvedValue(undefined);
 
-        mocks.registerSW.mockReturnValue(mocks.updateSW);
+        postMessage.mockImplementation(() => undefined);
     });
 
     afterEach(() => {
@@ -47,24 +41,29 @@ describe('PWA update service', () => {
     async function setup(waiting = false) {
         const service = await import('./pwaUpdates');
 
-        const registration = Object.assign(new EventTarget(), {
-            waiting: waiting ? {} : null,
-            installing: null,
-            update: mocks.update
+        const worker = Object.assign(new EventTarget(), {
+            state: 'installed',
+            postMessage
         });
+
+        const registration = Object.assign(new EventTarget(), {
+            waiting: waiting ? worker : null,
+            installing: null,
+            update
+        });
+
+        register.mockResolvedValue(registration);
 
         service.initialisePWA();
 
-        const options = mocks.registerSW.mock.calls[0][0];
-
-        options.onRegisteredSW('/sw.js', registration);
-
+        await Promise.resolve();
+        await Promise.resolve();
         await Promise.resolve();
 
         return {
             service,
-            options,
-            registration
+            registration,
+            worker
         };
     }
 
@@ -73,7 +72,7 @@ describe('PWA update service', () => {
 
         service.initialisePWA();
 
-        expect(mocks.registerSW).toHaveBeenCalledTimes(1);
+        expect(register).toHaveBeenCalledTimes(1);
     });
 
     it('detects an existing waiting worker', async () => {
@@ -81,6 +80,7 @@ describe('PWA update service', () => {
 
         expect(service.getPWAState().available).toBe(true);
     });
+
     it('does not mistake first installation for an update', async () => {
         Object.defineProperty(navigator.serviceWorker, 'controller', {
             configurable: true,
@@ -90,17 +90,22 @@ describe('PWA update service', () => {
         const { service } = await setup(true);
 
         expect(service.getPWAState().available).toBe(false);
+
         expect(service.getPWAState().applying).toBe(false);
-        expect(mocks.updateSW).not.toHaveBeenCalled();
+
+        expect(postMessage).not.toHaveBeenCalled();
     });
+
     it('publishes update availability to subscribers', async () => {
-        const { service, options } = await setup();
+        const { service, registration, worker } = await setup();
 
         const listener = vi.fn();
 
         const unsubscribe = service.subscribeToUpdates(listener);
 
-        options.onNeedRefresh();
+        registration.waiting = worker;
+
+        await service.checkForUpdates();
 
         expect(listener).toHaveBeenCalled();
 
@@ -110,7 +115,7 @@ describe('PWA update service', () => {
 
         listener.mockClear();
 
-        options.onNeedRefresh();
+        await service.checkForUpdates();
 
         expect(listener).not.toHaveBeenCalled();
     });
@@ -128,7 +133,7 @@ describe('PWA update service', () => {
     it('reports a failed manual check', async () => {
         const { service } = await setup();
 
-        mocks.update.mockRejectedValueOnce(new Error('Network failure'));
+        update.mockRejectedValueOnce(new Error('Network failure'));
 
         await service.checkForUpdates(true);
 
@@ -144,7 +149,7 @@ describe('PWA update service', () => {
 
         await service.applyAvailableUpdate();
 
-        expect(mocks.updateSW).not.toHaveBeenCalled();
+        expect(postMessage).not.toHaveBeenCalled();
     });
 
     it('prevents duplicate activation requests', async () => {
@@ -153,15 +158,21 @@ describe('PWA update service', () => {
         await service.applyAvailableUpdate();
         await service.applyAvailableUpdate();
 
-        expect(mocks.updateSW).toHaveBeenCalledTimes(1);
+        expect(postMessage).toHaveBeenCalledTimes(1);
+
+        expect(postMessage).toHaveBeenCalledWith({
+            type: 'SKIP_WAITING'
+        });
 
         expect(service.getPWAState().applying).toBe(true);
     });
 
-    it('reports activation rejection', async () => {
+    it('reports activation failure', async () => {
         const { service } = await setup(true);
 
-        mocks.updateSW.mockRejectedValueOnce(new Error('Activation failure'));
+        postMessage.mockImplementationOnce(() => {
+            throw new Error('Activation failure');
+        });
 
         await service.applyAvailableUpdate();
 
@@ -180,5 +191,37 @@ describe('PWA update service', () => {
         expect(service.getPWAState().applying).toBe(false);
 
         expect(service.getPWAState().error).toMatch(/has not completed/);
+    });
+
+    it('clears stale update availability', async () => {
+        const { service, registration } = await setup(true);
+
+        registration.waiting = null;
+
+        await service.checkForUpdates();
+
+        expect(service.getPWAState().available).toBe(false);
+    });
+
+    it('does not clear activation errors when checking', async () => {
+        const { service } = await setup(true);
+
+        await service.applyAvailableUpdate();
+
+        vi.advanceTimersByTime(15000);
+
+        await service.checkForUpdates(true);
+
+        expect(service.getPWAState().error).toMatch(/has not completed/);
+    });
+
+    it('ignores controller changes without requested activation', async () => {
+        const { service } = await setup();
+
+        navigator.serviceWorker.dispatchEvent(new Event('controllerchange'));
+
+        expect(service.getPWAState().applying).toBe(false);
+
+        expect(service.getPWAState().message).not.toMatch(/Reloading/);
     });
 });
