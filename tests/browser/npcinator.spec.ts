@@ -1472,3 +1472,134 @@ for (const width of [390, 1024, 1440]) {
         expect(restored!.height).toBeCloseTo(before!.height, 0);
     });
 }
+test('refresh preserves the collection and character type', async ({ page }) => {
+    await page.emulateMedia({
+        reducedMotion: 'reduce'
+    });
+
+    await page.goto('/');
+
+    const selector = page.getByRole('combobox', {
+        name: 'Character type'
+    });
+
+    const scry = page.getByRole('button', {
+        name: 'Scry',
+        exact: true
+    });
+
+    await selector.selectOption('Villain');
+
+    await scry.click();
+    await scry.click();
+
+    const cards = page.locator('.card');
+
+    await expect(cards).toHaveCount(2);
+
+    await cards
+        .first()
+        .getByRole('button', {
+            name: 'Re-roll goal',
+            exact: true
+        })
+        .click();
+
+    const before = await cards.allTextContents();
+
+    await page.reload();
+
+    await expect(selector).toHaveValue('Villain');
+    await expect(cards).toHaveCount(2);
+
+    expect(await cards.allTextContents()).toEqual(before);
+
+    await scry.click();
+
+    await expect(cards).toHaveCount(3);
+
+    const ids = await cards.evaluateAll(elements =>
+        elements.map(element => element.getAttribute('aria-labelledby'))
+    );
+
+    expect(new Set(ids).size).toBe(3);
+});
+
+test('refresh preserves the NPC awaiting Revivify', async ({ page }) => {
+    await page.emulateMedia({
+        reducedMotion: 'reduce'
+    });
+
+    await page.goto('/');
+
+    await page
+        .getByRole('button', {
+            name: 'Scry',
+            exact: true
+        })
+        .click();
+
+    const cards = page.locator('.card');
+
+    await expect(cards).toHaveCount(1);
+
+    const before = await cards.first().textContent();
+
+    await page
+        .getByRole('button', {
+            name: 'Delete NPC',
+            exact: true
+        })
+        .click();
+
+    const revivify = page.getByRole('button', {
+        name: /^Revivify /
+    });
+
+    await expect(revivify).toBeVisible();
+
+    const recoveryLabel = await revivify.getAttribute('aria-label');
+
+    await page.reload();
+
+    await expect(cards).toHaveCount(0);
+    await expect(revivify).toBeVisible();
+
+    await expect(revivify).toHaveAttribute('aria-label', recoveryLabel!);
+
+    await revivify.click();
+
+    await expect(cards).toHaveCount(1);
+
+    expect(await cards.first().textContent()).toBe(before);
+});
+
+test('restored cards do not replay the Scry animation', async ({ page }) => {
+    await page.emulateMedia({
+        reducedMotion: 'no-preference'
+    });
+
+    await page.goto('/');
+
+    const scry = page.getByRole('button', {
+        name: 'Scry',
+        exact: true
+    });
+
+    await scry.click();
+
+    await expect(page.locator('.card')).toHaveCount(1);
+
+    await page.reload();
+
+    await expect(page.locator('.card')).toHaveCount(1);
+    await expect(page.locator('.scry-reveal')).toHaveCount(0);
+
+    await scry.click();
+
+    await expect(page.locator('.card')).toHaveCount(2);
+
+    await expect(page.locator('.card').first().locator('.scry-reveal')).toHaveCount(1);
+
+    await expect(page.locator('.card').nth(1).locator('.scry-reveal')).toHaveCount(0);
+});

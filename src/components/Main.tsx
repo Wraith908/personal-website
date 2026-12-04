@@ -10,7 +10,8 @@ import { subscribeToUpdates, applyAvailableUpdate } from '../pwaUpdates';
 import CharCard from './Card';
 import BrandInitials from './BrandInitials';
 import { useScryMotion } from '../hooks/useScryMotion';
-import type { Card, RerollField } from '../models/Card';
+import type { RerollField } from '../models/Card';
+import { useCollectionSession } from '../hooks/useCollectionSession';
 
 import { characterTypes, generateCharacter, rerollCharacter } from '../characterGenerator';
 
@@ -37,13 +38,17 @@ const rerollLabels: Record<RerollField, string> = {
 };
 
 export default function Main() {
-    const [charType, setCharType] = useState<string>('Character');
-
-    const [charList, setCharList] = useState<Card[]>([]);
-
-    const [deletedCard, setDeletedCard] = useState<Card | null>(null);
-
-    const nextId = useRef(0);
+    const {
+        charType,
+        setCharType,
+        charList,
+        setCharList,
+        deletedCard,
+        setDeletedCard,
+        nextId,
+        storageAvailable,
+        storageWarning
+    } = useCollectionSession();
 
     const [updateAvailable, setUpdateAvailable] = useState(false);
     const { beStill, setBeStill, systemReduced, motionEnabled } = useScryMotion();
@@ -64,10 +69,16 @@ export default function Main() {
     }, []);
 
     useEffect(() => {
-        if (updateAvailable && charList.length === 0 && deletedCard === null && navigator.onLine) {
+        if (
+            updateAvailable &&
+            storageAvailable &&
+            charList.length === 0 &&
+            deletedCard === null &&
+            navigator.onLine
+        ) {
             applyAvailableUpdate();
         }
-    }, [updateAvailable, charList.length, deletedCard]);
+    }, [updateAvailable, storageAvailable, charList.length, deletedCard]);
     useEffect(() => {
         const target = pendingFocus.current;
 
@@ -193,7 +204,18 @@ export default function Main() {
                     <button
                         type="button"
                         className="update-button"
-                        onClick={applyAvailableUpdate}
+                        onClick={() => {
+                            if (
+                                storageAvailable ||
+                                window.confirm(
+                                    'Session saving is unavailable. ' +
+                                        'Updating will clear your current characters. ' +
+                                        'Continue?'
+                                )
+                            ) {
+                                applyAvailableUpdate();
+                            }
+                        }}
                         title="Install the latest version of NPCinator"
                     >
                         Update available
@@ -283,6 +305,11 @@ export default function Main() {
                     </div>
                 </form>
             </header>
+            {storageWarning && (
+                <p className="storage-warning" role="status">
+                    {storageWarning}
+                </p>
+            )}
             <div className="visually-hidden" role="status" aria-atomic="true" id="npc-announcement">
                 {announcement}
             </div>

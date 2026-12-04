@@ -42,8 +42,10 @@ export default function FooterDetails() {
                     <h2>Privacy & Offline Use</h2>
                     <p>
                         NPCs are generated on your device without sending character information to a
-                        server. Generated characters remain in the current page session and are lost
-                        when the page is refreshed or closed.
+                        server. Your current collection is saved in browser session storage so it
+                        can survive a page refresh or application update. Session storage is
+                        temporary and may be cleared when the browser tab or application session is
+                        closed.
                     </p>
                     <p>
                         NPCinator can work offline once its application files have been cached by

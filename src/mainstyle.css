@@ -129,3 +129,20 @@ summary:focus {
         box-shadow: none;
     }
 }
+.storage-warning {
+    box-sizing: border-box;
+    max-width: 76rem;
+    margin: var(--space-md) auto;
+    padding: var(--space-md);
+
+    color: var(--color-ivory);
+    background-color: var(--color-page);
+    border: 1px solid var(--color-brass);
+    border-radius: var(--radius-sm);
+
+    font-family: var(--font-interface);
+    font-size: 1rem;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}

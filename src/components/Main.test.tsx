@@ -15,7 +15,10 @@ vi.mock('../pwaUpdates', () => ({
     applyAvailableUpdate: vi.fn()
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+    cleanup();
+    sessionStorage.clear();
+});
 
 describe('NPCinator main screen', () => {
     it('renders the application heading', () => {

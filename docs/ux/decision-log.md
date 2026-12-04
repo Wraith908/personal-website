@@ -338,3 +338,47 @@ and animation refinement remain deferred unless
 supported by evidence.
 
 See performance-baseline.md.
+
+## D013 — Collection session preservation
+
+Status: Accepted for implementation.
+
+Date: 4 December 2026.
+
+### Decision
+
+Preserve generated NPC collections using browser
+session storage and a reusable, versioned
+collection storage model.
+
+Preserve the selected character type, generated
+NPCs, next identifier and recoverable NPC.
+
+Exclude transient presentation state, including
+reveal animations, focus and announcements.
+
+Save after committed collection mutations and
+provide visible warnings when saving fails.
+
+### Rationale
+
+Protect active collections from accidental refreshes
+and application updates without introducing
+disposable update-specific storage mechanisms.
+
+Reuse the collection model, validation and storage
+functions for future permanent persistence.
+
+### Consequences
+
+- Collections remain temporary and tab-specific.
+- No permanent storage or synchronisation.
+- No additional dependencies.
+- Invalid session data is rejected.
+- Storage failures must not prevent generation.
+- Performance regression checks support retaining
+  synchronous saving.
+- Permanent persistence requires a non-destructive
+  invalid-data recovery strategy.
+
+See performance-history.md for measurement results.
