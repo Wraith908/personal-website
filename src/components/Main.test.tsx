@@ -33,6 +33,7 @@ vi.mock('../pwaUpdates', () => ({
 afterEach(() => {
     cleanup();
     sessionStorage.clear();
+    localStorage.removeItem('npcinator.diagnostics');
 
     pwaMock.state = {
         supported: true,

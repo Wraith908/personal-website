@@ -1,3 +1,5 @@
+import { initialiseDiagnostics, recordDiagnostic } from './services/diagnostics';
+
 export interface PWAState {
     supported: boolean;
     ready: boolean;
@@ -59,13 +61,18 @@ function detectWaitingWorker() {
     if (state.applying) return;
 
     const available = Boolean(navigator.serviceWorker.controller && registration?.waiting);
-
     if (available) {
+        if (!state.available) {
+            recordDiagnostic('update-available');
+        }
+
         setState({
             available: true,
             message: 'An update is available.'
         });
     } else if (state.available) {
+        recordDiagnostic('update-no-longer-waiting');
+
         setState({
             available: false,
             message: ''
@@ -78,6 +85,9 @@ export async function checkForUpdates(manual = false) {
 
     if (!state.supported || !registration) {
         if (manual) {
+            recordDiagnostic('update-check', {
+                manual
+            });
             setState({
                 message: 'Application updates are not available in this session.'
             });
@@ -117,7 +127,7 @@ export async function checkForUpdates(manual = false) {
         }
     } catch (error) {
         console.warn('PWA update check failed:', error);
-
+        recordDiagnostic('update-check-failed');
         if (manual) {
             setState({
                 message: 'Unable to check for updates. Please try again later.'
@@ -131,6 +141,9 @@ export async function checkForUpdates(manual = false) {
 }
 
 function activationFailed(message: string) {
+    recordDiagnostic('activation-failed', {
+        reason: message
+    });
     window.clearTimeout(activationTimer);
 
     activatingWorker = null;
@@ -149,7 +162,9 @@ export async function applyAvailableUpdate() {
     if (!state.available || !navigator.onLine || state.applying || !worker || reloading) {
         return;
     }
-
+    recordDiagnostic('activation-requested', {
+        workerState: worker.state
+    });
     activatingWorker = worker;
 
     setState({
@@ -168,6 +183,7 @@ export async function applyAvailableUpdate() {
         worker.postMessage({
             type: 'SKIP_WAITING'
         });
+        recordDiagnostic('activation-message-sent');
     } catch (error) {
         console.warn('PWA update activation failed:', error);
 
@@ -181,6 +197,9 @@ function observeInstallingWorker() {
     if (!worker) return;
 
     worker.addEventListener('statechange', () => {
+        recordDiagnostic('worker-state-change', {
+            state: worker.state
+        });
         if (worker.state === 'installed') {
             detectWaitingWorker();
         }
@@ -191,8 +210,15 @@ export function initialisePWA() {
     if (initialised || !state.supported) return;
 
     initialised = true;
+    initialiseDiagnostics();
+
+    recordDiagnostic('pwa-initialised', {
+        online: navigator.onLine,
+        controlled: Boolean(navigator.serviceWorker.controller)
+    });
 
     window.addEventListener('online', () => {
+        recordDiagnostic('network-online');
         setState({
             online: true
         });
@@ -201,12 +227,21 @@ export function initialisePWA() {
     });
 
     window.addEventListener('offline', () => {
+        recordDiagnostic('network-offline');
         setState({
             online: false
         });
     });
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+        recordDiagnostic('controller-change', {
+            applying: state.applying,
+            reloading,
+            expectedWorker:
+                activatingWorker !== null &&
+                navigator.serviceWorker.controller === activatingWorker,
+            controlled: Boolean(navigator.serviceWorker.controller)
+        });
         if (
             !state.applying ||
             reloading ||
@@ -224,7 +259,9 @@ export function initialisePWA() {
         setState({
             message: 'Update installed. Reloading…'
         });
-
+        recordDiagnostic('reload-requested', {
+            reason: 'update-activated'
+        });
         window.location.reload();
     });
 
@@ -235,7 +272,11 @@ export function initialisePWA() {
         })
         .then(registered => {
             registration = registered;
-
+            recordDiagnostic('worker-registered', {
+                active: registered.active?.state ?? null,
+                waiting: registered.waiting?.state ?? null,
+                installing: registered.installing?.state ?? null
+            });
             setState({
                 ready: true
             });
@@ -265,7 +306,7 @@ export function initialisePWA() {
         })
         .catch(error => {
             console.error('PWA registration failed:', error);
-
+            recordDiagnostic('worker-registration-failed');
             setState({
                 ready: false,
                 message: 'Offline application support could not be initialised.'

@@ -4,6 +4,8 @@ import type { Card } from '../models/Card';
 
 import { readSessionCollection, writeSessionCollection } from '../services/collectionStorage';
 
+import { initialiseDiagnostics, recordDiagnostic } from '../services/diagnostics';
+
 export function useCollectionSession() {
     const [initial] = useState(readSessionCollection);
 
@@ -19,8 +21,31 @@ export function useCollectionSession() {
 
     const [storageAvailable, setStorageAvailable] = useState(!restorationBlocked);
 
+    const restorationRecorded = useRef(false);
+
+    useLayoutEffect(() => {
+        initialiseDiagnostics();
+
+        if (restorationRecorded.current) return;
+
+        restorationRecorded.current = true;
+
+        recordDiagnostic('collection-restoration', {
+            status: initial.status,
+            cards: initial.collection.cards.length,
+            recoveryPending: initial.collection.deletedCard !== null,
+            nextId: initial.collection.nextId,
+            savingBlocked: restorationBlocked
+        });
+    }, [initial, restorationBlocked]);
+
     const saveCollection = useCallback(() => {
         if (restorationBlocked) {
+            recordDiagnostic('collection-save-blocked', {
+                reason: initial.status,
+                cards: charList.length
+            });
+
             return false;
         }
 
@@ -31,10 +56,17 @@ export function useCollectionSession() {
             nextId: nextId.current
         });
 
+        recordDiagnostic('collection-save', {
+            success: saved,
+            cards: charList.length,
+            recoveryPending: deletedCard !== null,
+            nextId: nextId.current
+        });
+
         setStorageAvailable(saved);
 
         return saved;
-    }, [charType, charList, deletedCard, restorationBlocked]);
+    }, [charType, charList, deletedCard, restorationBlocked, initial.status]);
 
     useLayoutEffect(() => {
         saveCollection();
