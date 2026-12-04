@@ -15,9 +15,9 @@ export default defineConfig({
         ['html', { open: 'never' }],
         ['json', { outputFile: 'test-results/browser-results.json' }]
     ],
-
     use: {
         baseURL: remoteURL ?? 'http://127.0.0.1:4173',
+        serviceWorkers: 'block',
         screenshot: 'only-on-failure',
         trace: 'retain-on-failure',
         video: 'off'

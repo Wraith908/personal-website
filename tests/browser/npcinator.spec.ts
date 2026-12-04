@@ -334,32 +334,37 @@ test('accessibility audit', async ({ page }) => {
 
     expect(failures, 'WCAG A/AA accessibility violations').toEqual([]);
 });
+test.describe('Offline generation', () => {
+    test.use({ serviceWorkers: 'allow' });
 
-test('NPC generation works offline', async ({ page, context }) => {
-    await page.goto('/');
+    test('NPC generation works offline', async ({ page, context }) => {
+        await page.goto('/');
 
-    await page.waitForFunction(
-        () => navigator.serviceWorker?.controller !== null && !!navigator.serviceWorker?.controller
-    );
+        await page.waitForFunction(
+            () =>
+                navigator.serviceWorker?.controller !== null &&
+                !!navigator.serviceWorker?.controller
+        );
 
-    await context.setOffline(true);
+        await context.setOffline(true);
 
-    try {
-        await page.reload();
+        try {
+            await page.reload();
 
-        await page
-            .getByRole('button', {
-                name: 'Scry',
-                exact: true
-            })
-            .click();
+            await page
+                .getByRole('button', {
+                    name: 'Scry',
+                    exact: true
+                })
+                .click();
 
-        await expect(page.locator('.card')).toHaveCount(1);
+            await expect(page.locator('.card')).toHaveCount(1);
 
-        await expect(page.locator('.cardName')).not.toBeEmpty();
-    } finally {
-        await context.setOffline(false);
-    }
+            await expect(page.locator('.cardName')).not.toBeEmpty();
+        } finally {
+            await context.setOffline(false);
+        }
+    });
 });
 
 test('individual fields can be re-rolled', async ({ page }) => {
@@ -432,42 +437,46 @@ test('individual fields can be re-rolled', async ({ page }) => {
     await expect(cards).toHaveCount(2);
 });
 
-test('field re-roll works offline', async ({ page, context }) => {
-    await page.goto('/');
+test.describe('Offline re-roll', () => {
+    test.use({ serviceWorkers: 'allow' });
 
-    await page.waitForFunction(() => !!navigator.serviceWorker?.controller);
+    test('field re-roll works offline', async ({ page, context }) => {
+        await page.goto('/');
 
-    await context.setOffline(true);
+        await page.waitForFunction(() => !!navigator.serviceWorker?.controller);
 
-    try {
-        await page.reload();
+        await context.setOffline(true);
 
-        await page
-            .getByRole('button', {
-                name: 'Scry',
-                exact: true
-            })
-            .click();
+        try {
+            await page.reload();
 
-        const card = page.locator('.card').first();
+            await page
+                .getByRole('button', {
+                    name: 'Scry',
+                    exact: true
+                })
+                .click();
 
-        const goal = card.locator('[data-field="goal"]');
+            const card = page.locator('.card').first();
 
-        await expect(goal).toHaveText(/\S/);
+            const goal = card.locator('[data-field="goal"]');
 
-        const original = await goal.innerText();
+            await expect(goal).toHaveText(/\S/);
 
-        await card
-            .getByRole('button', {
-                name: 'Re-roll goal',
-                exact: true
-            })
-            .click();
+            const original = await goal.innerText();
 
-        await expect(goal).not.toHaveText(original);
-    } finally {
-        await context.setOffline(false);
-    }
+            await card
+                .getByRole('button', {
+                    name: 'Re-roll goal',
+                    exact: true
+                })
+                .click();
+
+            await expect(goal).not.toHaveText(original);
+        } finally {
+            await context.setOffline(false);
+        }
+    });
 });
 test('NPC deletion and undo preserve card order', async ({ page }) => {
     await page.goto('/');
@@ -584,62 +593,65 @@ test('clipboard failure is handled gracefully', async ({ page }) => {
 
     await expect(card).toBeVisible();
 });
+test.describe('Offline card management', () => {
+    test.use({ serviceWorkers: 'allow' });
 
-test('card management works offline', async ({ page, context, browserName }) => {
-    if (browserName === 'chromium') {
-        await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    }
-
-    await page.goto('/');
-
-    await page.waitForFunction(() => !!navigator.serviceWorker?.controller);
-
-    await context.setOffline(true);
-
-    try {
-        await page.reload();
-
-        await page
-            .getByRole('button', {
-                name: 'Scry',
-                exact: true
-            })
-            .click();
-
-        const cards = page.locator('.card');
-
+    test('card management works offline', async ({ page, context, browserName }) => {
         if (browserName === 'chromium') {
-            await cards
-                .first()
+            await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+        }
+
+        await page.goto('/');
+
+        await page.waitForFunction(() => !!navigator.serviceWorker?.controller);
+
+        await context.setOffline(true);
+
+        try {
+            await page.reload();
+
+            await page
                 .getByRole('button', {
-                    name: 'Copy NPC',
+                    name: 'Scry',
                     exact: true
                 })
                 .click();
 
-            await expect(cards.first().getByRole('status')).toHaveText('✓ Copied');
+            const cards = page.locator('.card');
+
+            if (browserName === 'chromium') {
+                await cards
+                    .first()
+                    .getByRole('button', {
+                        name: 'Copy NPC',
+                        exact: true
+                    })
+                    .click();
+
+                await expect(cards.first().getByRole('status')).toHaveText('✓ Copied');
+            }
+
+            await cards
+                .first()
+                .getByRole('button', {
+                    name: 'Delete NPC',
+                    exact: true
+                })
+                .click();
+
+            await expect(cards).toHaveCount(0);
+
+            await page
+                .getByRole('button', {
+                    name: /^Revivify /
+                })
+                .click();
+
+            await expect(cards).toHaveCount(1);
+        } finally {
+            await context.setOffline(false);
         }
-
-        await cards
-            .first()
-            .getByRole('button', {
-                name: 'Delete NPC',
-                exact: true
-            })
-            .click();
-
-        await expect(cards).toHaveCount(0);
-
-        await page
-            .getByRole('button', {
-                name: /^Revivify /
-            })
-            .click();
-
-        await expect(cards).toHaveCount(1);
-    } finally {
-        await context.setOffline(false);
-    }
+    });
 });
 test('encounter wording follows character selection', async ({ page }) => {
     await page.goto('/');
@@ -1034,6 +1046,7 @@ test('Tab navigates encounter and character controls', async ({ page }) => {
         exact: true
     });
 
+    console.info('Focused element:', await page.evaluate(() => document.activeElement?.outerHTML));
     await expect(firstName).toBeFocused();
 
     await page.keyboard.press('Tab');
@@ -1412,7 +1425,6 @@ test('interrupted reveals do not replay when motion returns', async ({ page }) =
 
     await expect(page.locator('.card').nth(1).locator('.scry-reveal')).toHaveCount(0);
 });
-
 for (const width of [390, 1024, 1440]) {
     test(`Scry remains stationary during recovery at ${width}px`, async ({ page }) => {
         await page.setViewportSize({
@@ -1425,6 +1437,9 @@ for (const width of [390, 1024, 1440]) {
         });
 
         await page.goto('/');
+
+        await expect(page.locator('.brand-initials-ready')).toBeVisible();
+
         await page.evaluate(() => document.fonts.ready);
 
         const scry = page.getByRole('button', {
@@ -1432,9 +1447,21 @@ for (const width of [390, 1024, 1440]) {
             exact: true
         });
 
+        const measureScry = () =>
+            scry.evaluate(element => {
+                const rect = element.getBoundingClientRect();
+
+                return {
+                    x: rect.x + window.scrollX,
+                    y: rect.y + window.scrollY,
+                    width: rect.width,
+                    height: rect.height
+                };
+            });
+
         await scry.click();
 
-        const before = await scry.boundingBox();
+        const before = await measureScry();
 
         await page
             .getByRole('button', {
@@ -1448,28 +1475,25 @@ for (const width of [390, 1024, 1440]) {
         });
 
         await expect(revivify).toBeVisible();
+        await expect(revivify).toBeFocused();
 
-        const after = await scry.boundingBox();
+        const after = await measureScry();
 
-        expect(before).not.toBeNull();
-        expect(after).not.toBeNull();
-
-        expect(after!.x).toBeCloseTo(before!.x, 0);
-        expect(after!.y).toBeCloseTo(before!.y, 0);
-        expect(after!.width).toBeCloseTo(before!.width, 0);
-        expect(after!.height).toBeCloseTo(before!.height, 0);
+        expect(after.x).toBeCloseTo(before.x, 0);
+        expect(after.y).toBeCloseTo(before.y, 0);
+        expect(after.width).toBeCloseTo(before.width, 0);
+        expect(after.height).toBeCloseTo(before.height, 0);
 
         await revivify.click();
 
         await expect(page.locator('.card')).toHaveCount(1);
 
-        const restored = await scry.boundingBox();
+        const restored = await measureScry();
 
-        expect(restored).not.toBeNull();
-        expect(restored!.x).toBeCloseTo(before!.x, 0);
-        expect(restored!.y).toBeCloseTo(before!.y, 0);
-        expect(restored!.width).toBeCloseTo(before!.width, 0);
-        expect(restored!.height).toBeCloseTo(before!.height, 0);
+        expect(restored.x).toBeCloseTo(before.x, 0);
+        expect(restored.y).toBeCloseTo(before.y, 0);
+        expect(restored.width).toBeCloseTo(before.width, 0);
+        expect(restored.height).toBeCloseTo(before.height, 0);
     });
 }
 test('refresh preserves the collection and character type', async ({ page }) => {

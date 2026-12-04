@@ -228,28 +228,6 @@ export default function Main() {
                         </div>
                     </div>
                 </div>
-                {pwa.available && (
-                    <div className="update-notification">
-                        <button
-                            type="button"
-                            className="update-button"
-                            onClick={requestUpdate}
-                            disabled={!pwa.online || pwa.applying}
-                            title="Install the latest version of NPCinator"
-                        >
-                            {pwa.applying ? 'Updating…' : 'Update available'}
-                        </button>
-
-                        <p role="status">
-                            {pwa.applying
-                                ? pwa.message
-                                : !pwa.online
-                                  ? 'Reconnect to install the update.'
-                                  : pwa.error ||
-                                    'Your session will be preserved if saving is available.'}
-                        </p>
-                    </div>
-                )}
                 <form className="encounter-form" onSubmit={generateNewChar}>
                     <p className="encounter-prompt" aria-live="polite">
                         {encounterPrompts[charType] ?? encounterPrompts.Character}
@@ -332,6 +310,29 @@ export default function Main() {
                         </label>
                     </div>
                 </form>
+
+                {pwa.available && (
+                    <div className="update-notification">
+                        <button
+                            type="button"
+                            className="update-button"
+                            onClick={requestUpdate}
+                            disabled={!pwa.online || pwa.applying}
+                            title="Install the latest version of NPCinator"
+                        >
+                            {pwa.applying ? 'Updating…' : 'Update available'}
+                        </button>
+
+                        <p role="status">
+                            {pwa.applying
+                                ? pwa.message
+                                : !pwa.online
+                                  ? 'Reconnect to install the update.'
+                                  : pwa.error ||
+                                    'Your session will be preserved if saving is available.'}
+                        </p>
+                    </div>
+                )}
             </header>
             {storageWarning && (
                 <p className="storage-warning" role="status">
