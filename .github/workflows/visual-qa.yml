@@ -52,7 +52,7 @@ jobs:
 
             - name: Save visual captures
               if: ${{ !cancelled() }}
-              uses: actions/upload-artifact@v5
+              uses: actions/upload-artifact@v7
               with:
                   name: npcinator-visual-qa-${{ github.run_number }}
                   path: ux-captures/
@@ -61,7 +61,7 @@ jobs:
 
             - name: Save verification reports
               if: ${{ !cancelled() }}
-              uses: actions/upload-artifact@v5
+              uses: actions/upload-artifact@v7
               with:
                   name: npcinator-verification-${{ github.run_number }}
                   path: |
