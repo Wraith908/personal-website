@@ -835,3 +835,470 @@ test('reopening NPCinator restores the durable collection', async ({ page, conte
 
     await expect(reopened.getByText(/Your collection has been restored/)).toBeVisible();
 });
+
+async function expectMatchingCollectionStores(page: Page) {
+    const session = await collectionSnapshot(page);
+
+    const backup = await page.evaluate(() => localStorage.getItem('npcinator.collection.backup'));
+
+    expect(backup).not.toBeNull();
+
+    expect(JSON.parse(backup!).collection).toEqual(JSON.parse(session!));
+}
+
+async function expectNetworkState(page: Page, online: boolean) {
+    await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(online);
+}
+
+async function expectOfflineUpdateControls(page: Page) {
+    const details = page.locator('.footer-details');
+
+    if ((await details.getAttribute('open')) === null) {
+        await page.getByText('About & Credits', { exact: true }).click();
+    }
+
+    await expect(
+        page.getByRole('button', {
+            name: 'Check for updates',
+            exact: true
+        })
+    ).toBeDisabled();
+
+    await expect(page.locator('.footer-information')).toContainText(
+        'Offline — update checks are paused.'
+    );
+}
+
+test('reopening offline restores NPCs and pending Revivify', async ({ page, context }) => {
+    await openInitialVersion(page);
+
+    await generateNPC(page);
+    await generateNPC(page);
+    await generateNPC(page);
+
+    const originalNames = await page.locator('.cardName').allTextContents();
+
+    await page
+        .getByRole('button', {
+            name: 'Delete NPC',
+            exact: true
+        })
+        .first()
+        .click();
+
+    await expect(page.locator('.card')).toHaveCount(2);
+
+    const before = await collectionSnapshot(page);
+    const url = page.url();
+
+    await context.setOffline(true);
+
+    try {
+        await expectNetworkState(page, false);
+
+        await page.close();
+
+        const reopened = await context.newPage();
+
+        await reopened.goto(url);
+
+        await expectNetworkState(reopened, false);
+        await expectBuild(reopened, 'a');
+
+        await expect(reopened.locator('.card')).toHaveCount(2);
+
+        expect(await collectionSnapshot(reopened)).toBe(before);
+
+        await expect(reopened.getByText(/Your collection has been restored/)).toBeVisible();
+
+        const revivify = reopened.getByRole('button', {
+            name: /^Revivify /
+        });
+
+        await expect(revivify).toBeVisible();
+
+        await revivify.click();
+
+        await expect(reopened.locator('.card')).toHaveCount(3);
+
+        expect(await reopened.locator('.cardName').allTextContents()).toEqual(originalNames);
+
+        await expectMatchingCollectionStores(reopened);
+
+        await expectOfflineUpdateControls(reopened);
+    } finally {
+        await context.setOffline(false);
+    }
+});
+
+test('offline collection changes survive reconnection and reload', async ({ page, context }) => {
+    await openInitialVersion(page);
+
+    await generateNPC(page);
+
+    await context.setOffline(true);
+
+    try {
+        await expectNetworkState(page, false);
+
+        await generateNPC(page);
+        await generateNPC(page);
+
+        const cards = page.locator('.card');
+
+        await expect(cards).toHaveCount(3);
+
+        const beforeReroll = JSON.parse((await collectionSnapshot(page))!);
+
+        await cards
+            .first()
+            .getByRole('button', {
+                name: 'Re-roll surname',
+                exact: true
+            })
+            .click();
+
+        const afterReroll = JSON.parse((await collectionSnapshot(page))!);
+
+        expect(afterReroll.cards[0].lastName).not.toBe(beforeReroll.cards[0].lastName);
+
+        expect(afterReroll).toEqual({
+            ...beforeReroll,
+            cards: [
+                {
+                    ...beforeReroll.cards[0],
+                    lastName: afterReroll.cards[0].lastName
+                },
+                ...beforeReroll.cards.slice(1)
+            ]
+        });
+
+        await cards
+            .first()
+            .getByRole('button', {
+                name: 'Delete NPC',
+                exact: true
+            })
+            .click();
+
+        await expect(cards).toHaveCount(2);
+
+        await expectMatchingCollectionStores(page);
+
+        await page
+            .getByRole('button', {
+                name: /^Revivify /
+            })
+            .click();
+
+        await expect(cards).toHaveCount(3);
+
+        expect(JSON.parse((await collectionSnapshot(page))!)).toEqual(afterReroll);
+
+        await expectMatchingCollectionStores(page);
+
+        await expectOfflineUpdateControls(page);
+
+        const beforeReconnect = await collectionSnapshot(page);
+
+        await context.setOffline(false);
+
+        await expectNetworkState(page, true);
+
+        await expect(
+            page.getByRole('button', {
+                name: 'Check for updates',
+                exact: true
+            })
+        ).toBeEnabled();
+
+        expect(await collectionSnapshot(page)).toBe(beforeReconnect);
+
+        await page.reload();
+
+        await expectBuild(page, 'a');
+
+        await expect(cards).toHaveCount(3);
+
+        expect(await collectionSnapshot(page)).toBe(beforeReconnect);
+
+        await expectMatchingCollectionStores(page);
+    } finally {
+        await context.setOffline(false);
+    }
+});
+
+test('offline banishment survives session loss and application upgrade', async ({
+    page,
+    context,
+    request
+}) => {
+    await openInitialVersion(page);
+
+    await generateNPC(page);
+    await generateNPC(page);
+    await generateNPC(page);
+
+    await page
+        .getByRole('button', {
+            name: 'Delete NPC',
+            exact: true
+        })
+        .first()
+        .click();
+
+    await expect(page.locator('.card')).toHaveCount(2);
+
+    await expect(
+        page.getByRole('button', {
+            name: /^Revivify /
+        })
+    ).toBeVisible();
+
+    await context.setOffline(true);
+
+    try {
+        await expectNetworkState(page, false);
+
+        const before = JSON.parse((await collectionSnapshot(page))!);
+
+        page.once('dialog', dialog => dialog.accept());
+
+        await page
+            .getByRole('button', {
+                name: 'Banish All',
+                exact: true
+            })
+            .click();
+
+        await expect(page.locator('.card')).toHaveCount(0);
+
+        await expect(
+            page.getByRole('button', {
+                name: /^Revivify /
+            })
+        ).toHaveCount(0);
+
+        const cleared = await collectionSnapshot(page);
+
+        expect(JSON.parse(cleared!)).toEqual({
+            ...before,
+            cards: [],
+            deletedCard: null
+        });
+
+        await expectMatchingCollectionStores(page);
+
+        await page.evaluate(() => {
+            sessionStorage.removeItem('npcinator.collection');
+        });
+
+        await page.reload();
+
+        await expectBuild(page, 'a');
+
+        await expectNetworkState(page, false);
+
+        await expect(page.locator('.card')).toHaveCount(0);
+
+        expect(await collectionSnapshot(page)).toBe(cleared);
+
+        await expect(
+            page.getByRole('button', {
+                name: /^Revivify /
+            })
+        ).toHaveCount(0);
+
+        await expectMatchingCollectionStores(page);
+
+        await context.setOffline(false);
+
+        await expectNetworkState(page, true);
+
+        await deployVersionB(request);
+
+        await checkForUpdate(page);
+
+        await expect(updateButton(page)).toBeEnabled({
+            timeout: 30000
+        });
+
+        await updateButton(page).click();
+
+        await expectBuild(page, 'b');
+
+        await expectNoPendingUpdate(page);
+
+        await expect(page.locator('.card')).toHaveCount(0);
+
+        expect(await collectionSnapshot(page)).toBe(cleared);
+
+        await expectMatchingCollectionStores(page);
+
+        await generateNPC(page);
+
+        await expect(page.locator('.card')).toHaveCount(1);
+
+        const generated = JSON.parse((await collectionSnapshot(page))!);
+
+        expect(generated.cards[0].id).toBe(before.nextId);
+    } finally {
+        await context.setOffline(false);
+    }
+});
+
+test('reconnection automatically discovers an update without activating it', async ({
+    page,
+    context,
+    request
+}) => {
+    await openInitialVersion(page);
+
+    await generateNPC(page);
+    await generateNPC(page);
+
+    await expectNoPendingUpdate(page);
+
+    const before = await collectionSnapshot(page);
+
+    await context.setOffline(true);
+
+    try {
+        await expectNetworkState(page, false);
+
+        await expectOfflineUpdateControls(page);
+
+        await deployVersionB(request);
+
+        await expectBuild(page, 'a');
+
+        await expect(updateButton(page)).toHaveCount(0);
+
+        expect(await collectionSnapshot(page)).toBe(before);
+
+        await context.setOffline(false);
+
+        await expectNetworkState(page, true);
+
+        await expect(updateButton(page)).toBeEnabled({
+            timeout: 30000
+        });
+
+        await expectBuild(page, 'a');
+
+        await page.waitForFunction(async () => {
+            const registration = await navigator.serviceWorker.getRegistration();
+
+            return !!registration?.waiting;
+        });
+
+        expect(await collectionSnapshot(page)).toBe(before);
+
+        await expectMatchingCollectionStores(page);
+
+        await updateButton(page).click();
+
+        await expectBuild(page, 'b');
+
+        await expectNoPendingUpdate(page);
+
+        await expect(page.locator('.card')).toHaveCount(2);
+
+        expect(await collectionSnapshot(page)).toBe(before);
+
+        await expectMatchingCollectionStores(page);
+    } finally {
+        await context.setOffline(false);
+    }
+});
+
+test('a pending update survives disconnection and offline NPC generation', async ({
+    page,
+    context,
+    request
+}) => {
+    await openInitialVersion(page);
+
+    await generateNPC(page);
+    await generateNPC(page);
+
+    await deployVersionB(request);
+
+    await checkForUpdate(page);
+
+    await expect(updateButton(page)).toBeEnabled({
+        timeout: 30000
+    });
+
+    await expectBuild(page, 'a');
+
+    await context.setOffline(true);
+
+    try {
+        await expectNetworkState(page, false);
+
+        await expect(updateButton(page)).toBeDisabled();
+
+        await expect(page.locator('.update-notification')).toContainText(
+            'Reconnect to install the update.'
+        );
+
+        await expectOfflineUpdateControls(page);
+
+        await generateNPC(page);
+
+        await expect(page.locator('.card')).toHaveCount(3);
+
+        await page
+            .getByRole('button', {
+                name: 'Delete NPC',
+                exact: true
+            })
+            .first()
+            .click();
+
+        await expect(page.locator('.card')).toHaveCount(2);
+
+        const before = await collectionSnapshot(page);
+
+        await expectMatchingCollectionStores(page);
+
+        await expectBuild(page, 'a');
+
+        await context.setOffline(false);
+
+        await expectNetworkState(page, true);
+
+        await expect(updateButton(page)).toBeEnabled({
+            timeout: 30000
+        });
+
+        await expectBuild(page, 'a');
+
+        expect(await collectionSnapshot(page)).toBe(before);
+
+        await updateButton(page).click();
+
+        await expectBuild(page, 'b');
+
+        await expectNoPendingUpdate(page);
+
+        await expect(page.locator('.card')).toHaveCount(2);
+
+        expect(await collectionSnapshot(page)).toBe(before);
+
+        await expectMatchingCollectionStores(page);
+
+        await page
+            .getByRole('button', {
+                name: /^Revivify /
+            })
+            .click();
+
+        await expect(page.locator('.card')).toHaveCount(3);
+
+        await expectMatchingCollectionStores(page);
+    } finally {
+        await context.setOffline(false);
+    }
+});
