@@ -188,3 +188,34 @@ summary:focus {
     white-space: normal;
     overflow-wrap: anywhere;
 }
+.collection-recovery h2 {
+    margin-top: 0;
+    font-size: 1.1rem;
+}
+
+.collection-recovery p {
+    margin: var(--space-sm) 0;
+    overflow-wrap: anywhere;
+}
+
+.collection-recovery-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-md);
+}
+
+.collection-recovery button {
+    min-height: var(--touch-target);
+    max-width: 100%;
+    white-space: normal;
+}
+
+.scry-button:disabled,
+.reroll-button:disabled,
+.delete-action:disabled,
+.undo-button:disabled,
+.undo-dismiss:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

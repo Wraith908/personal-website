@@ -9,6 +9,13 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
 import Main from './Main';
+import { generateCharacter } from '../characterGenerator';
+
+import { BACKUP_KEY, readLocalBackup, writeLocalBackup } from '../services/collectionBackup';
+
+import { COLLECTION_KEY, writeSessionCollection } from '../services/collectionStorage';
+
+import type { Collection } from '../models/Collection';
 
 const pwaMock = vi.hoisted(() => ({
     state: {
@@ -34,6 +41,7 @@ afterEach(() => {
     cleanup();
     sessionStorage.clear();
     localStorage.removeItem('npcinator.diagnostics');
+    localStorage.removeItem('npcinator.collection.backup');
 
     pwaMock.state = {
         supported: true,
@@ -739,5 +747,309 @@ describe('Safe application updates', () => {
         );
 
         expect(pwaMock.apply).toHaveBeenCalledTimes(1);
+    });
+});
+describe('Durable collection recovery', () => {
+    function savedCollection(): Collection {
+        return {
+            charType: 'Villain',
+            cards: [generateCharacter(1, 'Villain')],
+            deletedCard: generateCharacter(0, 'Hero'),
+            nextId: 2
+        };
+    }
+
+    it('creates a durable backup when generating an NPC', async () => {
+        const player = userEvent.setup();
+
+        render(<Main />);
+
+        await player.click(screen.getByRole('button', { name: 'Scry' }));
+
+        const backup = readLocalBackup();
+
+        expect(backup.status).toBe('restored');
+        expect(backup.backup?.collection.cards).toHaveLength(1);
+    });
+
+    it('automatically restores a missing session', () => {
+        const collection = savedCollection();
+
+        writeLocalBackup(collection);
+
+        render(<Main />);
+
+        expect(screen.getAllByRole('article')).toHaveLength(1);
+
+        expect(screen.getByText(/Your collection has been restored/)).toBeVisible();
+
+        expect(
+            screen.getByRole('combobox', {
+                name: 'Character type'
+            })
+        ).toHaveValue('Villain');
+
+        expect(
+            screen.getByRole('button', {
+                name: /^Revivify/
+            })
+        ).toBeVisible();
+
+        expect(sessionStorage.getItem(COLLECTION_KEY)).not.toBeNull();
+    });
+
+    it('continues allocating unique NPC identifiers after recovery', async () => {
+        const player = userEvent.setup();
+
+        writeLocalBackup(savedCollection());
+
+        render(<Main />);
+
+        await player.click(screen.getByRole('button', { name: 'Scry' }));
+
+        const collection = readLocalBackup().backup?.collection;
+
+        expect(collection?.cards.map(card => card.id)).toEqual([2, 1]);
+
+        expect(collection?.nextId).toBe(3);
+    });
+
+    it('does not rewrite an unchanged backup on restoration', () => {
+        const collection = savedCollection();
+
+        writeSessionCollection(collection);
+        writeLocalBackup(collection);
+
+        const original = localStorage.getItem(BACKUP_KEY);
+
+        render(<Main />);
+
+        expect(localStorage.getItem(BACKUP_KEY)).toBe(original);
+    });
+
+    it('protects invalid session data during automatic recovery', () => {
+        sessionStorage.setItem(COLLECTION_KEY, '{invalid');
+
+        writeLocalBackup(savedCollection());
+
+        render(<Main />);
+
+        expect(screen.getAllByRole('article')).toHaveLength(1);
+
+        expect(sessionStorage.getItem(COLLECTION_KEY)).toBe('{invalid');
+
+        expect(screen.getByText(/Your collection has been restored/)).toBeVisible();
+    });
+
+    it('protects an invalid durable backup', async () => {
+        const player = userEvent.setup();
+
+        localStorage.setItem(BACKUP_KEY, '{invalid');
+
+        render(<Main />);
+
+        await player.click(screen.getByRole('button', { name: 'Scry' }));
+
+        expect(screen.getAllByRole('article')).toHaveLength(1);
+
+        expect(localStorage.getItem(BACKUP_KEY)).toBe('{invalid');
+    });
+
+    it('blocks mutations when two collections conflict', () => {
+        const collection = savedCollection();
+
+        writeSessionCollection(collection);
+
+        writeLocalBackup({
+            ...collection,
+            charType: 'Hero'
+        });
+
+        render(<Main />);
+
+        expect(
+            screen.getByRole('heading', {
+                name: 'Two collections await'
+            })
+        ).toBeVisible();
+
+        expect(screen.getByRole('button', { name: 'Scry' })).toBeDisabled();
+
+        expect(
+            screen.getByRole('combobox', {
+                name: 'Character type'
+            })
+        ).toBeDisabled();
+
+        expect(
+            screen.getByRole('button', {
+                name: /^Revivify/
+            })
+        ).toBeDisabled();
+
+        expect(
+            screen.getByRole('button', {
+                name: 'Delete NPC'
+            })
+        ).toBeDisabled();
+
+        expect(
+            screen.getByRole('button', {
+                name: 'Re-roll first name'
+            })
+        ).toBeDisabled();
+
+        expect(
+            screen.getByRole('button', {
+                name: 'Copy NPC'
+            })
+        ).toBeEnabled();
+    });
+
+    it('retains both collections when conflict resolution is cancelled', async () => {
+        const player = userEvent.setup();
+
+        const collection = savedCollection();
+
+        writeSessionCollection(collection);
+
+        writeLocalBackup({
+            ...collection,
+            charType: 'Hero'
+        });
+
+        const originalSession = sessionStorage.getItem(COLLECTION_KEY);
+
+        const originalBackup = localStorage.getItem(BACKUP_KEY);
+
+        vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+        render(<Main />);
+
+        await player.click(
+            screen.getByRole('button', {
+                name: 'Keep current collection'
+            })
+        );
+
+        expect(sessionStorage.getItem(COLLECTION_KEY)).toBe(originalSession);
+
+        expect(localStorage.getItem(BACKUP_KEY)).toBe(originalBackup);
+    });
+
+    it('retains the current collection after explicit confirmation', async () => {
+        const player = userEvent.setup();
+
+        const collection = savedCollection();
+
+        writeSessionCollection(collection);
+
+        writeLocalBackup({
+            ...collection,
+            charType: 'Hero'
+        });
+
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+        render(<Main />);
+
+        await player.click(
+            screen.getByRole('button', {
+                name: 'Keep current collection'
+            })
+        );
+
+        expect(readLocalBackup().backup?.collection).toEqual(collection);
+
+        expect(screen.getByRole('button', { name: 'Scry' })).toBeEnabled();
+    });
+
+    it('restores the saved collection after explicit confirmation', async () => {
+        const player = userEvent.setup();
+
+        const collection = savedCollection();
+
+        writeSessionCollection({
+            ...collection,
+            charType: 'Hero'
+        });
+
+        writeLocalBackup(collection);
+
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+        render(<Main />);
+
+        await player.click(
+            screen.getByRole('button', {
+                name: 'Restore saved collection'
+            })
+        );
+
+        expect(
+            screen.getByRole('combobox', {
+                name: 'Character type'
+            })
+        ).toHaveValue('Villain');
+
+        expect(screen.getByRole('button', { name: 'Scry' })).toBeEnabled();
+    });
+
+    it('protects a backup changed after the page was opened', async () => {
+        const player = userEvent.setup();
+
+        render(<Main />);
+
+        await player.click(screen.getByRole('button', { name: 'Scry' }));
+
+        writeLocalBackup(savedCollection(), {
+            replaceExisting: true
+        });
+
+        const original = localStorage.getItem(BACKUP_KEY);
+
+        await player.click(screen.getByRole('button', { name: 'Scry' }));
+
+        expect(localStorage.getItem(BACKUP_KEY)).toBe(original);
+
+        expect(
+            screen.getByRole('heading', {
+                name: 'Two collections await'
+            })
+        ).toBeVisible();
+    });
+
+    it('does not resurrect an intentionally emptied collection', async () => {
+        const player = userEvent.setup();
+
+        const view = render(<Main />);
+
+        await player.click(screen.getByRole('button', { name: 'Scry' }));
+
+        await player.click(screen.getByRole('button', { name: 'Delete NPC' }));
+
+        await player.click(
+            screen.getByRole('button', {
+                name: /^Dismiss recovery/
+            })
+        );
+
+        expect(readLocalBackup().backup?.collection.cards).toHaveLength(0);
+
+        expect(readLocalBackup().backup?.collection.deletedCard).toBeNull();
+
+        view.unmount();
+
+        sessionStorage.removeItem(COLLECTION_KEY);
+
+        render(<Main />);
+
+        expect(screen.queryAllByRole('article')).toHaveLength(0);
+
+        expect(
+            screen.queryByRole('button', {
+                name: /^Revivify/
+            })
+        ).not.toBeInTheDocument();
     });
 });

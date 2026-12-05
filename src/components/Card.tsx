@@ -11,6 +11,7 @@ interface CardProps {
     char: Card;
     onReroll: (field: RerollField) => void;
     onDelete: () => void;
+    mutationsDisabled?: boolean;
     reveal?: boolean;
     onRevealComplete?: () => void;
 }
@@ -21,9 +22,17 @@ interface FieldProps {
     value: string;
     punctuation?: string;
     onReroll: (field: RerollField) => void;
+    disabled?: boolean;
 }
 
-function RerollableField({ field, label, value, punctuation = '', onReroll }: FieldProps) {
+function RerollableField({
+    field,
+    label,
+    value,
+    punctuation = '',
+    onReroll,
+    disabled = false
+}: FieldProps) {
     const words = value.trim().split(/\s+/);
     const lastWord = words.pop() ?? '';
     const prefix = words.join(' ');
@@ -43,6 +52,7 @@ function RerollableField({ field, label, value, punctuation = '', onReroll }: Fi
                         aria-label={`Re-roll ${label}`}
                         title={`Re-roll ${label}`}
                         onClick={() => onReroll(field)}
+                        disabled={disabled}
                     />
                 </span>
             </span>
@@ -54,7 +64,9 @@ export default function CharCard({
     char,
     onReroll,
     onDelete,
+    mutationsDisabled = false,
     reveal = false,
+
     onRevealComplete
 }: CardProps) {
     const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
@@ -85,6 +97,7 @@ export default function CharCard({
                 value={value}
                 punctuation={punctuation}
                 onReroll={onReroll}
+                disabled={mutationsDisabled}
             />
         );
     }
@@ -133,6 +146,7 @@ export default function CharCard({
                             aria-label="Delete NPC"
                             title="Delete NPC"
                             onClick={onDelete}
+                            disabled={mutationsDisabled}
                         >
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M3 6H21M9 6V3H15V6" />

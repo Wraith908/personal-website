@@ -12,7 +12,7 @@ import BrandInitials from './BrandInitials';
 import { useScryMotion } from '../hooks/useScryMotion';
 import type { RerollField } from '../models/Card';
 import { useCollectionSession } from '../hooks/useCollectionSession';
-
+import CollectionRecoveryNotice from './CollectionRecoveryNotice';
 import { characterTypes, generateCharacter, rerollCharacter } from '../characterGenerator';
 
 import AppLogo from '../media/AppLogo.png';
@@ -47,7 +47,11 @@ export default function Main() {
         setDeletedCard,
         nextId,
         storageWarning,
-        saveCollection
+        saveCollection,
+        conflict,
+        resolveConflict,
+        recoveryNotice,
+        dismissRecoveryNotice
     } = useCollectionSession();
 
     const pwa = usePWAUpdates();
@@ -87,6 +91,7 @@ export default function Main() {
     }, [charList, deletedCard]);
 
     function generateNewChar(event: FormEvent) {
+        if (conflict) return;
         event.preventDefault();
 
         const card = generateCharacter(nextId.current++, charType);
@@ -108,6 +113,7 @@ export default function Main() {
     }
 
     function rerollField(cardId: number, field: RerollField) {
+        if (conflict) return;
         const current = charList.find(card => card.id === cardId);
 
         if (!current) return;
@@ -126,6 +132,7 @@ export default function Main() {
     }
 
     function deleteCharacter(cardId: number) {
+        if (conflict) return;
         const card = charList.find(entry => entry.id === cardId);
 
         if (!card) return;
@@ -142,6 +149,7 @@ export default function Main() {
     }
 
     function undoDelete() {
+        if (conflict) return;
         if (!deletedCard) return;
 
         const restored = deletedCard;
@@ -156,6 +164,7 @@ export default function Main() {
     }
 
     function dismissUndo() {
+        if (conflict) return;
         pendingFocus.current = 'scry';
 
         setDeletedCard(null);
@@ -164,7 +173,7 @@ export default function Main() {
     }
 
     function requestUpdate() {
-        if (!pwa.online || pwa.applying) return;
+        if (!pwa.online || pwa.applying || conflict) return;
 
         const saved = saveCollection();
 
@@ -214,6 +223,7 @@ export default function Main() {
                             className="encounter-select"
                             aria-label="Character type"
                             value={charType}
+                            disabled={Boolean(conflict)}
                             onPointerDown={event => {
                                 event.currentTarget.focus({
                                     preventScroll: true
@@ -228,7 +238,13 @@ export default function Main() {
                             ))}
                         </select>
 
-                        <button type="submit" className="scry-button" ref={scryButtonRef} autoFocus>
+                        <button
+                            type="submit"
+                            className="scry-button"
+                            ref={scryButtonRef}
+                            disabled={Boolean(conflict)}
+                            autoFocus
+                        >
                             {' '}
                             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                 <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
@@ -244,6 +260,8 @@ export default function Main() {
                                     className="undo-button"
                                     ref={undoButtonRef}
                                     onClick={undoDelete}
+                                    disabled={Boolean(conflict)}
+
                                     aria-label={`Revivify ${deletedCard.firstName} — undo deletion of ${deletedCard.firstName} ${deletedCard.lastName}`}
                                     title={`Undo deletion of ${deletedCard.firstName} ${deletedCard.lastName}`}
                                 >
@@ -261,6 +279,7 @@ export default function Main() {
                                     className="undo-dismiss"
                                     aria-label={`Dismiss recovery of ${deletedCard.firstName} ${deletedCard.lastName}`}
                                     onClick={dismissUndo}
+                                    disabled={Boolean(conflict)}
                                 >
                                     ×
                                 </button>
@@ -292,7 +311,7 @@ export default function Main() {
                             type="button"
                             className="update-button"
                             onClick={requestUpdate}
-                            disabled={!pwa.online || pwa.applying}
+                            disabled={!pwa.online || pwa.applying || Boolean(conflict)}
                             title="Install the latest version of NPCinator"
                         >
                             {pwa.applying ? 'Updating…' : 'Update available'}
@@ -309,6 +328,19 @@ export default function Main() {
                     </div>
                 )}
             </header>
+
+            <CollectionRecoveryNotice
+                notice={recoveryNotice}
+                conflict={conflict}
+                currentCount={charList.length}
+                currentRevivify={deletedCard !== null}
+                onDismiss={dismissRecoveryNotice}
+                onResolve={choice => {
+                    setRevealingIds([]);
+                    resolveConflict(choice);
+                }}
+            />
+
             {storageWarning && (
                 <p className="storage-warning" role="status">
                     {storageWarning}
@@ -323,6 +355,8 @@ export default function Main() {
                     <CharCard
                         key={card.id}
                         char={card}
+                        mutationsDisabled={Boolean(conflict)}
+
                         reveal={motionEnabled && revealingIds.includes(card.id)}
                         onRevealComplete={() => finishReveal(card.id)}
                         onReroll={field => rerollField(card.id, field)}

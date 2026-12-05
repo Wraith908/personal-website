@@ -1,13 +1,20 @@
 import { useState, useLayoutEffect, useRef, useCallback } from 'react';
 
 import type { Card } from '../models/Card';
+import type { Collection } from '../models/Collection';
 
-import { readSessionCollection, writeSessionCollection } from '../services/collectionStorage';
+import { readLocalBackup, writeLocalBackup, backupsMatch } from '../services/collectionBackup';
+
+import type { CollectionBackup, BackupWriteResult } from '../services/collectionBackup';
+
+import { readCollectionRecovery, collectionsMatch } from '../services/collectionRecovery';
+
+import { writeSessionCollection } from '../services/collectionStorage';
 
 import { initialiseDiagnostics, recordDiagnostic } from '../services/diagnostics';
 
 export function useCollectionSession() {
-    const [initial] = useState(readSessionCollection);
+    const [initial] = useState(readCollectionRecovery);
 
     const [charType, setCharType] = useState(initial.collection.charType);
 
@@ -17,9 +24,28 @@ export function useCollectionSession() {
 
     const nextId = useRef(initial.collection.nextId);
 
-    const restorationBlocked = initial.status === 'invalid' || initial.status === 'unavailable';
+    const expectedBackup = useRef<CollectionBackup | null>(initial.backup.backup);
 
-    const [storageAvailable, setStorageAvailable] = useState(!restorationBlocked);
+    const backupWritable = useRef(initial.backupWritable);
+
+    const [conflict, setConflict] = useState<CollectionBackup | null>(
+        initial.status === 'conflict' ? initial.backup.backup : null
+    );
+
+    const [storageAvailable, setStorageAvailable] = useState(initial.sessionWritable);
+
+    const [backupAvailable, setBackupAvailable] = useState(initial.backupWritable);
+
+    const [backupWarning, setBackupWarning] = useState('');
+
+    const [recoveryNotice, setRecoveryNotice] = useState(
+        initial.status === 'recovered' &&
+            (initial.collection.cards.length > 0 || initial.collection.deletedCard !== null)
+            ? 'Your collection has been restored. ' +
+                  `${initial.collection.cards.length} NPCs recovered` +
+                  (initial.collection.deletedCard ? ', plus one awaiting Revivify.' : '.')
+            : ''
+    );
 
     const restorationRecorded = useRef(false);
 
@@ -31,59 +57,229 @@ export function useCollectionSession() {
         restorationRecorded.current = true;
 
         recordDiagnostic('collection-restoration', {
-            status: initial.status,
+            status: initial.session.status,
             cards: initial.collection.cards.length,
             recoveryPending: initial.collection.deletedCard !== null,
             nextId: initial.collection.nextId,
-            savingBlocked: restorationBlocked
+            savingBlocked: !initial.sessionWritable
         });
-    }, [initial, restorationBlocked]);
+
+        recordDiagnostic('backup-restoration', {
+            status: initial.status,
+            backupStatus: initial.backup.status,
+            cards: initial.collection.cards.length,
+            recoveryPending: initial.collection.deletedCard !== null
+        });
+    }, [initial]);
 
     const saveCollection = useCallback(() => {
-        if (restorationBlocked) {
-            recordDiagnostic('collection-save-blocked', {
-                reason: initial.status,
-                cards: charList.length
-            });
+        if (conflict) return false;
 
-            return false;
-        }
-
-        const saved = writeSessionCollection({
+        const collection: Collection = {
             charType,
             cards: charList,
             deletedCard,
             nextId: nextId.current
-        });
+        };
 
-        recordDiagnostic('collection-save', {
-            success: saved,
-            cards: charList.length,
-            recoveryPending: deletedCard !== null,
-            nextId: nextId.current
-        });
+        let backupSaved = false;
 
-        setStorageAvailable(saved);
+        if (backupWritable.current) {
+            const current = readLocalBackup();
+            const expected = expectedBackup.current;
 
-        return saved;
-    }, [charType, charList, deletedCard, restorationBlocked, initial.status]);
+            const unchanged =
+                current.status === 'restored' &&
+                expected !== null &&
+                backupsMatch(current.backup, expected) &&
+                collectionsMatch(current.backup.collection, collection);
+
+            let result: BackupWriteResult | 'unchanged';
+
+            if (unchanged) {
+                result = 'unchanged';
+            } else {
+                result = writeLocalBackup(collection, {
+                    replaceExisting: expected !== null,
+                    expectedBackup: expected,
+                    allowEmpty: true,
+                    onSaved: saved => {
+                        expectedBackup.current = saved;
+                    }
+                });
+            }
+
+            backupSaved = result === 'saved' || result === 'unchanged';
+
+            setBackupAvailable(backupSaved);
+
+            recordDiagnostic('backup-save', {
+                status: result,
+                cards: collection.cards.length,
+                recoveryPending: collection.deletedCard !== null,
+                nextId: collection.nextId
+            });
+
+            if (result === 'protected') {
+                const latest = readLocalBackup();
+
+                backupWritable.current = false;
+
+                if (latest.status === 'restored') {
+                    setConflict(latest.backup);
+
+                    recordDiagnostic('backup-conflict', {
+                        cards: collection.cards.length,
+                        savedCards: latest.backup.collection.cards.length
+                    });
+                } else {
+                    setBackupWarning(
+                        'The saved collection has changed or ' +
+                            'cannot be read. It has not been overwritten.'
+                    );
+                }
+            } else if (!backupSaved) {
+                setBackupWarning('Durable collection saving is unavailable.');
+            } else {
+                setBackupWarning('');
+            }
+        }
+
+        const sessionSaved = initial.sessionWritable && writeSessionCollection(collection);
+
+        if (initial.sessionWritable) {
+            recordDiagnostic('collection-save', {
+                success: sessionSaved,
+                cards: collection.cards.length,
+                recoveryPending: collection.deletedCard !== null,
+                nextId: collection.nextId
+            });
+        } else {
+            recordDiagnostic('collection-save-blocked', {
+                reason: initial.session.status,
+                cards: collection.cards.length
+            });
+        }
+
+        setStorageAvailable(sessionSaved);
+
+        return sessionSaved || backupSaved;
+    }, [charType, charList, deletedCard, conflict, initial]);
 
     useLayoutEffect(() => {
         saveCollection();
     }, [saveCollection]);
 
+    function resolveConflict(choice: 'current' | 'saved') {
+        if (!conflict) return;
+
+        const latest = readLocalBackup();
+
+        if (latest.status !== 'restored' || !backupsMatch(latest.backup, conflict)) {
+            if (latest.status === 'restored') {
+                setConflict(latest.backup);
+            }
+
+            setBackupWarning(
+                'The saved collection changed while you were ' +
+                    'deciding. No collection has been replaced.'
+            );
+
+            return;
+        }
+
+        const confirmed = window.confirm(
+            choice === 'current'
+                ? 'Keep your current collection and replace the saved collection?'
+                : 'Restore the saved collection and discard your current collection?'
+        );
+
+        if (!confirmed) return;
+
+        const collection: Collection =
+            choice === 'saved'
+                ? conflict.collection
+                : {
+                      charType,
+                      cards: charList,
+                      deletedCard,
+                      nextId: nextId.current
+                  };
+
+        const result = writeLocalBackup(collection, {
+            replaceExisting: true,
+            expectedBackup: conflict,
+            allowEmpty: true,
+            onSaved: saved => {
+                expectedBackup.current = saved;
+            }
+        });
+
+        if (result !== 'saved') {
+            setBackupWarning(
+                'The collection could not be saved safely. ' +
+                    'Neither collection has been deliberately discarded.'
+            );
+
+            const updated = readLocalBackup();
+
+            if (updated.status === 'restored') {
+                setConflict(updated.backup);
+            }
+
+            return;
+        }
+
+        backupWritable.current = true;
+
+        setCharType(collection.charType);
+        setCharList(collection.cards);
+        setDeletedCard(collection.deletedCard);
+
+        nextId.current = collection.nextId;
+
+        setBackupAvailable(true);
+        setBackupWarning('');
+        setConflict(null);
+
+        setRecoveryNotice(
+            choice === 'saved'
+                ? 'Your saved collection has been restored.'
+                : 'Your current collection has been retained.'
+        );
+
+        recordDiagnostic('backup-conflict-resolved', {
+            choice,
+            cards: collection.cards.length,
+            recoveryPending: collection.deletedCard !== null
+        });
+    }
+
     let storageWarning = '';
 
-    if (initial.status === 'invalid') {
+    if (initial.session.status === 'invalid') {
         storageWarning =
             'The previous session could not be restored. ' +
             'Its stored data has been retained for recovery. ' +
-            'New characters will not be saved in this session.';
-    } else if (!storageAvailable) {
+            (backupAvailable
+                ? 'Your current collection is saved separately.'
+                : 'New characters will not be saved in this session.');
+    } else if (!storageAvailable && !backupAvailable) {
         storageWarning =
             'Session saving is unavailable. ' +
             'Copy any characters you wish to keep ' +
             'before refreshing or closing NPCinator.';
+    } else if (!storageAvailable) {
+        storageWarning =
+            'Session saving is unavailable. ' + 'Your collection is saved in the durable backup.';
+    } else if (!backupAvailable && !conflict) {
+        storageWarning =
+            'Durable collection saving is unavailable. ' +
+            'Your collection may not survive closing this tab.';
+    }
+
+    if (backupWarning) {
+        storageWarning += (storageWarning ? ' ' : '') + backupWarning;
     }
 
     return {
@@ -96,6 +292,10 @@ export function useCollectionSession() {
         nextId,
         storageAvailable,
         storageWarning,
-        saveCollection
+        saveCollection,
+        conflict,
+        resolveConflict,
+        recoveryNotice,
+        dismissRecoveryNotice: () => setRecoveryNotice('')
     };
 }

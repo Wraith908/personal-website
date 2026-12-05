@@ -32,6 +32,7 @@ export interface BackupWriteOptions {
     replaceExisting?: boolean;
     allowEmpty?: boolean;
     expectedBackup?: CollectionBackup | null;
+    onSaved?: (backup: CollectionBackup) => void;
 }
 
 interface StoredBackup {
@@ -174,6 +175,11 @@ export function writeBackup(
         };
 
         storage.setItem(BACKUP_KEY, JSON.stringify(stored));
+
+        options.onSaved?.({
+            savedAt: stored.savedAt,
+            collection: validated
+        });
 
         return 'saved';
     } catch {
