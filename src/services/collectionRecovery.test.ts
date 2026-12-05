@@ -176,10 +176,10 @@ describe('Collection recovery policy', () => {
 
     it('protects an invalid backup', () => {
         const collection = exampleCollection();
-
         const result = resolveCollection(session('restored', collection), {
             status: 'invalid',
-            backup: null
+            backup: null,
+            raw: '{invalid'
         });
 
         expect(result.status).toBe('protected');

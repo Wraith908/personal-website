@@ -5,8 +5,22 @@ interface CollectionRecoveryNoticeProps {
     conflict: CollectionBackup | null;
     currentCount: number;
     currentRevivify: boolean;
+    currentFirstName?: string;
+    currentRevivifyName?: string;
     onDismiss: () => void;
     onResolve: (choice: 'current' | 'saved') => void;
+}
+
+function collectionReference(firstName?: string, revivifyName?: string): string {
+    if (firstName) {
+        return `Starting with ${firstName}`;
+    }
+
+    if (revivifyName) {
+        return `${revivifyName} awaiting Revivify`;
+    }
+
+    return 'Empty collection';
 }
 
 export default function CollectionRecoveryNotice({
@@ -14,10 +28,14 @@ export default function CollectionRecoveryNotice({
     conflict,
     currentCount,
     currentRevivify,
+    currentFirstName,
+    currentRevivifyName,
     onDismiss,
     onResolve
 }: CollectionRecoveryNoticeProps) {
     if (conflict) {
+        const saved = conflict.collection;
+
         return (
             <section
                 className="storage-warning collection-recovery"
@@ -35,9 +53,15 @@ export default function CollectionRecoveryNotice({
                     {currentRevivify ? ', plus one awaiting Revivify' : ''}
                 </p>
 
+                <p>{collectionReference(currentFirstName, currentRevivifyName)}</p>
+
                 <p>
-                    Saved collection: {conflict.collection.cards.length} NPCs
-                    {conflict.collection.deletedCard ? ', plus one awaiting Revivify' : ''}
+                    Saved collection: {saved.cards.length} NPCs
+                    {saved.deletedCard ? ', plus one awaiting Revivify' : ''}
+                </p>
+
+                <p>
+                    {collectionReference(saved.cards[0]?.firstName, saved.deletedCard?.firstName)}
                 </p>
 
                 <p>Last saved: {new Date(conflict.savedAt).toLocaleString('en-AU')}</p>

@@ -257,10 +257,10 @@ describe('Durable collection backup', () => {
 
     it('reports an invalid existing backup', () => {
         localStorage.setItem(BACKUP_KEY, '{invalid');
-
         expect(readLocalBackup()).toEqual({
             status: 'invalid',
-            backup: null
+            backup: null,
+            raw: '{invalid'
         });
     });
 

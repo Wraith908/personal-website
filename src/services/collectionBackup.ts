@@ -20,6 +20,7 @@ export type BackupReadResult =
     | {
           status: 'invalid';
           backup: null;
+          raw: string;
       }
     | {
           status: 'unavailable';
@@ -32,6 +33,7 @@ export interface BackupWriteOptions {
     replaceExisting?: boolean;
     allowEmpty?: boolean;
     expectedBackup?: CollectionBackup | null;
+    expectedInvalidRaw?: string;
     onSaved?: (backup: CollectionBackup) => void;
 }
 
@@ -99,7 +101,8 @@ export function readBackup(storage: Storage): BackupReadResult {
         if (!backup) {
             return {
                 status: 'invalid',
-                backup: null
+                backup: null,
+                raw
             };
         }
 
@@ -141,33 +144,42 @@ export function writeBackup(
         if (!hasCharacters && !options.allowEmpty) {
             return 'protected';
         }
-
         const existing = readBackup(storage);
 
         if (existing.status === 'unavailable') {
             return 'unavailable';
         }
-        if (existing.status === 'invalid') {
-            return 'protected';
-        }
 
-        if (options.expectedBackup === null) {
-            if (existing.status !== 'empty') {
-                return 'protected';
-            }
-        } else if (options.expectedBackup !== undefined) {
+        if (options.expectedInvalidRaw !== undefined) {
             if (
-                existing.status !== 'restored' ||
-                !backupsMatch(existing.backup, options.expectedBackup)
+                existing.status !== 'invalid' ||
+                existing.raw !== options.expectedInvalidRaw ||
+                !options.replaceExisting
             ) {
                 return 'protected';
             }
-        }
+        } else {
+            if (existing.status === 'invalid') {
+                return 'protected';
+            }
 
-        if (existing.status === 'restored' && !options.replaceExisting) {
-            return 'protected';
-        }
+            if (options.expectedBackup === null) {
+                if (existing.status !== 'empty') {
+                    return 'protected';
+                }
+            } else if (options.expectedBackup !== undefined) {
+                if (
+                    existing.status !== 'restored' ||
+                    !backupsMatch(existing.backup, options.expectedBackup)
+                ) {
+                    return 'protected';
+                }
+            }
 
+            if (existing.status === 'restored' && !options.replaceExisting) {
+                return 'protected';
+            }
+        }
         const stored: StoredBackup = {
             version: 1,
             savedAt: new Date().toISOString(),

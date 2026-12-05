@@ -1052,4 +1052,230 @@ describe('Durable collection recovery', () => {
             })
         ).not.toBeInTheDocument();
     });
+    it('blocks an update when the final save discovers a conflict', async () => {
+        const player = userEvent.setup();
+
+        pwaMock.state.available = true;
+
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+        render(<Main />);
+
+        await player.click(screen.getByRole('button', { name: 'Scry' }));
+
+        const originalSession = sessionStorage.getItem(COLLECTION_KEY);
+
+        writeLocalBackup(savedCollection(), {
+            replaceExisting: true
+        });
+
+        const competingBackup = localStorage.getItem(BACKUP_KEY);
+
+        await player.click(
+            screen.getByRole('button', {
+                name: 'Update available'
+            })
+        );
+
+        expect(pwaMock.apply).not.toHaveBeenCalled();
+        expect(confirm).not.toHaveBeenCalled();
+
+        expect(
+            screen.getByRole('heading', {
+                name: 'Two collections await'
+            })
+        ).toBeVisible();
+
+        expect(
+            screen.getByRole('button', {
+                name: 'Update available'
+            })
+        ).toBeDisabled();
+
+        expect(sessionStorage.getItem(COLLECTION_KEY)).toBe(originalSession);
+
+        expect(localStorage.getItem(BACKUP_KEY)).toBe(competingBackup);
+    });
+
+    it('identifies the first NPC in each conflicting collection', () => {
+        const current = savedCollection();
+        current.cards[0].firstName = 'Aldric';
+
+        const saved = savedCollection();
+        saved.cards[0].firstName = 'Thalindra';
+
+        writeSessionCollection(current);
+        writeLocalBackup(saved);
+
+        render(<Main />);
+
+        expect(screen.getByText('Starting with Aldric')).toBeVisible();
+
+        expect(screen.getByText('Starting with Thalindra')).toBeVisible();
+    });
+
+    it('recreates a backup that disappears during a conflict', async () => {
+        const player = userEvent.setup();
+
+        const collection = savedCollection();
+
+        writeSessionCollection(collection);
+
+        writeLocalBackup({
+            ...collection,
+            charType: 'Hero'
+        });
+
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+        render(<Main />);
+
+        localStorage.removeItem(BACKUP_KEY);
+
+        await player.click(
+            screen.getByRole('button', {
+                name: 'Keep current collection'
+            })
+        );
+
+        expect(readLocalBackup().backup?.collection).toEqual(collection);
+
+        expect(screen.getByRole('button', { name: 'Scry' })).toBeEnabled();
+    });
+
+    it('replaces a damaged competing backup after confirmation', async () => {
+        const player = userEvent.setup();
+
+        const collection = savedCollection();
+
+        writeSessionCollection(collection);
+
+        writeLocalBackup({
+            ...collection,
+            charType: 'Hero'
+        });
+
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+        render(<Main />);
+
+        localStorage.setItem(BACKUP_KEY, '{invalid');
+
+        await player.click(
+            screen.getByRole('button', {
+                name: 'Keep current collection'
+            })
+        );
+
+        expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Discard the damaged backup'));
+
+        expect(readLocalBackup().backup?.collection).toEqual(collection);
+
+        expect(screen.getByRole('button', { name: 'Scry' })).toBeEnabled();
+    });
+
+    it('preserves a damaged backup when replacement is cancelled', async () => {
+        const player = userEvent.setup();
+
+        const collection = savedCollection();
+
+        writeSessionCollection(collection);
+
+        writeLocalBackup({
+            ...collection,
+            charType: 'Hero'
+        });
+
+        vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+        render(<Main />);
+
+        localStorage.setItem(BACKUP_KEY, '{invalid');
+
+        await player.click(
+            screen.getByRole('button', {
+                name: 'Keep current collection'
+            })
+        );
+
+        expect(localStorage.getItem(BACKUP_KEY)).toBe('{invalid');
+
+        expect(screen.getByRole('button', { name: 'Scry' })).toBeDisabled();
+    });
+
+    it('protects a damaged backup changed during confirmation', async () => {
+        const player = userEvent.setup();
+
+        const collection = savedCollection();
+
+        writeSessionCollection(collection);
+
+        writeLocalBackup({
+            ...collection,
+            charType: 'Hero'
+        });
+
+        render(<Main />);
+
+        localStorage.setItem(BACKUP_KEY, '{invalid');
+
+        vi.spyOn(window, 'confirm').mockImplementation(() => {
+            localStorage.setItem(BACKUP_KEY, '{changed');
+            return true;
+        });
+
+        await player.click(
+            screen.getByRole('button', {
+                name: 'Keep current collection'
+            })
+        );
+
+        expect(localStorage.getItem(BACKUP_KEY)).toBe('{changed');
+
+        expect(
+            screen.getByRole('heading', {
+                name: 'Two collections await'
+            })
+        ).toBeVisible();
+
+        expect(screen.getByRole('button', { name: 'Scry' })).toBeDisabled();
+    });
+
+    it('refreshes the displayed reference when the competing collection changes', async () => {
+        const player = userEvent.setup();
+
+        const current = savedCollection();
+        current.cards[0].firstName = 'Aldric';
+
+        const saved = savedCollection();
+        saved.cards[0].firstName = 'Thalindra';
+
+        writeSessionCollection(current);
+        writeLocalBackup(saved);
+
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+        render(<Main />);
+
+        const updated = savedCollection();
+        updated.cards[0].firstName = 'Meredith';
+
+        writeLocalBackup(updated, {
+            replaceExisting: true
+        });
+
+        await player.click(
+            screen.getByRole('button', {
+                name: 'Keep current collection'
+            })
+        );
+
+        expect(confirm).not.toHaveBeenCalled();
+
+        expect(screen.getByText('Starting with Meredith')).toBeVisible();
+
+        expect(screen.queryByText('Starting with Thalindra')).not.toBeInTheDocument();
+
+        expect(readLocalBackup().backup?.collection).toEqual(updated);
+    });
 });

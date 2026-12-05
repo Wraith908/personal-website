@@ -13,6 +13,8 @@ import { writeSessionCollection } from '../services/collectionStorage';
 
 import { initialiseDiagnostics, recordDiagnostic } from '../services/diagnostics';
 
+export type CollectionSaveResult = 'saved' | 'unsaved' | 'conflict';
+
 export function useCollectionSession() {
     const [initial] = useState(readCollectionRecovery);
 
@@ -72,8 +74,10 @@ export function useCollectionSession() {
         });
     }, [initial]);
 
-    const saveCollection = useCallback(() => {
-        if (conflict) return false;
+    const saveCollection = useCallback((): CollectionSaveResult => {
+        if (conflict) return 'conflict';
+
+        let conflictDetected = false;
 
         const collection: Collection = {
             charType,
@@ -126,6 +130,7 @@ export function useCollectionSession() {
                 backupWritable.current = false;
 
                 if (latest.status === 'restored') {
+                    conflictDetected = true;
                     setConflict(latest.backup);
 
                     recordDiagnostic('backup-conflict', {
@@ -162,53 +167,85 @@ export function useCollectionSession() {
         }
 
         setStorageAvailable(sessionSaved);
+        if (conflictDetected) return 'conflict';
 
-        return sessionSaved || backupSaved;
+        return sessionSaved || backupSaved ? 'saved' : 'unsaved';
     }, [charType, charList, deletedCard, conflict, initial]);
 
     useLayoutEffect(() => {
         saveCollection();
     }, [saveCollection]);
-
     function resolveConflict(choice: 'current' | 'saved') {
         if (!conflict) return;
 
         const latest = readLocalBackup();
 
-        if (latest.status !== 'restored' || !backupsMatch(latest.backup, conflict)) {
-            if (latest.status === 'restored') {
-                setConflict(latest.backup);
-            }
-
+        if (latest.status === 'unavailable') {
             setBackupWarning(
-                'The saved collection changed while you were ' +
-                    'deciding. No collection has been replaced.'
+                'The saved collection is currently inaccessible. ' +
+                    'Please try again. No collection has been replaced.'
             );
 
             return;
         }
 
-        const confirmed = window.confirm(
-            choice === 'current'
-                ? 'Keep your current collection and replace the saved collection?'
-                : 'Restore the saved collection and discard your current collection?'
-        );
+        if (latest.status === 'restored' && !backupsMatch(latest.backup, conflict)) {
+            setConflict(latest.backup);
 
-        if (!confirmed) return;
+            setBackupWarning(
+                'The saved collection has changed. ' + 'Review its details before choosing again.'
+            );
 
-        const collection: Collection =
-            choice === 'saved'
-                ? conflict.collection
-                : {
-                      charType,
-                      cards: charList,
-                      deletedCard,
-                      nextId: nextId.current
-                  };
+            return;
+        }
+
+        const currentCollection: Collection = {
+            charType,
+            cards: charList,
+            deletedCard,
+            nextId: nextId.current
+        };
+
+        if (choice === 'saved' && latest.status !== 'restored') {
+            setBackupWarning(
+                latest.status === 'invalid'
+                    ? 'The saved collection is damaged. ' +
+                          'Choose Keep current collection to replace it.'
+                    : 'The saved collection no longer exists. ' +
+                          'Choose Keep current collection to recreate it.'
+            );
+
+            return;
+        }
+
+        let collection = currentCollection;
+        let confirmation: string;
+
+        if (latest.status === 'invalid') {
+            confirmation =
+                'Discard the damaged backup and save ' + 'your current collection instead?';
+        } else if (latest.status === 'empty') {
+            confirmation =
+                'The saved collection no longer exists. ' + 'Save your current collection instead?';
+        } else if (choice === 'saved') {
+            collection = latest.backup.collection;
+
+            confirmation = 'Restore the saved collection and ' + 'discard your current collection?';
+        } else {
+            confirmation = 'Keep your current collection and ' + 'replace the saved collection?';
+        }
+
+        if (!window.confirm(confirmation)) return;
 
         const result = writeLocalBackup(collection, {
             replaceExisting: true,
-            expectedBackup: conflict,
+            expectedBackup:
+                latest.status === 'restored'
+                    ? latest.backup
+                    : latest.status === 'empty'
+                      ? null
+                      : undefined,
+            expectedInvalidRaw: latest.status === 'invalid' ? latest.raw : undefined,
             allowEmpty: true,
             onSaved: saved => {
                 expectedBackup.current = saved;
@@ -218,7 +255,8 @@ export function useCollectionSession() {
         if (result !== 'saved') {
             setBackupWarning(
                 'The collection could not be saved safely. ' +
-                    'Neither collection has been deliberately discarded.'
+                    'Please try again. No collection has been ' +
+                    'deliberately discarded.'
             );
 
             const updated = readLocalBackup();
@@ -250,6 +288,7 @@ export function useCollectionSession() {
 
         recordDiagnostic('backup-conflict-resolved', {
             choice,
+            previousBackupStatus: latest.status,
             cards: collection.cards.length,
             recoveryPending: collection.deletedCard !== null
         });

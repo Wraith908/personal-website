@@ -175,10 +175,12 @@ export default function Main() {
     function requestUpdate() {
         if (!pwa.online || pwa.applying || conflict) return;
 
-        const saved = saveCollection();
+        const result = saveCollection();
+
+        if (result === 'conflict') return;
 
         if (
-            !saved &&
+            result === 'unsaved' &&
             !window.confirm(
                 'Session saving is unavailable. ' +
                     'Updating may clear your current characters. ' +
@@ -334,6 +336,8 @@ export default function Main() {
                 conflict={conflict}
                 currentCount={charList.length}
                 currentRevivify={deletedCard !== null}
+                currentFirstName={charList[0]?.firstName}
+                currentRevivifyName={deletedCard?.firstName}
                 onDismiss={dismissRecoveryNotice}
                 onResolve={choice => {
                     setRevealingIds([]);
