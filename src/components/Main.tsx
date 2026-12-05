@@ -114,8 +114,6 @@ export default function Main() {
         event.preventDefault();
 
         if (conflict || banishing || pwa.applying) return;
-        if (conflict) return;
-        event.preventDefault();
 
         const card = generateCharacter(nextId.current++, charType);
 
@@ -195,7 +193,7 @@ export default function Main() {
         setAnnouncement('Undo dismissed.');
     }
     function banishAll() {
-        if (conflict || banishing || pwa.applying || (charList.length === 0 && !deletedCard)) {
+        if (conflict || banishing || pwa.applying || charList.length < 2) {
             return;
         }
 
@@ -203,13 +201,16 @@ export default function Main() {
         const recoveryPending = deletedCard !== null;
 
         const confirmation =
-            `Banish all ${count} NPC${count === 1 ? '' : 's'}` +
-            (recoveryPending ? ', including any NPC awaiting Revivify' : '') +
+            `Banish all ${count} NPCs` +
+            (recoveryPending ? ', plus the NPC awaiting Revivify' : '') +
             '? This cannot be undone.';
 
         if (!window.confirm(confirmation)) return;
 
         if (saveCollection() === 'conflict') return;
+
+        pendingFocus.current = 'scry';
+
         scryButtonRef.current?.focus({
             preventScroll: true
         });
@@ -285,7 +286,7 @@ export default function Main() {
                             {encounterPrompts[charType] ?? encounterPrompts.Character}
                         </p>
 
-                        {(charList.length > 0 || deletedCard !== null) && (
+                        {charList.length >= 2 && (
                             <button
                                 type="button"
                                 className="banish-button"

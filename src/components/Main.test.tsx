@@ -1377,9 +1377,7 @@ describe('Banish All', () => {
         expect(screen.getByRole('button', { name: 'Scry' })).toHaveFocus();
     });
 
-    it('can banish a collection containing only pending Revivify', async () => {
-        const player = userEvent.setup();
-
+    it('hides Banish All when only Revivify is pending', () => {
         const current = {
             ...collection(),
             cards: []
@@ -1388,15 +1386,37 @@ describe('Banish All', () => {
         writeSessionCollection(current);
         writeLocalBackup(current);
 
-        vi.spyOn(window, 'confirm').mockReturnValue(true);
+        render(<Main />);
+
+        expect(screen.queryByRole('button', { name: 'Banish All' })).not.toBeInTheDocument();
+
+        expect(screen.getByRole('button', { name: /^Revivify/ })).toBeVisible();
+    });
+
+    it('only offers Banish All with two or more active NPCs', async () => {
+        const player = userEvent.setup();
 
         render(<Main />);
 
-        await player.click(screen.getByRole('button', { name: 'Banish All' }));
+        const scry = screen.getByRole('button', { name: 'Scry' });
 
-        expect(screen.queryByRole('button', { name: /^Revivify/ })).not.toBeInTheDocument();
+        await player.click(scry);
 
-        expect(readLocalBackup().backup?.collection.deletedCard).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Banish All' })).not.toBeInTheDocument();
+
+        await player.click(scry);
+
+        expect(screen.getByRole('button', { name: 'Banish All' })).toBeEnabled();
+
+        await player.click(screen.getAllByRole('button', { name: 'Delete NPC' })[0]);
+
+        expect(screen.queryByRole('button', { name: 'Banish All' })).not.toBeInTheDocument();
+
+        expect(screen.getByRole('button', { name: /^Revivify/ })).toBeVisible();
+
+        await player.click(screen.getByRole('button', { name: /^Revivify/ }));
+
+        expect(screen.getByRole('button', { name: 'Banish All' })).toBeEnabled();
     });
 
     it('does not resurrect banished NPCs after session loss', async () => {
@@ -1502,6 +1522,30 @@ describe('Banish All', () => {
         sessionStorage.removeItem(COLLECTION_KEY);
 
         render(<Main />);
+
+        expect(screen.queryAllByRole('article')).toHaveLength(0);
+    });
+    it('restores focus to Scry when banishment finishes', async () => {
+        const player = userEvent.setup();
+
+        prepareCollection();
+
+        localStorage.setItem('npcinator.beStill', 'false');
+
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+        render(<Main />);
+
+        await player.click(screen.getByRole('button', { name: 'Banish All' }));
+
+        const scry = screen.getByRole('button', { name: 'Scry' });
+
+        expect(scry).toBeDisabled();
+
+        await player.click(screen.getByRole('checkbox', { name: /^Be still!/ }));
+
+        expect(scry).toBeEnabled();
+        expect(scry).toHaveFocus();
 
         expect(screen.queryAllByRole('article')).toHaveLength(0);
     });
