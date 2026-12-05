@@ -441,3 +441,67 @@ test('completed activation remains stable after reload', async ({ page, request 
 
     expect(navigations).toBe(2);
 });
+
+test('diagnostic history survives an application upgrade', async ({ page, request }) => {
+    await openInitialVersion(page);
+
+    await generateNPC(page);
+    await generateNPC(page);
+    await generateNPC(page);
+
+    await expect(page.locator('.card')).toHaveCount(3);
+
+    const before = await collectionSnapshot(page);
+
+    await deployVersionB(request);
+
+    await checkForUpdate(page);
+
+    await expect(updateButton(page)).toBeEnabled({
+        timeout: 30000
+    });
+
+    await expectBuild(page, 'a');
+
+    await updateButton(page).click();
+
+    await expectBuild(page, 'b');
+
+    await expectNoPendingUpdate(page);
+
+    await expect(page.locator('.card')).toHaveCount(3);
+
+    expect(await collectionSnapshot(page)).toBe(before);
+
+    await page
+        .getByText('About & Credits', {
+            exact: true
+        })
+        .click();
+
+    await page
+        .getByText('Session diagnostics', {
+            exact: true
+        })
+        .click();
+
+    const report = page.getByRole('textbox', {
+        name: 'Diagnostic history'
+    });
+
+    await expect(report).toBeVisible();
+
+    await expect(report).toHaveValue(/pwa000a.*activation-requested/);
+
+    await expect(report).toHaveValue(/pwa000a.*activation-message-sent/);
+
+    await expect(report).toHaveValue(/pwa000a.*controller-change.*applying=true/);
+
+    await expect(report).toHaveValue(/pwa000a.*reload-requested/);
+
+    await expect(report).toHaveValue(/pwa000b.*page-start/);
+
+    await expect(report).toHaveValue(/pwa000b.*collection-restoration.*status=restored.*cards=3/);
+
+    await expect(report).toHaveValue(/pwa000b.*collection-save.*success=true.*cards=3/);
+});

@@ -174,7 +174,7 @@ test('footer credits can be expanded and collapsed', async ({ page }) => {
     await page.goto('/');
 
     const details = page.locator('.footer-details');
-    const summary = details.locator('summary');
+    const summary = details.locator(':scope > summary');
 
     const credits = details.getByRole('heading', {
         name: 'Copyright & Attribution'
@@ -310,9 +310,14 @@ test('accessibility audit', async ({ page }) => {
 
     await audit('Populated collection');
 
-    await page.locator('.footer-details summary').click();
+    await page.locator('.footer-details > summary').click();
 
     await audit('Expanded footer');
+    await page.getByText('Session diagnostics', { exact: true }).click();
+
+    await audit('Expanded session diagnostics');
+
+    await page.getByText('Session diagnostics', { exact: true }).click();
 
     await page.setViewportSize({
         width: 320,
@@ -1158,7 +1163,8 @@ for (const width of [320, 390, 1024, 1440]) {
             })
             .click();
 
-        await page.locator('.footer-details summary').click();
+        await page.locator('.footer-details > summary').click();
+        await page.getByText('Session diagnostics', { exact: true }).click();
 
         const overflow = await page.evaluate(() => {
             const root = document.documentElement;
@@ -1322,7 +1328,7 @@ test('interactive controls meet touch target sizes', async ({ browser, baseURL }
         await checkTargets('.scry-button', 44);
         await checkTargets('.motion-preference', 44);
         await checkTargets('.card-action', 44);
-        await checkTargets('.footer-details summary', 44);
+        await checkTargets('.footer-details > summary', 44);
 
         const coarsePointer = await page.evaluate(
             () => matchMedia('(any-pointer: coarse)').matches

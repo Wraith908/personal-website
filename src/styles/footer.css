@@ -78,3 +78,52 @@ footer .build-info {
     font-size: 0.75rem;
     color: var(--color-brass);
 }
+
+.session-diagnostics {
+    margin: var(--space-md) 0;
+    padding: var(--space-sm) 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    min-width: 0;
+}
+
+.session-diagnostics summary {
+    margin: 0;
+    padding-inline: 0;
+}
+
+.diagnostic-report {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 12rem;
+    padding: var(--space-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-surface-text);
+    font-family: ui-monospace, monospace;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.diagnostic-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin: var(--space-sm) 0;
+}
+
+.diagnostic-controls button {
+    min-height: var(--touch-target);
+    max-width: 100%;
+    white-space: normal;
+}
+
+footer .diagnostic-privacy {
+    margin-bottom: var(--space-sm);
+    font-size: 0.75rem;
+}

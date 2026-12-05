@@ -1,4 +1,5 @@
 import { usePWAUpdates } from '../hooks/usePWAUpdates';
+import SessionDiagnostics from './SessionDiagnostics';
 import { checkForUpdates } from '../pwaUpdates';
 
 export default function FooterDetails() {
@@ -18,7 +19,6 @@ export default function FooterDetails() {
                         NPCinator generates character inspiration for tabletop role-playing
                         adventures.
                     </p>
-
                     <h2>Copyright & Attribution</h2>
                     <p>
                         Some information, such as class, race and patrons, is copyright Wizards of
@@ -42,7 +42,6 @@ export default function FooterDetails() {
                         </a>
                         .
                     </p>
-
                     <h2>Privacy & Offline Use</h2>
                     <p>
                         NPCs are generated on your device without sending character information to a
@@ -61,7 +60,7 @@ export default function FooterDetails() {
 
                             <p>
                                 NPCinator automatically checks for new versions while connected to
-                                the internet.
+                                the internet. Available updates can be installed when you are ready.
                             </p>
 
                             <button
@@ -82,7 +81,8 @@ export default function FooterDetails() {
                             </p>
                         </>
                     )}
-                    <h2>Content Advisory</h2>
+                    <SessionDiagnostics />
+                    <h2>Content Advisory</h2>{' '}
                     <p>
                         Generated characters may include references to death, difficult situations
                         and embarrassing circumstances for dramatic role-playing inspiration.
