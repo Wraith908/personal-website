@@ -354,4 +354,88 @@ describe('Durable collection backup', () => {
 
         expect(writeLocalBackup(exampleCollection())).toBe('unavailable');
     });
+    it('creates a backup when none is expected', () => {
+        expect(
+            writeLocalBackup(exampleCollection(), {
+                expectedBackup: null
+            })
+        ).toBe('saved');
+    });
+
+    it('protects a backup created by another tab', () => {
+        writeLocalBackup(exampleCollection());
+
+        const before = localStorage.getItem(BACKUP_KEY);
+
+        expect(
+            writeLocalBackup(exampleCollection(), {
+                replaceExisting: true,
+                expectedBackup: null
+            })
+        ).toBe('protected');
+
+        expect(localStorage.getItem(BACKUP_KEY)).toBe(before);
+    });
+
+    it('replaces a matching expected backup', () => {
+        writeLocalBackup(exampleCollection());
+
+        const expected = readLocalBackup().backup;
+
+        const replacement = exampleCollection();
+
+        expect(
+            writeLocalBackup(replacement, {
+                replaceExisting: true,
+                expectedBackup: expected
+            })
+        ).toBe('saved');
+
+        expect(readLocalBackup().backup?.collection).toEqual(replacement);
+    });
+
+    it('protects a backup changed by another tab', () => {
+        const original = exampleCollection();
+
+        writeLocalBackup(original);
+
+        const expected = readLocalBackup().backup;
+
+        const replacement = {
+            ...original,
+            charType: 'Hero'
+        };
+
+        writeLocalBackup(replacement, {
+            replaceExisting: true
+        });
+
+        const before = localStorage.getItem(BACKUP_KEY);
+
+        expect(
+            writeLocalBackup(original, {
+                replaceExisting: true,
+                expectedBackup: expected
+            })
+        ).toBe('protected');
+
+        expect(localStorage.getItem(BACKUP_KEY)).toBe(before);
+    });
+
+    it('does not recreate a backup removed independently', () => {
+        writeLocalBackup(exampleCollection());
+
+        const expected = readLocalBackup().backup;
+
+        localStorage.removeItem(BACKUP_KEY);
+
+        expect(
+            writeLocalBackup(exampleCollection(), {
+                replaceExisting: true,
+                expectedBackup: expected
+            })
+        ).toBe('protected');
+
+        expect(localStorage.getItem(BACKUP_KEY)).toBeNull();
+    });
 });

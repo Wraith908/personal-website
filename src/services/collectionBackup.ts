@@ -8,14 +8,21 @@ export interface CollectionBackup {
     savedAt: string;
     collection: Collection;
 }
-
 export type BackupReadResult =
     | {
           status: 'restored';
           backup: CollectionBackup;
       }
     | {
-          status: 'empty' | 'invalid' | 'unavailable';
+          status: 'empty';
+          backup: null;
+      }
+    | {
+          status: 'invalid';
+          backup: null;
+      }
+    | {
+          status: 'unavailable';
           backup: null;
       };
 
@@ -24,6 +31,7 @@ export type BackupWriteResult = 'saved' | 'protected' | 'invalid' | 'unavailable
 export interface BackupWriteOptions {
     replaceExisting?: boolean;
     allowEmpty?: boolean;
+    expectedBackup?: CollectionBackup | null;
 }
 
 interface StoredBackup {
@@ -106,6 +114,13 @@ export function readBackup(storage: Storage): BackupReadResult {
     }
 }
 
+export function backupsMatch(first: CollectionBackup, second: CollectionBackup): boolean {
+    return (
+        first.savedAt === second.savedAt &&
+        encodeCollection(first.collection) === encodeCollection(second.collection)
+    );
+}
+
 export function writeBackup(
     storage: Storage,
     collection: Collection,
@@ -131,9 +146,21 @@ export function writeBackup(
         if (existing.status === 'unavailable') {
             return 'unavailable';
         }
-
         if (existing.status === 'invalid') {
             return 'protected';
+        }
+
+        if (options.expectedBackup === null) {
+            if (existing.status !== 'empty') {
+                return 'protected';
+            }
+        } else if (options.expectedBackup !== undefined) {
+            if (
+                existing.status !== 'restored' ||
+                !backupsMatch(existing.backup, options.expectedBackup)
+            ) {
+                return 'protected';
+            }
         }
 
         if (existing.status === 'restored' && !options.replaceExisting) {
