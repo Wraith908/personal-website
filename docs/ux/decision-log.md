@@ -382,3 +382,81 @@ functions for future permanent persistence.
   invalid-data recovery strategy.
 
 See performance-history.md for measurement results.
+
+## D014 — Durable collection recovery and PWA acceptance
+
+Status: Accepted.
+Date: 5 December 2026.
+
+Supersedes the temporary-only storage policy
+in D013 while retaining its collection model
+and synchronous persistence approach.
+
+### Decision
+
+Retain browser session storage backed by
+a durable local storage collection.
+
+Automatically restore the durable collection
+when the session snapshot is missing.
+
+Protect conflicting or damaged stored data
+from silent replacement.
+
+Require explicit confirmation when resolving
+collection conflicts or banishing all NPCs.
+
+Retain manual application update activation
+with automatic update discovery when online.
+
+Support offline generation, re-rolling,
+deletion, Revivify and Banish All.
+
+### Rationale
+
+Physical device testing identified session
+snapshot loss during browser page recreation.
+
+Durable recovery addresses this observed
+failure mode without introducing a server,
+database, account or synchronisation service.
+
+Automated lifecycle verification and physical
+device acceptance support the current approach.
+
+Performance measurements remain within the
+established investigation thresholds.
+
+### Consequences
+
+- Collections can survive browser tab closure
+  and application updates.
+- Durable storage is shared across tabs within
+  the same browser storage context.
+- Conflicting collections require explicit
+  resolution.
+- Banish All is available for two or more
+  active NPCs and clears pending Revivify.
+- Browser storage availability remains a
+  dependency for durable recovery.
+- Retain synchronous collection saving.
+- Retain manual update activation.
+- Collect session diagnostics only when
+  unexpected behaviour occurs.
+- No additional dependencies or hosting costs
+  are introduced by this decision.
+
+### Deferred work
+
+- Independent multi-tab collections.
+- Historical application version upgrades.
+- Configuration and report housekeeping.
+- Animation refinement.
+- Further performance optimisation unless
+  supported by measured evidence.
+
+Natural physical device session loss recovery
+remains subject to passive monitoring.
+
+See performance-history.md for final PWA
+performance verification results.
