@@ -18,6 +18,7 @@ mid-level software development capability.
 
 - [Product vision](vision.md)
 - [Customer profile](customer-profile.md)
+- [Customer journey map](../ux/customer-journey.md)
 - [UX design brief](../ux/design-brief.md)
 - [Design system](../ux/design-system.md)
 - [Design decision log](../ux/decision-log.md)
@@ -149,14 +150,14 @@ Commitment: Required.
 Establish maintained documentation that connects
 customer needs, product design and delivery.
 
-| Story | Deliverable                               | Status      |
-| ----- | ----------------------------------------- | ----------- |
-| B1.1  | Product vision and customer profile       | Complete    |
-| B1.2  | Product roadmap                           | In progress |
-| B1.3  | Customer journey map                      | Planned     |
-| B1.4  | Service blueprint                         | Planned     |
-| B1.5  | Research and feedback framework           | Planned     |
-| B1.6  | Fork readiness and portfolio preservation | Planned     |
+| Story | Deliverable                               | Status   |
+| ----- | ----------------------------------------- | -------- |
+| B1.1  | Product vision and customer profile       | Complete |
+| B1.2  | Product roadmap                           | Complete |
+| B1.3  | Customer journey map                      | Complete |
+| B1.4  | Service blueprint                         | Planned  |
+| B1.5  | Research and feedback framework           | Planned  |
+| B1.6  | Fork readiness and portfolio preservation | Planned  |
 
 ### B2 — Documentation reconciliation
 

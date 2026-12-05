@@ -241,3 +241,4 @@ portfolio outcomes.
 - [UX design brief](../ux/design-brief.md)
 - [Design decision log](../ux/decision-log.md)
 - [Usability review](../ux/usability-review.md)
+- [Customer journey map](../ux/customer-journey.md)
