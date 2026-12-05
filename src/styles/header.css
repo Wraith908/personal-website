@@ -202,27 +202,43 @@
 }
 
 .encounter-prompt {
+    grid-column: 1;
+    grid-row: 1;
+
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
 
-    min-height: 2em;
-    margin: 0 0 var(--space-sm);
+    min-width: 0;
+    min-height: 3em;
+    margin: 0;
 
     color: var(--color-ivory);
     font-family: var(--font-narrative);
     font-size: clamp(1.25rem, 3vw, 1.75rem);
     font-style: italic;
     line-height: 1.5;
+    text-align: left;
+    overflow-wrap: anywhere;
 }
 
 /* Native generation controls */
 .encounter-controls {
     display: grid;
     grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
-    grid-auto-rows: minmax(var(--touch-target), auto);
+    grid-template-rows: auto repeat(2, minmax(var(--touch-target), auto));
     align-items: center;
     gap: var(--space-sm);
+}
+
+.encounter-controls .encounter-select {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.encounter-controls .scry-button {
+    grid-column: 2;
+    grid-row: 2;
 }
 
 .encounter-select,
@@ -305,7 +321,7 @@
     box-sizing: border-box;
     display: inline-flex;
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 3;
     align-items: center;
     justify-content: center;
     gap: var(--space-sm);
@@ -337,7 +353,7 @@
 
 .encounter-controls .undo-notification {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 3;
 }
 
 @media (max-width: 440px) {
@@ -345,14 +361,9 @@
         padding-inline: var(--space-sm);
     }
 
-    .motion-preference {
-        grid-column: 1 / -1;
-        grid-row: 3;
-    }
-
-    .encounter-controls .undo-notification {
-        grid-column: 1 / -1;
-        grid-row: 2;
+    .encounter-prompt {
+        font-size: 1.1rem;
+        min-height: 4.5em;
     }
 }
 
@@ -435,4 +446,41 @@
     .brand-suffix {
         color: CanvasText;
     }
+}
+/* Whole-collection action */
+
+.banish-button {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: stretch;
+
+    box-sizing: border-box;
+    min-height: var(--touch-target);
+    max-width: 100%;
+    padding: var(--space-xs) var(--space-md);
+
+    border: 1px solid var(--color-brass-edge);
+    border-radius: var(--radius-sm);
+
+    background: transparent;
+    color: var(--color-brass);
+
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.9rem;
+
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .banish-button:hover:not(:disabled) {
+        background: var(--color-secondary);
+        border-color: var(--color-brass);
+    }
+}
+
+.banish-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }

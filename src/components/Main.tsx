@@ -10,7 +10,8 @@ import { usePWAUpdates } from '../hooks/usePWAUpdates';
 import CharCard from './Card';
 import BrandInitials from './BrandInitials';
 import { useScryMotion } from '../hooks/useScryMotion';
-import type { RerollField } from '../models/Card';
+import type { Card, RerollField } from '../models/Card';
+import { recordDiagnostic } from '../services/diagnostics';
 import { useCollectionSession } from '../hooks/useCollectionSession';
 import CollectionRecoveryNotice from './CollectionRecoveryNotice';
 import { characterTypes, generateCharacter, rerollCharacter } from '../characterGenerator';
@@ -58,10 +59,28 @@ export default function Main() {
     const { beStill, setBeStill, systemReduced, motionEnabled } = useScryMotion();
 
     const [revealingIds, setRevealingIds] = useState<number[]>([]);
+    const [banishingCards, setBanishingCards] = useState<Card[]>([]);
     const [announcement, setAnnouncement] = useState('');
+
     if (!motionEnabled && revealingIds.length > 0) {
         setRevealingIds([]);
     }
+
+    if (!motionEnabled && banishingCards.length > 0) {
+        setBanishingCards([]);
+    }
+
+    const banishing = banishingCards.length > 0;
+
+    useEffect(() => {
+        if (!banishing) return;
+
+        const timeout = window.setTimeout(() => {
+            setBanishingCards([]);
+        }, 1500);
+
+        return () => window.clearTimeout(timeout);
+    }, [banishing]);
     const scryButtonRef = useRef<HTMLButtonElement>(null);
 
     const undoButtonRef = useRef<HTMLButtonElement>(null);
@@ -72,6 +91,7 @@ export default function Main() {
         const target = pendingFocus.current;
 
         if (target === null) return;
+        if (banishing) return;
 
         pendingFocus.current = null;
 
@@ -88,9 +108,12 @@ export default function Main() {
                 scryButtonRef.current?.focus();
             }
         }
-    }, [charList, deletedCard]);
+    }, [charList, deletedCard, banishing]);
 
     function generateNewChar(event: FormEvent) {
+        event.preventDefault();
+
+        if (conflict || banishing || pwa.applying) return;
         if (conflict) return;
         event.preventDefault();
 
@@ -171,9 +194,51 @@ export default function Main() {
 
         setAnnouncement('Undo dismissed.');
     }
+    function banishAll() {
+        if (conflict || banishing || pwa.applying || (charList.length === 0 && !deletedCard)) {
+            return;
+        }
+
+        const count = charList.length;
+        const recoveryPending = deletedCard !== null;
+
+        const confirmation =
+            `Banish all ${count} NPC${count === 1 ? '' : 's'}` +
+            (recoveryPending ? ', including any NPC awaiting Revivify' : '') +
+            '? This cannot be undone.';
+
+        if (!window.confirm(confirmation)) return;
+
+        if (saveCollection() === 'conflict') return;
+        scryButtonRef.current?.focus({
+            preventScroll: true
+        });
+
+        setRevealingIds([]);
+
+        if (motionEnabled) {
+            setBanishingCards(charList);
+        }
+
+        setCharList([]);
+        setDeletedCard(null);
+        dismissRecoveryNotice();
+
+        setAnnouncement('All NPCs banished.');
+
+        recordDiagnostic('collection-banished', {
+            cards: count,
+            recoveryPending,
+            nextId: nextId.current
+        });
+    }
+
+    function finishBanish(cardId: number) {
+        setBanishingCards(previous => previous.filter(card => card.id !== cardId));
+    }
 
     function requestUpdate() {
-        if (!pwa.online || pwa.applying || conflict) return;
+        if (!pwa.online || pwa.applying || conflict || banishing) return;
 
         const result = saveCollection();
 
@@ -215,17 +280,29 @@ export default function Main() {
                     </div>
                 </div>
                 <form className="encounter-form" onSubmit={generateNewChar}>
-                    <p className="encounter-prompt" aria-live="polite">
-                        {encounterPrompts[charType] ?? encounterPrompts.Character}
-                    </p>
-
                     <div className="encounter-controls">
+                        <p className="encounter-prompt" aria-live="polite">
+                            {encounterPrompts[charType] ?? encounterPrompts.Character}
+                        </p>
+
+                        {(charList.length > 0 || deletedCard !== null) && (
+                            <button
+                                type="button"
+                                className="banish-button"
+                                onClick={banishAll}
+                                disabled={Boolean(conflict) || banishing || pwa.applying}
+                                title="Clear the entire NPC collection"
+                            >
+                                Banish All
+                            </button>
+                        )}
+
                         <select
                             id="charlist"
                             className="encounter-select"
                             aria-label="Character type"
                             value={charType}
-                            disabled={Boolean(conflict)}
+                            disabled={Boolean(conflict) || banishing || pwa.applying}
                             onPointerDown={event => {
                                 event.currentTarget.focus({
                                     preventScroll: true
@@ -239,12 +316,11 @@ export default function Main() {
                                 </option>
                             ))}
                         </select>
-
                         <button
                             type="submit"
                             className="scry-button"
                             ref={scryButtonRef}
-                            disabled={Boolean(conflict)}
+                            disabled={Boolean(conflict) || banishing || pwa.applying}
                             autoFocus
                         >
                             {' '}
@@ -313,7 +389,7 @@ export default function Main() {
                             type="button"
                             className="update-button"
                             onClick={requestUpdate}
-                            disabled={!pwa.online || pwa.applying || Boolean(conflict)}
+                            disabled={!pwa.online || pwa.applying || Boolean(conflict) || banishing}
                             title="Install the latest version of NPCinator"
                         >
                             {pwa.applying ? 'Updating…' : 'Update available'}
@@ -365,6 +441,17 @@ export default function Main() {
                         onRevealComplete={() => finishReveal(card.id)}
                         onReroll={field => rerollField(card.id, field)}
                         onDelete={() => deleteCharacter(card.id)}
+                    />
+                ))}
+                {banishingCards.map(card => (
+                    <CharCard
+                        key={card.id}
+                        char={card}
+                        mutationsDisabled
+                        banishing
+                        onRevealComplete={() => finishBanish(card.id)}
+                        onReroll={() => {}}
+                        onDelete={() => {}}
                     />
                 ))}
             </div>

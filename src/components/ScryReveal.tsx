@@ -4,6 +4,7 @@ import '../styles/reveal.css';
 
 interface ScryRevealProps {
     onComplete: () => void;
+    reverse?: boolean;
 }
 
 function createSpiralPaths() {
@@ -36,13 +37,12 @@ function createSpiralPaths() {
 }
 
 const paths = createSpiralPaths();
-
-export default function ScryReveal({ onComplete }: ScryRevealProps) {
+export default function ScryReveal({ onComplete, reverse = false }: ScryRevealProps) {
     const gradientId = useId();
 
     return (
         <div
-            className="scry-reveal"
+            className={`scry-reveal${reverse ? ' scry-reverse' : ''}`}
             aria-hidden="true"
             onAnimationEnd={event => {
                 if (event.target === event.currentTarget) {

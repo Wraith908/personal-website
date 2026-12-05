@@ -126,3 +126,18 @@
         animation: none;
     }
 }
+/* Banishment reverses the existing scrying effect */
+
+.scry-reveal.scry-reverse,
+.scry-reverse .scry-spiral,
+.scry-reverse .scry-haze {
+    animation-direction: reverse;
+}
+
+.card-banishing {
+    pointer-events: none;
+}
+
+.card-banishing:focus-within .scry-reveal {
+    visibility: visible;
+}

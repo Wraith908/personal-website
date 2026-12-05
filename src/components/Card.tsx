@@ -13,6 +13,7 @@ interface CardProps {
     onDelete: () => void;
     mutationsDisabled?: boolean;
     reveal?: boolean;
+    banishing?: boolean;
     onRevealComplete?: () => void;
 }
 
@@ -66,7 +67,7 @@ export default function CharCard({
     onDelete,
     mutationsDisabled = false,
     reveal = false,
-
+    banishing = false,
     onRevealComplete
 }: CardProps) {
     const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
@@ -103,7 +104,11 @@ export default function CharCard({
     }
 
     return (
-        <article className="card" aria-labelledby={`npc-${char.id}-name`}>
+        <article
+            className={`card${banishing ? ' card-banishing' : ''}`}
+            aria-labelledby={`npc-${char.id}-name`}
+            aria-hidden={banishing || undefined}
+        >
             <header className="cardHeader">
                 <h2
                     className="cardName"
@@ -126,6 +131,7 @@ export default function CharCard({
                             aria-label="Copy NPC"
                             title={copyStatus === 'copied' ? 'NPC copied' : 'Copy NPC'}
                             onClick={copyCharacter}
+                            disabled={banishing}
                         >
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 {copyStatus === 'copied' ? (
@@ -182,7 +188,13 @@ export default function CharCard({
             </p>
 
             <p className="cardReferences">References: {cardReferences(char)}</p>
-            {reveal && onRevealComplete && <ScryReveal onComplete={onRevealComplete} />}
+            {(reveal || banishing) && onRevealComplete && (
+                <ScryReveal
+                    key={banishing ? 'banish' : 'reveal'}
+                    reverse={banishing}
+                    onComplete={onRevealComplete}
+                />
+            )}
         </article>
     );
 }

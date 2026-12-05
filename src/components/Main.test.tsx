@@ -1279,3 +1279,230 @@ describe('Durable collection recovery', () => {
         expect(readLocalBackup().backup?.collection).toEqual(updated);
     });
 });
+describe('Banish All', () => {
+    afterEach(() => {
+        localStorage.removeItem('npcinator.beStill');
+    });
+
+    function collection(): Collection {
+        return {
+            charType: 'Villain',
+            cards: [generateCharacter(2, 'Villain'), generateCharacter(1, 'Villain')],
+            deletedCard: generateCharacter(0, 'Hero'),
+            nextId: 3
+        };
+    }
+
+    function prepareCollection() {
+        const current = collection();
+
+        writeSessionCollection(current);
+        writeLocalBackup(current);
+
+        localStorage.setItem('npcinator.beStill', 'true');
+
+        return current;
+    }
+
+    it('hides Banish All when the collection is empty', () => {
+        render(<Main />);
+
+        expect(
+            screen.queryByRole('button', {
+                name: 'Banish All'
+            })
+        ).not.toBeInTheDocument();
+    });
+
+    it('preserves the collection when banishment is cancelled', async () => {
+        const player = userEvent.setup();
+
+        const current = prepareCollection();
+
+        vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+        render(<Main />);
+
+        const originalSession = sessionStorage.getItem(COLLECTION_KEY);
+
+        const originalBackup = localStorage.getItem(BACKUP_KEY);
+
+        await player.click(screen.getByRole('button', { name: 'Banish All' }));
+
+        expect(screen.getAllByRole('article')).toHaveLength(current.cards.length);
+
+        expect(screen.getByRole('button', { name: /^Revivify/ })).toBeVisible();
+
+        expect(sessionStorage.getItem(COLLECTION_KEY)).toBe(originalSession);
+
+        expect(localStorage.getItem(BACKUP_KEY)).toBe(originalBackup);
+    });
+
+    it('clears active NPCs and pending Revivify from both stores', async () => {
+        const player = userEvent.setup();
+
+        prepareCollection();
+
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+        render(<Main />);
+
+        await player.click(screen.getByRole('button', { name: 'Banish All' }));
+
+        expect(screen.queryAllByRole('article')).toHaveLength(0);
+
+        expect(screen.queryByRole('button', { name: /^Revivify/ })).not.toBeInTheDocument();
+
+        expect(screen.queryByRole('button', { name: 'Banish All' })).not.toBeInTheDocument();
+
+        const expected = {
+            charType: 'Villain',
+            cards: [],
+            deletedCard: null,
+            nextId: 3
+        };
+
+        expect(readLocalBackup().backup?.collection).toEqual(expected);
+
+        expect(JSON.parse(sessionStorage.getItem(COLLECTION_KEY) ?? '{}')).toMatchObject(expected);
+
+        expect(
+            screen.getByRole('combobox', {
+                name: 'Character type'
+            })
+        ).toHaveValue('Villain');
+
+        expect(localStorage.getItem('npcinator.beStill')).toBe('true');
+
+        expect(screen.getByRole('button', { name: 'Scry' })).toHaveFocus();
+    });
+
+    it('can banish a collection containing only pending Revivify', async () => {
+        const player = userEvent.setup();
+
+        const current = {
+            ...collection(),
+            cards: []
+        };
+
+        writeSessionCollection(current);
+        writeLocalBackup(current);
+
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+        render(<Main />);
+
+        await player.click(screen.getByRole('button', { name: 'Banish All' }));
+
+        expect(screen.queryByRole('button', { name: /^Revivify/ })).not.toBeInTheDocument();
+
+        expect(readLocalBackup().backup?.collection.deletedCard).toBeNull();
+    });
+
+    it('does not resurrect banished NPCs after session loss', async () => {
+        const player = userEvent.setup();
+
+        prepareCollection();
+
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+        const view = render(<Main />);
+
+        await player.click(screen.getByRole('button', { name: 'Banish All' }));
+
+        view.unmount();
+
+        sessionStorage.removeItem(COLLECTION_KEY);
+
+        render(<Main />);
+
+        expect(screen.queryAllByRole('article')).toHaveLength(0);
+
+        expect(screen.queryByRole('button', { name: /^Revivify/ })).not.toBeInTheDocument();
+
+        await player.click(screen.getByRole('button', { name: 'Scry' }));
+
+        expect(readLocalBackup().backup?.collection.cards[0].id).toBe(3);
+    });
+
+    it('blocks banishment during an unresolved conflict', () => {
+        const current = collection();
+
+        writeSessionCollection(current);
+
+        writeLocalBackup({
+            ...current,
+            charType: 'Hero'
+        });
+
+        render(<Main />);
+
+        expect(screen.getByRole('button', { name: 'Banish All' })).toBeDisabled();
+    });
+
+    it('preserves NPCs when banishment discovers a new conflict', async () => {
+        const player = userEvent.setup();
+
+        const current = prepareCollection();
+
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+        render(<Main />);
+
+        writeLocalBackup(
+            {
+                ...current,
+                charType: 'Hero'
+            },
+            {
+                replaceExisting: true
+            }
+        );
+
+        const competingBackup = localStorage.getItem(BACKUP_KEY);
+
+        await player.click(screen.getByRole('button', { name: 'Banish All' }));
+
+        expect(screen.getAllByRole('article')).toHaveLength(2);
+
+        expect(
+            screen.getByRole('heading', {
+                name: 'Two collections await'
+            })
+        ).toBeVisible();
+
+        expect(localStorage.getItem(BACKUP_KEY)).toBe(competingBackup);
+    });
+
+    it('persists banishment before the reverse animation finishes', async () => {
+        const player = userEvent.setup();
+
+        prepareCollection();
+
+        localStorage.setItem('npcinator.beStill', 'false');
+
+        vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+        const view = render(<Main />);
+
+        await player.click(screen.getByRole('button', { name: 'Banish All' }));
+
+        expect(view.container.querySelectorAll('.card-banishing')).toHaveLength(2);
+
+        expect(view.container.querySelectorAll('.scry-reverse')).toHaveLength(2);
+
+        expect(readLocalBackup().backup?.collection.cards).toHaveLength(0);
+
+        expect(JSON.parse(sessionStorage.getItem(COLLECTION_KEY) ?? '{}').cards).toHaveLength(0);
+
+        expect(screen.getByRole('button', { name: 'Scry' })).toBeDisabled();
+
+        view.unmount();
+
+        sessionStorage.removeItem(COLLECTION_KEY);
+
+        render(<Main />);
+
+        expect(screen.queryAllByRole('article')).toHaveLength(0);
+    });
+});
