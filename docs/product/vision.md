@@ -182,6 +182,7 @@ measurements have not yet been established.
 ## Related documentation
 
 - [Customer profile](customer-profile.md)
+- [Product roadmap](roadmap.md)
 - [UX design brief](../ux/design-brief.md)
 - [Design system](../ux/design-system.md)
 - [Design decision log](../ux/decision-log.md)

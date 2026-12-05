@@ -1,0 +1,412 @@
+# NPCinator — Product Roadmap
+
+## Purpose
+
+This roadmap guides the continued development
+of NPCinator as a standalone character generation
+application.
+
+It balances practical Dungeon Master needs,
+product quality, maintainability and sustainable
+software delivery.
+
+The roadmap concludes with a stable, documented
+shared release that demonstrates excellent
+mid-level software development capability.
+
+## Guiding documents
+
+- [Product vision](vision.md)
+- [Customer profile](customer-profile.md)
+- [UX design brief](../ux/design-brief.md)
+- [Design system](../ux/design-system.md)
+- [Design decision log](../ux/decision-log.md)
+- [Portfolio case study](../portfolio/case-study.md)
+
+## Prioritisation
+
+Prioritise work according to demonstrated
+customer needs, product quality and technical
+value.
+
+Use the confirmed active Dungeon Master's
+experience as the initial evidence base.
+
+Consider the principles of RICE prioritisation:
+
+- Reach: confirmed customers who benefit.
+- Impact: improvement to their experience.
+- Confidence: strength of supporting evidence.
+- Effort: implementation and maintenance cost.
+
+Potential audience reach remains aspirational
+until supported by adoption data or independent
+customer feedback.
+
+Do not assign speculative numerical scores
+where meaningful evidence is unavailable.
+
+Technical prerequisites and reliability work
+may be prioritised independently of direct
+customer-facing benefits.
+
+## Delivery approach
+
+Deliver work in small, independently verifiable
+increments.
+
+Each development story should establish:
+
+- The problem or opportunity.
+- The intended outcome.
+- Explicit scope boundaries.
+- Appropriate acceptance criteria.
+- Proportionate verification requirements.
+- Known limitations and dependencies.
+
+Complete and review the active story before
+committing to the next.
+
+Avoid introducing unnecessary dependencies,
+infrastructure, architectural complexity
+or operating expenditure.
+
+Preserve existing functionality unless a
+change has been explicitly agreed.
+
+## Completed foundation
+
+### Character generation
+
+- Weighted character archetypes.
+- Narrative character profiles.
+- Independent attribute regeneration.
+- Sourcebook references.
+- Exact dataset duplicate checking.
+
+### Application modernisation
+
+- React and TypeScript application maintenance.
+- Migration to Vite.
+- Automated type checking, linting and formatting.
+- Version and build identification.
+- Responsive character collection layout.
+
+### User experience
+
+- Distinctive fantasy visual identity.
+- Documented colour and typography system.
+- Contextual character controls.
+- Clipboard copying and confirmation.
+- Atmospheric character reveal.
+- Configurable motion preferences.
+- Keyboard and focus management.
+- Revivify and Banish All interactions.
+
+### Reliability
+
+- Offline application support.
+- Controlled application update activation.
+- Automatic online update discovery.
+- Session collection preservation.
+- Durable local collection recovery.
+- Explicit collection conflict resolution.
+- Exception-focused session diagnostics.
+
+### Quality assurance
+
+- Automated unit testing.
+- Browser regression testing.
+- Deployment quality gates.
+- Offline and update lifecycle testing.
+- Repeatable visual captures.
+- Automated accessibility checks.
+- Performance baselines and regression review.
+- Representative physical device testing.
+
+These achievements are subject to the known
+limitations documented in the UX decision log
+and supporting verification records.
+
+## Shared-release roadmap
+
+The following workstreams define the remaining
+scope of the shared release.
+
+Workstream identifiers provide roadmap
+organisation without replacing historical
+development story identifiers.
+
+The sequence may be adjusted where evidence,
+dependencies or implementation effort justify
+a change.
+
+### B1 — Product and UX guiding documents
+
+Status: In progress.
+Commitment: Required.
+
+Establish maintained documentation that connects
+customer needs, product design and delivery.
+
+| Story | Deliverable                               | Status      |
+| ----- | ----------------------------------------- | ----------- |
+| B1.1  | Product vision and customer profile       | Complete    |
+| B1.2  | Product roadmap                           | In progress |
+| B1.3  | Customer journey map                      | Planned     |
+| B1.4  | Service blueprint                         | Planned     |
+| B1.5  | Research and feedback framework           | Planned     |
+| B1.6  | Fork readiness and portfolio preservation | Planned     |
+
+### B2 — Documentation reconciliation
+
+Status: Planned.
+Commitment: Required.
+
+Review existing documentation against the
+implemented application.
+
+Update development instructions, privacy
+information, architecture descriptions,
+product capabilities and portfolio evidence.
+
+Remove outdated statements and identify
+remaining documentation inconsistencies.
+
+### B3 — Name pronounceability
+
+Status: Planned.
+Commitment: Required.
+Historical story: 8a.
+
+Investigate generated names that are difficult
+to pronounce during live play.
+
+Use representative generation samples to
+identify problematic combinations.
+
+Improve name quality while preserving variety
+and the established fantasy character.
+
+Prefer targeted improvements to the existing
+generator over unnecessary algorithmic
+complexity.
+
+### B4 — Targeted community engagement
+
+Status: Planned.
+Commitment: Limited scope.
+
+Review opportunities to reconnect with
+existing audiences and obtain practical
+Dungeon Master feedback.
+
+Keep promotional activity proportionate to
+the current product capabilities.
+
+Review content attribution and distribution
+considerations before broader promotion.
+
+A substantial marketing campaign or feature
+expansion is not required for the shared
+release.
+
+### B5 — Development tooling efficiency
+
+Status: Planned.
+Commitment: Required.
+Historical story: 6.4e.3c.3a.2.
+
+Review configuration, verification commands,
+report organisation and development workflow.
+
+Reduce unnecessary manual effort and improve
+the accessibility of verification results.
+
+Preserve effective deployment quality gates
+and avoid replacing working tools without
+demonstrated benefit.
+
+### B6 — Reusable generation engine
+
+Status: Planned.
+Commitment: Required.
+Historical story: 6.5.
+
+Establish clear separation between character
+generation logic and application presentation.
+
+Enable generation functionality to be tested
+and exercised independently of React and
+browser-specific infrastructure.
+
+Preserve existing generation behaviour.
+
+Prefer straightforward modular implementation
+over unnecessary architectural abstraction.
+
+### B7 — Deterministic generation
+
+Status: Planned.
+Commitment: Required.
+
+Enable reproducible generation through an
+explicitly controlled random source.
+
+Improve the reliability of generation tests
+and representative quality assessments.
+
+Retain varied random generation during
+ordinary application use.
+
+### B8 — Portable NPC data model
+
+Status: Conditional.
+Commitment: Review required.
+
+Assess the practical value of improving
+character identity, data validation and
+portability beyond the existing model.
+
+Retain compatibility with existing stored
+collections.
+
+Introduce additional schema or identity
+complexity only where justified by a
+demonstrated requirement.
+
+Review alongside B9 before implementation.
+
+### B9 — Import and export
+
+Status: Conditional.
+Commitment: Review required.
+Historical story: 11.
+
+Assess whether structured character or
+collection interchange provides sufficient
+practical and technical value.
+
+Consider the existing clipboard functionality
+and durable collection recovery.
+
+Agree the smallest useful implementation
+before committing development effort.
+
+Import and export are not unconditional
+shared-release requirements.
+
+### B10 — Portfolio evidence and release acceptance
+
+Status: Planned.
+Commitment: Required.
+
+Consolidate evidence of product design,
+software engineering, quality assurance
+and real-world application usage.
+
+Preserve representative screenshots,
+architectural documentation, verification
+results and known limitations.
+
+Complete release acceptance against the
+agreed portfolio readiness criteria.
+
+### B11 — Shared release and ownership transition
+
+Status: Planned.
+Commitment: Required.
+Historical story: 14.
+
+Establish an identifiable shared release.
+
+Preserve the exact source revision and
+associated portfolio evidence.
+
+Confirm contributor attribution, content
+licensing and ownership arrangements.
+
+Complete the agreed repository transition
+without compromising the existing shared
+project.
+
+## Deferred scope
+
+The following items remain recognised but
+are not required for the shared release.
+
+| Historical story | Scope                                          |
+| ---------------- | ---------------------------------------------- |
+| 6.4f.1           | Portrait branding and logo refinement          |
+| 6.4f.2           | Reveal animation fluidity                      |
+| 6.4f.3           | Revivify animation refinement                  |
+| 6.4e.3c.3c       | Historical application upgrade testing         |
+| 6.4e.3c.3d       | Independent multi-tab collections              |
+| 7                | Multiple named collections                     |
+| 8b–8c            | Further naming diversity and cultural profiles |
+| 9                | Nicknames, titles and aliases                  |
+| 10               | Owned-sourcebook filtering                     |
+| 12               | NPC relationship generation                    |
+| 13               | Interconnected group generation                |
+| 15               | Public generation API                          |
+| 16               | External application integration               |
+| 17               | Attribute locking                              |
+
+Additional ruleset support, advanced character
+editing, comprehensive stat blocks and other
+expanded generation capabilities are outside
+the committed shared-release scope.
+
+Deferred work may be reconsidered where an
+observed defect or compelling customer need
+justifies a change in priorities.
+
+## Ongoing maintenance
+
+Continue passive monitoring of unexpected
+collection loss and recovery behaviour.
+
+Investigate material functional, accessibility
+or performance regressions.
+
+Maintain appropriate dependency updates
+and compatibility verification.
+
+Address significant defects independently
+of the feature delivery sequence.
+
+## Release boundary
+
+The shared release should demonstrate:
+
+- A clear and coherent product purpose.
+- A polished and usable application.
+- Maintainable software implementation.
+- Appropriate automated quality assurance.
+- Reliable deployment and offline operation.
+- Evidence-led product and UX decisions.
+- Accurate documentation and attribution.
+- Preserved, reproducible portfolio evidence.
+
+The release must stand on its own merits.
+
+Future product expansion is not required
+to establish the quality or completeness
+of the shared release.
+
+## Roadmap maintenance
+
+Review this roadmap after each completed
+development story.
+
+Record completed work and reconsider the
+next delivery increment.
+
+Distinguish planned, active, completed,
+conditional and deferred work.
+
+Do not treat a proposed capability as an
+implemented achievement.
+
+Reassess product direction and remaining
+priorities following the shared release.
