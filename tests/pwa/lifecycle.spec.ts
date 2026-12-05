@@ -505,3 +505,333 @@ test('diagnostic history survives an application upgrade', async ({ page, reques
 
     await expect(report).toHaveValue(/pwa000b.*collection-save.*success=true.*cards=3/);
 });
+
+test('durable backup restores a lost session', async ({ page }) => {
+    await openInitialVersion(page);
+
+    await page
+        .getByRole('combobox', {
+            name: 'Character type'
+        })
+        .selectOption('Villain');
+
+    await generateNPC(page);
+    await generateNPC(page);
+    await generateNPC(page);
+
+    await expect(page.locator('.card')).toHaveCount(3);
+
+    const before = await collectionSnapshot(page);
+
+    const backupBefore = await page.evaluate(() =>
+        localStorage.getItem('npcinator.collection.backup')
+    );
+
+    expect(backupBefore).not.toBeNull();
+
+    await page.evaluate(() => {
+        sessionStorage.removeItem('npcinator.collection');
+    });
+
+    await page.reload();
+
+    await expectBuild(page, 'a');
+
+    await expect(page.locator('.card')).toHaveCount(3);
+
+    expect(await collectionSnapshot(page)).toBe(before);
+
+    await expect(
+        page.getByRole('combobox', {
+            name: 'Character type'
+        })
+    ).toHaveValue('Villain');
+
+    await expect(page.getByText(/Your collection has been restored/)).toBeVisible();
+
+    expect(await page.evaluate(() => localStorage.getItem('npcinator.collection.backup'))).toBe(
+        backupBefore
+    );
+
+    await page
+        .getByRole('button', {
+            name: 'Dismiss',
+            exact: true
+        })
+        .click();
+
+    await expect(page.getByText(/Your collection has been restored/)).toHaveCount(0);
+
+    await generateNPC(page);
+
+    await expect(page.locator('.card')).toHaveCount(4);
+
+    const ids = await page
+        .locator('.card')
+        .evaluateAll(elements => elements.map(element => element.getAttribute('aria-labelledby')));
+
+    expect(ids.every(Boolean)).toBe(true);
+    expect(new Set(ids).size).toBe(4);
+});
+
+test('session loss preserves an NPC awaiting Revivify', async ({ page }) => {
+    await openInitialVersion(page);
+
+    await generateNPC(page);
+    await generateNPC(page);
+
+    const originalNames = await page.locator('.cardName').allTextContents();
+
+    await page
+        .getByRole('button', {
+            name: 'Delete NPC',
+            exact: true
+        })
+        .first()
+        .click();
+
+    await expect(page.locator('.card')).toHaveCount(1);
+
+    const before = await collectionSnapshot(page);
+
+    await page.evaluate(() => {
+        sessionStorage.removeItem('npcinator.collection');
+    });
+
+    await page.reload();
+
+    await expect(page.locator('.card')).toHaveCount(1);
+
+    expect(await collectionSnapshot(page)).toBe(before);
+
+    const revivify = page.getByRole('button', {
+        name: /^Revivify /
+    });
+
+    await expect(revivify).toBeVisible();
+
+    await expect(page.getByText(/plus one awaiting Revivify/)).toBeVisible();
+
+    await revivify.click();
+
+    await expect(page.locator('.card')).toHaveCount(2);
+
+    expect(await page.locator('.cardName').allTextContents()).toEqual(originalNames);
+
+    await expect(revivify).toHaveCount(0);
+});
+
+test('durable recovery works offline', async ({ page, context }) => {
+    await openInitialVersion(page);
+
+    await generateNPC(page);
+    await generateNPC(page);
+
+    await expect(page.locator('.card')).toHaveCount(2);
+
+    const before = await collectionSnapshot(page);
+
+    await page.evaluate(() => {
+        sessionStorage.removeItem('npcinator.collection');
+    });
+
+    await context.setOffline(true);
+
+    try {
+        await page.reload();
+
+        await expectBuild(page, 'a');
+
+        await expect(page.locator('.card')).toHaveCount(2);
+
+        expect(await collectionSnapshot(page)).toBe(before);
+
+        await expect(page.getByText(/Your collection has been restored/)).toBeVisible();
+
+        await generateNPC(page);
+
+        await expect(page.locator('.card')).toHaveCount(3);
+
+        const updated = await collectionSnapshot(page);
+
+        await page.evaluate(() => {
+            sessionStorage.removeItem('npcinator.collection');
+        });
+
+        await page.reload();
+
+        await expect(page.locator('.card')).toHaveCount(3);
+
+        expect(await collectionSnapshot(page)).toBe(updated);
+    } finally {
+        await context.setOffline(false);
+    }
+});
+
+test('collection recovers before a pending application update', async ({ page, request }) => {
+    await openInitialVersion(page);
+
+    await generateNPC(page);
+    await generateNPC(page);
+    await generateNPC(page);
+
+    await page
+        .getByRole('button', {
+            name: 'Delete NPC',
+            exact: true
+        })
+        .first()
+        .click();
+
+    await expect(page.locator('.card')).toHaveCount(2);
+
+    const before = await collectionSnapshot(page);
+
+    await deployVersionB(request);
+
+    await page.evaluate(() => {
+        sessionStorage.removeItem('npcinator.collection');
+    });
+
+    await page.reload();
+
+    await expectBuild(page, 'a');
+
+    await expect(page.locator('.card')).toHaveCount(2);
+
+    await expect(
+        page.getByRole('button', {
+            name: /^Revivify /
+        })
+    ).toBeVisible();
+
+    expect(await collectionSnapshot(page)).toBe(before);
+
+    await expect(page.getByText(/Your collection has been restored/)).toBeVisible();
+
+    await checkForUpdate(page);
+
+    await expect(updateButton(page)).toBeEnabled({
+        timeout: 30000
+    });
+
+    await updateButton(page).click();
+
+    await expectBuild(page, 'b');
+
+    await expectNoPendingUpdate(page);
+
+    await expect(page.locator('.card')).toHaveCount(2);
+
+    expect(await collectionSnapshot(page)).toBe(before);
+
+    await expect(
+        page.getByRole('button', {
+            name: /^Revivify /
+        })
+    ).toBeVisible();
+
+    await page
+        .getByText('About & Credits', {
+            exact: true
+        })
+        .click();
+
+    await page
+        .getByText('Session diagnostics', {
+            exact: true
+        })
+        .click();
+
+    const report = page.getByRole('textbox', {
+        name: 'Diagnostic history'
+    });
+
+    await expect(report).toHaveValue(/pwa000a.*collection-restoration.*status=empty.*cards=2/);
+
+    await expect(report).toHaveValue(/pwa000a.*backup-restoration.*status=recovered.*cards=2/);
+
+    await expect(report).toHaveValue(/pwa000b.*collection-restoration.*status=restored.*cards=2/);
+});
+
+test('durable recovery respects an intentionally empty collection', async ({ page, request }) => {
+    await openInitialVersion(page);
+
+    await generateNPC(page);
+
+    await page
+        .getByRole('button', {
+            name: 'Delete NPC',
+            exact: true
+        })
+        .click();
+
+    await page
+        .getByRole('button', {
+            name: /^Dismiss recovery/
+        })
+        .click();
+
+    await expect(page.locator('.card')).toHaveCount(0);
+
+    const before = await collectionSnapshot(page);
+
+    await page.evaluate(() => {
+        sessionStorage.removeItem('npcinator.collection');
+    });
+
+    await page.reload();
+
+    await expect(page.locator('.card')).toHaveCount(0);
+
+    await expect(
+        page.getByRole('button', {
+            name: /^Revivify /
+        })
+    ).toHaveCount(0);
+
+    expect(await collectionSnapshot(page)).toBe(before);
+
+    await deployVersionB(request);
+
+    await checkForUpdate(page);
+
+    await expect(updateButton(page)).toBeEnabled({
+        timeout: 30000
+    });
+
+    await updateButton(page).click();
+
+    await expectBuild(page, 'b');
+
+    await expect(page.locator('.card')).toHaveCount(0);
+
+    expect(await collectionSnapshot(page)).toBe(before);
+});
+
+test('reopening NPCinator restores the durable collection', async ({ page, context }) => {
+    await openInitialVersion(page);
+
+    await generateNPC(page);
+    await generateNPC(page);
+
+    await expect(page.locator('.card')).toHaveCount(2);
+
+    const before = await collectionSnapshot(page);
+
+    const url = page.url();
+
+    await page.close();
+
+    const reopened = await context.newPage();
+
+    await reopened.goto(url);
+
+    await expectBuild(reopened, 'a');
+
+    await expect(reopened.locator('.card')).toHaveCount(2);
+
+    expect(await collectionSnapshot(reopened)).toBe(before);
+
+    await expect(reopened.getByText(/Your collection has been restored/)).toBeVisible();
+});
