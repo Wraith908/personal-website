@@ -146,16 +146,56 @@ describe('Dataset integrity', () => {
             expect(name.trim()).not.toBe('');
         }
     });
+    it('contains valid weighted vowel fragments', () => {
+        const entries = Object.entries(syllables.Vowels);
 
-    it('contains valid name syllables', () => {
-        for (const entries of Object.values(syllables)) {
-            expect(Array.isArray(entries)).toBe(true);
-            expect(entries.length).toBeGreaterThan(0);
+        expect(entries.length).toBeGreaterThan(0);
 
-            for (const entry of entries) {
-                expect(typeof entry).toBe('string');
-                expect(entry.trim()).not.toBe('');
+        for (const [fragment, weight] of entries) {
+            expect(fragment).toMatch(/^[aeiouy]+$/);
+            expect(Number.isFinite(weight)).toBe(true);
+            expect(weight).toBeGreaterThan(0);
+        }
+    });
+
+    it('contains valid positional consonant weights', () => {
+        const positions = ['initial', 'internal', 'final'] as const;
+
+        const entries = Object.entries(syllables.Consonants);
+
+        expect(entries.length).toBeGreaterThan(0);
+
+        for (const [fragment, weights] of entries) {
+            expect(fragment).toMatch(/^[a-z]+$/);
+
+            expect(Object.keys(weights).sort()).toEqual(['final', 'initial', 'internal']);
+
+            for (const position of positions) {
+                expect(Number.isFinite(weights[position])).toBe(true);
+                expect(weights[position]).toBeGreaterThanOrEqual(0);
             }
+
+            expect(positions.some(position => weights[position] > 0)).toBe(true);
+        }
+
+        for (const position of positions) {
+            expect(entries.some(([, weights]) => weights[position] > 0)).toBe(true);
+        }
+    });
+
+    it('contains valid fragment-count weights', () => {
+        const entries = Object.entries(syllables['Fragment-count']);
+
+        expect(entries.length).toBeGreaterThan(0);
+
+        for (const [count, weight] of entries) {
+            const length = Number(count);
+
+            expect(Number.isInteger(length)).toBe(true);
+            expect(length).toBeGreaterThanOrEqual(4);
+            expect(length).toBeLessThanOrEqual(10);
+            expect(Number.isFinite(weight)).toBe(true);
+            expect(weight).toBeGreaterThan(0);
         }
     });
 });

@@ -207,22 +207,34 @@ duplication and unsupported claims.
 
 ### B3 — Name pronounceability
 
-Status: Planned.
+Status: Complete.
 Commitment: Required.
-Historical story: 8a.
+Historical stories: 8a, 8b (partial).
 
-Investigate generated names that are difficult
-to pronounce during live play.
+Introduced explicit vowel, positional consonant
+and name fragment-count weighting.
 
-Use representative generation samples to
-identify problematic combinations.
+Refined fragment selection to improve
+pronounceability while retaining distinctive
+fantasy combinations and name diversity.
 
-Improve name quality while preserving variety
-and the established fantasy character.
+Consolidated name endings into the positional
+weighting configuration and simplified the
+generation algorithm.
 
-Prefer targeted improvements to the existing
-generator over unnecessary algorithmic
-complexity.
+Comparative samples of 500 generated names
+informed iterative weighting adjustments.
+
+The final sample contained 500 unique names,
+with 86.4% containing between four and eight
+letters.
+
+Automated tests cover weighting integrity,
+name formatting, diversity and generation
+boundaries.
+
+Ancestry-specific and cultural naming profiles
+remain outside the current release scope.
 
 ### B4 — Targeted community engagement
 

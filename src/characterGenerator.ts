@@ -13,9 +13,23 @@ import dataPatron from './data/patron.json';
 import { pickPatron } from './patronSelection';
 import { weightedPick, entryWeight } from './weightedPick';
 
-const vowels = dataSyllables['Vowels'];
-const nonvowels = dataSyllables['Non-vowels'];
-const endings = dataSyllables['post-vowel-end-only'];
+type ConsonantPosition = 'initial' | 'internal' | 'final';
+
+type WeightedFragment = readonly [string, number];
+
+const vowels: WeightedFragment[] = Object.entries(dataSyllables.Vowels);
+
+const fragmentCounts: WeightedFragment[] = Object.entries(dataSyllables['Fragment-count']);
+
+function consonantsFor(position: ConsonantPosition): WeightedFragment[] {
+    return Object.entries(dataSyllables.Consonants)
+        .map(([fragment, weights]): WeightedFragment => [fragment, weights[position]])
+        .filter(([, weight]) => weight > 0);
+}
+
+const initialConsonants = consonantsFor('initial');
+const internalConsonants = consonantsFor('internal');
+const finalConsonants = consonantsFor('final');
 
 const surnames = dataSurname['Surnames'];
 
@@ -62,6 +76,26 @@ function differentWeightedEntry<T extends DataEntry>(
     return alternatives.length ? weightedPick(alternatives, charType) : current;
 }
 
+function weightedFragment(entries: readonly WeightedFragment[]): string {
+    const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
+
+    if (!Number.isFinite(total) || total <= 0) {
+        throw new Error('No weighted fragments available');
+    }
+
+    let selection = Math.random() * total;
+
+    for (const [fragment, weight] of entries) {
+        selection -= weight;
+
+        if (selection < 0) {
+            return fragment;
+        }
+    }
+
+    return entries[entries.length - 1][0];
+}
+
 function titleCaseWord(word: string): string {
     if (!word) return word;
 
@@ -70,26 +104,22 @@ function titleCaseWord(word: string): string {
 
 export function genFirstName(): string {
     let firstName = '';
-    let vowelNext = Math.round(Math.random());
+    let vowelNext = Math.random() >= 0.5;
 
-    for (let i = 0; i < 10; i++) {
-        if (vowelNext === 1) {
-            vowelNext = 0;
-            firstName += randomEntry(vowels);
+    const fragmentCount = Number(weightedFragment(fragmentCounts));
+
+    for (let i = 0; i < fragmentCount; i++) {
+        if (vowelNext) {
+            firstName += weightedFragment(vowels);
+        } else if (i === 0) {
+            firstName += weightedFragment(initialConsonants);
+        } else if (i === fragmentCount - 1) {
+            firstName += weightedFragment(finalConsonants);
         } else {
-            vowelNext = 1;
-
-            if (i > 2 && Math.random() > 0.5) {
-                firstName += randomEntry(endings);
-                break;
-            }
-
-            firstName += randomEntry(nonvowels);
+            firstName += weightedFragment(internalConsonants);
         }
 
-        if (i > 2 && Math.random() > 0.5) {
-            break;
-        }
+        vowelNext = !vowelNext;
     }
 
     return titleCaseWord(firstName);

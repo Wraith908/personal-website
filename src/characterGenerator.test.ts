@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-
-import { generateCharacter, rerollCharacter, characterTypes } from './characterGenerator';
+import {
+    generateCharacter,
+    rerollCharacter,
+    characterTypes,
+    genFirstName
+} from './characterGenerator';
 
 import type { RerollField } from './models/Card';
 
@@ -135,5 +139,47 @@ describe('Individual field re-roll', () => {
         const updated = rerollCharacter(original, 'firstName');
 
         expect(updated.firstName).toBe(original.firstName);
+    });
+});
+
+describe('First-name generation', () => {
+    function sampleNames(count: number): string[] {
+        let seed = 604;
+
+        vi.spyOn(Math, 'random').mockImplementation(() => {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            return seed / 4294967296;
+        });
+
+        return Array.from({ length: count }, () => genFirstName());
+    }
+
+    it('generates correctly formatted names', () => {
+        for (const name of sampleNames(500)) {
+            expect(name).toMatch(/^[A-Z][a-z]+$/);
+            expect(name.length).toBeGreaterThanOrEqual(4);
+            expect(name.length).toBeLessThanOrEqual(30);
+        }
+    });
+
+    it('retains name diversity', () => {
+        const names = sampleNames(500);
+
+        expect(new Set(names).size).toBeGreaterThanOrEqual(475);
+
+        expect(new Set(names.map(name => name.length)).size).toBeGreaterThanOrEqual(5);
+    });
+
+    it('supports short names', () => {
+        vi.spyOn(Math, 'random').mockReturnValue(0);
+
+        expect(genFirstName()).toBe('Baba');
+    });
+
+    it('supports longer names', () => {
+        vi.spyOn(Math, 'random').mockReturnValue(0.999999);
+
+        const name = genFirstName();
+        expect(name).toBe('Auqqauqqauqqauqqauwn');
     });
 });

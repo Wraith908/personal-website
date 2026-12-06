@@ -50,11 +50,6 @@ References to additional sourcebooks
 do not establish permission to
 reproduce their complete contents.
 
-NPCinator has not been published
-through Dungeon Masters Guild and
-does not rely on its Community
-Content Agreement.
-
 ## SRD attribution
 
 The attribution specified in the
@@ -84,17 +79,9 @@ section.
 | `characterWeights.json` | Original character archetype weighting configuration                                                |
 | `monsters.json`         | Empty dataset placeholder                                                                           |
 
-Original narrative authorship is
-confirmed by the contributors.
-
 Published terminology and fictional
 references remain subject to applicable
 third-party rights.
-
-The December 2026 review considered
-dataset structure and representative
-content. It was not an exhaustive
-comparison with published sourcebooks.
 
 ## Sourcebook references
 
