@@ -11,8 +11,9 @@ product quality, maintainability and sustainable
 software delivery.
 
 The roadmap concludes with a stable, documented
-shared release that demonstrates excellent
-mid-level software development capability.
+shared release that preserves the application's
+functionality, development history and supporting
+evidence.
 
 ## Guiding documents
 
@@ -76,6 +77,31 @@ or operating expenditure.
 
 Preserve existing functionality unless a
 change has been explicitly agreed.
+
+## Project management
+
+Maintain the product roadmap as the record
+of development priorities and commitments.
+
+Use identifiable development stories with
+defined scope, acceptance criteria and
+proportionate verification.
+
+Preserve implementation history through
+descriptive Git commits and supporting
+decision records.
+
+Review completed work before commencing
+the next development increment.
+
+Use issue tracking and project management
+tooling where it provides practical value
+to delivery, collaboration or feedback
+management.
+
+Avoid duplicating existing records or
+introducing administrative overhead without
+a corresponding benefit.
 
 ## Completed foundation
 
@@ -146,7 +172,7 @@ a change.
 
 ### B1 — Product and UX guiding documents
 
-Status: In progress.
+Status: Complete.
 Commitment: Required.
 
 Establish maintained documentation that connects
@@ -312,8 +338,8 @@ Preserve representative screenshots,
 architectural documentation, verification
 results and known limitations.
 
-Complete release acceptance against the
-agreed portfolio readiness criteria.
+Complete the final assessment against
+the release acceptance criteria.
 
 ### B11 — Shared release and ownership transition
 
@@ -378,24 +404,67 @@ and compatibility verification.
 Address significant defects independently
 of the feature delivery sequence.
 
-## Release boundary
+## Release acceptance
 
-The shared release should demonstrate:
+Before establishing the shared release:
 
-- A clear and coherent product purpose.
-- A polished and usable application.
-- Maintainable software implementation.
-- Appropriate automated quality assurance.
-- Reliable deployment and offline operation.
-- Evidence-led product and UX decisions.
-- Accurate documentation and attribution.
-- Preserved, reproducible portfolio evidence.
+- Complete the agreed development scope.
+- Resolve conditional roadmap items.
+- Verify application functionality and reliability.
+- Review responsive behaviour and accessibility.
+- Assess performance against established baselines.
+- Reconcile product and technical documentation.
+- Record known limitations and accepted exceptions.
+- Confirm contributor attribution and licensing.
 
-The release must stand on its own merits.
+Preserve existing collection compatibility
+and sustainable deployment arrangements.
 
-Future product expansion is not required
-to establish the quality or completeness
-of the shared release.
+## Release evidence
+
+Preserve a concise record of the shared
+release, including:
+
+- Application version and exact source revision.
+- Git release tag and deployment reference.
+- Final verification and performance results.
+- Representative historical and final screenshots.
+- Reproducible build and verification instructions.
+- Updated development case study.
+
+Use existing screenshot capture tooling
+where appropriate.
+
+Include representative desktop, tablet and
+mobile layouts, together with significant
+interaction and recovery states.
+
+Retain selected screenshots under
+`docs/portfolio/screenshots/` with sufficient
+metadata to identify their source and context.
+
+Clearly distinguish original historical
+captures from reconstructed examples.
+
+Preserve evidence independently of temporary
+workflow artefacts and subsequent changes
+to the live application.
+
+## Repository transition
+
+Confirm release acceptance, contributor
+arrangements and relevant content rights
+before transitioning repository ownership.
+
+Preserve the identified shared release and
+its supporting evidence.
+
+Ensure the existing shared project remains
+independently accessible.
+
+The shared release must stand on its own
+merits without requiring further product
+expansion.
 
 ## Roadmap maintenance
 
