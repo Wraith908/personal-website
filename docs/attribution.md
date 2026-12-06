@@ -127,12 +127,11 @@ content.
 Font licence and attribution files
 are retained in `public/fonts/`.
 
-Romantique Initials was released in
-April 2007 with an explicit waiver
-of copyright and broad redistribution
-permissions. The accompanying documentation
-identifies Aridi as the creator of
-the underlying alphabet artwork.
+Romantique Initials was released by Character in April 2007 under
+the font creator's declared public domain licence. The original
+alphabet artwork is credited to Aridi.
+
+[Original font distribution](https://www.fontspace.com/romantique-initials-font-f1711).
 
 ## Software dependencies
 

@@ -231,10 +231,6 @@ usability studies, adoption measurements
 and quantitative task-completion studies
 have not yet been undertaken.
 
-These limitations should be considered
-when interpreting product decisions and
-portfolio outcomes.
-
 ## Related documentation
 
 - [Product vision](vision.md)

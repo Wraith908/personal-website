@@ -340,41 +340,24 @@ of planned improvements and deferred scope.
 
 ## Content and attribution
 
-NPCinator is an independently developed,
-free character inspiration application
-for fifth edition tabletop adventures.
+NPCinator is an independently developed, free character inspiration
+application for fifth edition tabletop adventures.
 
-Original narrative content is combined
-with character classifications, fictional
-references and bibliographic information
-to support tabletop preparation and
-live improvisation.
+Original narrative content is combined with character classifications,
+fictional references and bibliographic information to support tabletop
+preparation and live improvisation.
 
-Sourcebook references encourage consultation
-of the original published material.
+Sourcebook references encourage consultation of the original published
+material.
 
-NPCinator is not approved, endorsed or
-sponsored by Wizards of the Coast.
+NPCinator is unofficial Fan Content and is not approved or endorsed
+by Wizards of the Coast.
 
-Applicable third-party material is subject
-to its respective rights and permissions,
-including the Wizards of the Coast
-Fan Content Policy and the Creative
-Commons Attribution 4.0 International
-licence for SRD 5.1 material.
+Original NPCinator material is copyright 2024–present Jacob Neilands
+and Roland Neilands.
 
-Original NPCinator material is copyright
-2024–present Jacob Neilands and Roland
-Neilands.
+Third-party material remains subject to its respective rights and
+licence conditions.
 
-No additional repository-wide software
-licence has been granted. Public access
-to the source repository does not establish
-unrestricted redistribution rights.
-
-Applicable third-party licences and
-permissions remain unaffected.
-
-See [content provenance and licensing](docs/content-provenance.md)
-for source information, attribution
-and applicable licence conditions.
+See [content attribution and licensing](docs/attribution.md) for
+source information and applicable licences.

@@ -16,40 +16,11 @@ export default function FooterDetails() {
                 <div className="footer-information">
                     <h2>About NPCinator</h2>
                     <p>
-                        NPCinator generates character inspiration for tabletop role-playing
-                        adventures.
+                        NPCinator is a free, independently developed character inspiration
+                        application for tabletop role-playing adventures. Sourcebook references
+                        encourage discovery and consultation of the original published material.
                     </p>
                     <h2>Copyright & Attribution</h2>
-                    <p>
-                        NPCinator is an independent, free character inspiration application. It is
-                        not approved, endorsed or sponsored by Wizards of the Coast.
-                    </p>
-                    <p>
-                        References to published game material are provided to help Dungeon Masters
-                        discover and consult the original sourcebooks.
-                    </p>
-                    <p>
-                        Portions of the material referenced are the property of Wizards of the Coast
-                        LLC. NPCinator uses applicable material in accordance with the{' '}
-                        <a href="https://company.wizards.com/en/legal/fancontentpolicy">
-                            Fan Content Policy
-                        </a>
-                        , where permitted.
-                    </p>
-                    <p>
-                        This work includes material from the System Reference Document 5.1 (SRD 5.1)
-                        by Wizards of the Coast LLC, available at{' '}
-                        <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>. The SRD 5.1
-                        is licensed under the{' '}
-                        <a href="https://creativecommons.org/licenses/by/4.0/">
-                            Creative Commons Attribution 4.0 International License
-                        </a>
-                        .
-                    </p>
-                    <p>
-                        Applicable SRD material is adapted into character classifications and
-                        narrative inspiration rather than reproduced as complete game rules.
-                    </p>
                     <p>
                         Original NPCinator material is copyright 2024–present by{' '}
                         <a href="https://www.linkedin.com/in/jacob-neilands-2748421b4/">
@@ -59,9 +30,27 @@ export default function FooterDetails() {
                         <a href="https://www.linkedin.com/in/rolandneilands/">Roland Neilands</a>.
                     </p>
                     <p>
-                        Third-party material remains subject to its respective rights and licence
-                        conditions.
+                        NPCinator is unofficial Fan Content permitted under the{' '}
+                        <a href="https://company.wizards.com/en/legal/fancontentpolicy">
+                            Fan Content Policy
+                        </a>
+                        . Not approved/endorsed by Wizards. Portions of the materials used are
+                        property of Wizards of the Coast. © Wizards of the Coast LLC.
                     </p>
+                    <p>
+                        This work includes material taken from the System Reference Document 5.1
+                        (“SRD 5.1”) by Wizards of the Coast LLC and available at{' '}
+                        <a href="https://dnd.wizards.com/resources/systems-reference-document">
+                            https://dnd.wizards.com/resources/systems-reference-document
+                        </a>
+                        . The SRD 5.1 is licensed under the Creative Commons Attribution 4.0
+                        International License available at{' '}
+                        <a href="https://creativecommons.org/licenses/by/4.0/legalcode">
+                            https://creativecommons.org/licenses/by/4.0/legalcode
+                        </a>
+                        .
+                    </p>
+                    <p>Applicable SRD material is adapted for character inspiration.</p>
                     <p>
                         Cinzel and IM Fell English are licensed under the SIL Open Font License 1.1.
                         Romantique Initials is by Character, based on alphabet artwork by Aridi.
@@ -69,8 +58,8 @@ export default function FooterDetails() {
                     <p>
                         Built with React and TypeScript. View the{' '}
                         <a href="https://github.com/Wraith908/personal-website">source code</a> and{' '}
-                        <a href="https://github.com/Wraith908/personal-website/blob/main/docs/content-provenance.md">
-                            content and licensing information
+                        <a href="https://github.com/Wraith908/personal-website/blob/main/docs/attribution.md">
+                            content attribution and licensing
                         </a>{' '}
                         on GitHub.
                     </p>

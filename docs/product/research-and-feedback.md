@@ -346,9 +346,7 @@ Do not introduce mandatory accounts,
 behavioural tracking or remote analytics
 solely to support this framework.
 
-Keep private research notes separate
-from public portfolio evidence where
-appropriate.
+Publish research findings without disclosing private participant information.
 
 ## Evidence reporting
 

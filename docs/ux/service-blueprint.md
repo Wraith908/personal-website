@@ -689,10 +689,6 @@ Keep the blueprint aligned with the
 implemented application and documented
 customer journey.
 
-Preserve a representative version of
-the blueprint as part of the shared
-release portfolio evidence.
-
 ## Related documentation
 
 - [Product vision](../product/vision.md)

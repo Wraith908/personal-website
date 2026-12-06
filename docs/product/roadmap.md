@@ -189,7 +189,7 @@ customer needs, product design and delivery.
 
 ### B2 — Documentation reconciliation
 
-Status: In progress.
+Status: Complete.
 Commitment: Required.
 
 Review existing documentation against the
@@ -344,11 +344,14 @@ results and known limitations.
 Complete the final assessment against
 the release acceptance criteria.
 
-Review outstanding content permissions
-and font artwork provenance recorded
-in [content provenance](../content-provenance.md).
+Confirm applicable content licences,
+attribution and distribution permissions.
 
 ### B11 — Shared release and repository transition
+
+Status: Planned.
+Commitment: Required.
+Historical story: 14.
 
 Preserve a stable, independently accessible
 reference release for both contributors.

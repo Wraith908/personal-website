@@ -17,11 +17,14 @@ Earlier implementation and design changes
 are preserved in the
 [repository history](https://github.com/Wraith908/personal-website/commits/main/).
 
-## Research limitations
+## Design evidence
 
-Current design evidence consists of developer evaluation, observed device-specific issues and automated regression testing.
+Design decisions draw on Dungeon Master play-testing,
+developer evaluation, physical device observations
+and automated regression testing.
 
-No formal customer interviews, usability studies or customer satisfaction measurements have yet been conducted.
+See the [research and feedback framework](../product/research-and-feedback.md)
+for the evaluation approach.
 
 ## D001 — Illustrated visual identity
 
