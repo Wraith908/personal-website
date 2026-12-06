@@ -201,7 +201,7 @@ duplication and unsupported claims.
 | Story | Deliverable                                   | Status   |
 | ----- | --------------------------------------------- | -------- |
 | B2.1  | README accuracy and simplification            | Complete |
-| B2.2  | UX documentation reconciliation               | Planned  |
+| B2.2  | UX documentation reconciliation               | Complete |
 | B2.3  | Development case study                        | Planned  |
 | B2.4  | Licensing, attribution and content provenance | Planned  |
 

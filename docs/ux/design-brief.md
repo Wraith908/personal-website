@@ -1,45 +1,53 @@
-NPCinator — Product Design Brief
+# NPCinator — Product Design Brief
 
-Product purpose
+## Design purpose
 
-NPCinator provides rapid character inspiration for Dungeons & Dragons 5e tabletop role-playing sessions.
+Provide an immersive but functional interface
+that supports rapid character inspiration
+during tabletop preparation and live play.
 
-It supports improvisation by generating distinctive non-player characters, including names, ancestry, class, background, motivations, challenges and patron relationships.
+See the [product vision](../product/vision.md)
+and [customer profile](../product/customer-profile.md)
+for product direction and customer requirements.
 
-Intended audience
-
-Dungeon Masters preparing adventures or improvising encounters during live play, and tabletop role-playing participants seeking character inspiration.
-
-Design goals
+## Design goals
 
 - Minimise interruption to gameplay.
-- Make generated characters easy to read, modify and reuse.
-- Establish an immersive but functional fantasy visual identity.
+- Make generated characters easy to read, refine and reuse.
+- Establish a distinctive fantasy visual identity.
+- Preserve Dungeon Master creative control.
 - Support mobile, tablet and desktop use.
-- Preserve offline generation capability.
+- Maintain offline functionality.
 - Improve accessibility through progressive enhancement.
+- Protect existing character information.
 
-Design constraints
+## Design constraints
 
-- Existing React and TypeScript application.
+- React and TypeScript application.
 - Static hosting and limited infrastructure expenditure.
-- Development primarily through browser-based Codespaces on an iPad.
+- Browser-based development environment.
 - No mandatory external services for core generation.
-- Existing source attribution and content licensing obligations.
+- Browser-managed storage and caching.
+- Source attribution and content licensing obligations.
 
-Success criteria
+## Acceptance criteria
 
-- Character generation remains available offline after application caching.
-- Responsive layouts do not introduce horizontal overflow.
-- Individual character attributes can be regenerated independently.
-- Existing characters remain unchanged when additional characters are generated.
-- Copy, delete and undo interactions remain functional.
-- Decorative elements do not obstruct essential controls or narrative content.
+- Core generation remains available offline after caching.
+- Responsive layouts avoid horizontal overflow.
+- Individual attributes can be regenerated independently.
+- Existing characters remain unchanged during additional generation.
+- Copy, deletion and recovery interactions remain functional.
+- Collection preservation and recovery operate as intended.
+- Application updates require explicit activation.
+- Decorative elements do not obstruct essential functionality.
+- Reduced-motion preferences are respected.
+- Known accessibility and reliability limitations are documented.
 
-Research limitations
+## Supporting documentation
 
-The current design is informed by developer evaluation, device-specific observations, iterative visual review and automated regression tests.
-
-Beta tests take the form of play-testing in real open-world game sessions as DM, creating and using characters on the spot.
-
-Formal customer research and quantitative usability measurement remain future opportunities.
+- [Customer journey](customer-journey.md)
+- [Service blueprint](service-blueprint.md)
+- [Design system](design-system.md)
+- [Design decision log](decision-log.md)
+- [Usability review](usability-review.md)
+- [Research and feedback framework](../product/research-and-feedback.md)

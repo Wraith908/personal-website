@@ -341,7 +341,12 @@ See performance-baseline.md.
 
 ## D013 — Collection session preservation
 
-Status: Accepted for implementation.
+Status: Partially superseded by D014.
+
+The temporary-only storage policy has been
+superseded. The collection model, validation
+and synchronous persistence approach remain
+applicable.
 
 Date: 4 December 2026.
 
