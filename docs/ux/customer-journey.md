@@ -463,6 +463,7 @@ unvalidated opportunities.
 - [Product vision](../product/vision.md)
 - [Customer profile](../product/customer-profile.md)
 - [Product roadmap](../product/roadmap.md)
+- [Service blueprint](service-blueprint.md)
 - [UX design brief](design-brief.md)
 - [Design decision log](decision-log.md)
 - [Usability review](usability-review.md)
