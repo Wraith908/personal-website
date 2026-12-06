@@ -11,6 +11,11 @@ characters with backgrounds, motivations, challenges
 and allegiances for session preparation and live
 tabletop improvisation.
 
+Originally developed and publicly released in
+2024, NPCinator continues to evolve through
+collaborative development, tabletop play-testing
+and iterative product improvement.
+
 [**Launch NPCinator**](https://npcinator.com)
 
 ## Features

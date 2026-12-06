@@ -4,7 +4,18 @@ Product context
 
 NPCinator is an offline-capable D&D character generation application intended to support rapid improvisation during tabletop role-playing sessions.
 
-The interface modernisation aims to improve immersion, readability, accessibility and interaction efficiency while preserving existing generation functionality.
+The original application was developed
+and publicly released in 2024, with
+iterative improvements to character
+generation, narrative content, branding
+and responsive presentation.
+
+This decision log records a subsequent
+phase of that ongoing development process.
+
+Earlier implementation and design changes
+are preserved in the
+[repository history](https://github.com/Wraith908/personal-website/commits/main/).
 
 ## Research limitations
 

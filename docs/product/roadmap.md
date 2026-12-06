@@ -202,7 +202,7 @@ duplication and unsupported claims.
 | ----- | --------------------------------------------- | -------- |
 | B2.1  | README accuracy and simplification            | Complete |
 | B2.2  | UX documentation reconciliation               | Complete |
-| B2.3  | Development case study                        | Planned  |
+| B2.3  | Development case study                        | Complete |
 | B2.4  | Licensing, attribution and content provenance | Planned  |
 
 ### B3 — Name pronounceability
