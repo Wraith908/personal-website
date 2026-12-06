@@ -178,29 +178,32 @@ Commitment: Required.
 Establish maintained documentation that connects
 customer needs, product design and delivery.
 
-| Story | Deliverable                               | Status   |
-| ----- | ----------------------------------------- | -------- |
-| B1.1  | Product vision and customer profile       | Complete |
-| B1.2  | Product roadmap                           | Complete |
-| B1.3  | Customer journey map                      | Complete |
-| B1.4  | Service blueprint                         | Complete |
-| B1.5  | Research and feedback framework           | Complete |
-| B1.6  | Fork readiness and portfolio preservation | Planned  |
+| Story | Deliverable                         | Status   |
+| ----- | ----------------------------------- | -------- |
+| B1.1  | Product vision and customer profile | Complete |
+| B1.2  | Product roadmap                     | Complete |
+| B1.3  | Customer journey map                | Complete |
+| B1.4  | Service blueprint                   | Complete |
+| B1.5  | Research and feedback framework     | Complete |
+| B1.6  | Release and evidence preservation   | Complete |
 
 ### B2 — Documentation reconciliation
 
-Status: Planned.
+Status: In progress.
 Commitment: Required.
 
 Review existing documentation against the
 implemented application.
 
-Update development instructions, privacy
-information, architecture descriptions,
-product capabilities and portfolio evidence.
+Remove outdated statements, unnecessary
+duplication and unsupported claims.
 
-Remove outdated statements and identify
-remaining documentation inconsistencies.
+| Story | Deliverable                                   | Status   |
+| ----- | --------------------------------------------- | -------- |
+| B2.1  | README accuracy and simplification            | Complete |
+| B2.2  | UX documentation reconciliation               | Planned  |
+| B2.3  | Development case study                        | Planned  |
+| B2.4  | Licensing, attribution and content provenance | Planned  |
 
 ### B3 — Name pronounceability
 

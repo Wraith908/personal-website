@@ -2,95 +2,125 @@
 
 Create memorable characters for your next adventure.
 
-NPCinator is a data-driven non-player character (NPC) generator for Dungeons & Dragons 5th Edition (2014). Designed for Dungeon Masters, it creates distinctive characters with backgrounds, motivations, challenges and allegiances, ready to introduce into a tabletop role-playing campaign.
+NPCinator is a free, data-driven non-player character
+(NPC) generator for Dungeons & Dragons 5th Edition
+(2014).
+
+Designed for Dungeon Masters, it generates distinctive
+characters with backgrounds, motivations, challenges
+and allegiances for session preparation and live
+tabletop improvisation.
 
 [**Launch NPCinator**](https://npcinator.com)
 
 ## Features
 
-- Generate characters, heroes, villains, sidekicks and lackeys.
-- Weighted character generation based on narrative archetypes.
-- Contextual patron selection using alignment, class and subclass preferences.
+- Generate characters, heroes, villains, sidekicks
+  and lackeys.
+- Weighted narrative generation based on character
+  archetypes.
+- Contextual patron selection.
 - Procedurally generated fantasy names.
 - Independently re-roll individual character attributes.
-- Generate and compare multiple NPCs.
-- Copy complete character descriptions to the clipboard.
-- Delete characters with undo support.
-- Sourcebook references for further reading.
+- Generate and compare multiple characters.
+- Copy character descriptions to the clipboard.
+- Delete characters and recover the most recent
+  deletion using Revivify.
+- Clear multiple characters using Banish All.
+- Discover relevant published material through
+  sourcebook references.
+- Preserve and recover the current character collection.
+- Responsive mobile, tablet and desktop layouts.
+- Optional atmospheric reveal animation.
 - Installable Progressive Web Application (PWA).
-- Offline character generation after initial loading.
+- Offline generation and collection management
+  after successful caching.
+- Controlled application updates.
 
 No account or subscription is required.
 
 ## Technology
 
-| Technology            | Purpose                                                   |
-| --------------------- | --------------------------------------------------------- |
-| React                 | Component-based interface                                 |
-| TypeScript            | Type-safe application development                         |
-| Vite                  | Development and production build tooling                  |
-| JSON                  | Structured narrative datasets and weighting configuration |
-| Workbox               | Service worker and offline functionality                  |
-| Vitest                | Unit and component testing                                |
-| React Testing Library | Component behaviour validation                            |
-| Playwright            | Browser and end-to-end regression testing                 |
-| axe-core              | Automated accessibility assessment                        |
-| ESLint                | Static code analysis                                      |
-| Prettier              | Consistent source formatting                              |
-| Netlify               | Hosting and continuous deployment                         |
-| GitHub Actions        | Scheduled browser compatibility testing                   |
-| Dependabot            | Automated dependency maintenance                          |
+| Technology            | Purpose                                         |
+| --------------------- | ----------------------------------------------- |
+| React                 | Component-based interface                       |
+| TypeScript            | Type-safe application development               |
+| Vite                  | Development and production builds               |
+| JSON                  | Structured datasets and weighting configuration |
+| Workbox               | Service worker and offline operation            |
+| Vitest                | Unit and component testing                      |
+| React Testing Library | Component behaviour validation                  |
+| Playwright            | Browser and application lifecycle testing       |
+| axe-core              | Automated accessibility assessment              |
+| ESLint                | Static code analysis                            |
+| Prettier              | Consistent formatting                           |
+| Netlify               | Hosting and continuous deployment               |
+| GitHub Actions        | Compatibility testing and visual QA             |
+| Dependabot            | Dependency maintenance                          |
 
 ## Architecture
 
-NPCinator is a client-side application. Character generation takes place entirely within the browser, avoiding the need for a dedicated application server or database.
+NPCinator is a client-side application.
 
-The application separates structured narrative data, generation algorithms, data models and interface components.
+Character generation takes place entirely within
+the browser without requiring a dedicated application
+server or database.
 
+```mermaid
+flowchart TD
+    A["Content datasets"] --> B["Character generation"]
+    C["Weighting configuration"] --> B
+    B --> D["Character model"]
+    D --> E["React interface"]
+    E --> F["Clipboard output"]
+    E <--> G["Collection state"]
+    G <--> H["Session storage"]
+    G <--> I["Durable local backup"]
+    J["Netlify deployment"] --> K["Application assets"]
+    K --> L["Service worker cache"]
+    L --> E
 ```
-Structured datasets
-        |
-        v
-Character generation engine
-        |
-        +-- Weighted narrative selection
-        +-- Contextual patron selection
-        +-- Procedural name generation
-        |
-        v
-Character data model
-        |
-        v
-React interface / Clipboard output
-```
 
-### Design principles
+The application separates narrative datasets,
+generation algorithms, data models, interface
+components and browser storage services.
 
-- Offline first: Character generation remains available without an active internet connection once application resources have been cached.
-- Data-driven: Narrative content and weighting configuration are maintained separately from interface components.
-- Contextual randomness: Weighted selection creates coherent characters without eliminating unexpected combinations.
-- Incremental delivery: Features are developed and validated through small, independently deployable changes.
-- Proportionate architecture: Technology and infrastructure are selected to meet actual product requirements rather than anticipated complexity.
+The service worker supports offline operation
+and controlled application updates.
+
+See the [service blueprint](docs/ux/service-blueprint.md)
+for the relationship between customer interactions,
+application processing and supporting infrastructure.
 
 ## Repository structure
 
-```
+```text
 src/
-  components/       React interface components
-  data/             Narrative datasets and configuration
-  models/           TypeScript data models
+  components/          Interface components
+  data/                Narrative datasets and configuration
+  hooks/               State and lifecycle coordination
+  models/              TypeScript data models
+  services/            Persistence, recovery and diagnostics
+  styles/              Interface styles and design tokens
   characterGenerator.ts
   patronSelection.ts
   weightedPick.ts
   pwaUpdates.ts
   sw.ts
-scripts/            Dataset validation and maintenance
-tests/browser/      End-to-end browser tests
-public/             Static assets and PWA manifest
-.github/workflows/  Scheduled compatibility testing
+scripts/               Development and verification tooling
+tests/
+  browser/             Browser regression tests
+  pwa/                 Application lifecycle tests
+public/                Static assets and PWA manifest
+docs/
+  product/             Product direction and roadmap
+  ux/                  Design and evaluation records
+  portfolio/           Development case study
+.github/workflows/     Automated verification workflows
 ```
 
-Unit and component tests are maintained alongside the relevant source modules.
+Unit and component tests are maintained alongside
+the relevant source modules.
 
 ## Local development
 
@@ -100,9 +130,12 @@ Unit and component tests are maintained alongside the relevant source modules.
 - npm
 - Git
 
+The repository's `.nvmrc` identifies the Node.js
+version used by the configured build environment.
+
 ### Getting started
 
-```
+```bash
 git clone https://github.com/Wraith908/personal-website.git
 cd personal-website
 npm ci
@@ -111,123 +144,211 @@ npm run dev
 
 Open the local address displayed by Vite.
 
+GitHub Codespaces can also be used for browser-based
+development.
+
 ### Development commands
 
 | Command                    | Purpose                                |
 | -------------------------- | -------------------------------------- |
-| npm run dev                | Start the development server           |
-| npm run typecheck          | Validate TypeScript                    |
-| npm run lint               | Static code analysis                   |
-| npm run lint:fix           | Correct lint violations                |
-| npm run format             | Format source code                     |
-| npm run format:check       | Validate formatting                    |
-| npm run check:duplicates   | Check datasets for duplicate entries   |
-| npm test                   | Run unit and component tests           |
-| npm run test:watch         | Run tests in watch mode                |
-| npm run check              | Run application validation checks      |
-| npm run build              | Validate and create a production build |
-| npm run preview            | Preview the production build           |
-| npm run test:browser:build | Run Chromium regression tests          |
-| npm run test:browser       | Run the full browser test suite        |
+| `npm run dev`              | Start the development server           |
+| `npm run build`            | Validate and create a production build |
+| `npm run preview`          | Preview the production build           |
+| `npm run typecheck`        | Validate TypeScript                    |
+| `npm run lint`             | Static code analysis                   |
+| `npm run lint:fix`         | Apply available lint corrections       |
+| `npm run format`           | Format source and documentation        |
+| `npm run format:check`     | Check formatting                       |
+| `npm run check:duplicates` | Check datasets for duplicate entries   |
+| `npm test`                 | Run unit and component tests           |
+| `npm run test:watch`       | Run tests in watch mode                |
+| `npm run check`            | Run application validation checks      |
 
-Install browser testing dependencies before running Playwright for the first time:
+## Verification
 
+Install Chromium and its required system dependencies
+before running browser verification in a Linux
+development environment:
+
+```bash
+npx playwright install --with-deps --only-shell chromium
+```
+
+Use the unified verification commands to run
+appropriate checks for the scope of a change.
+
+| Command                        | Scope                                                               |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `npm run verify:quick`         | Static checks, unit tests, production build and Chromium regression |
+| `npm run verify`               | Quick verification and PWA lifecycle tests                          |
+| `npm run verify:pwa`           | Versioned PWA builds and lifecycle tests                            |
+| `npm run verify:pwa:repeat`    | Repeated PWA lifecycle verification                                 |
+| `npm run verify:compatibility` | Application checks and cross-browser regression                     |
+| `npm run verify:performance`   | Application checks, build and performance measurement               |
+| `npm run build:log`            | Logged application checks and production build                      |
+| `npm run test:browser:log`     | Logged Chromium regression against a production build               |
+
+Cross-browser verification requires the additional
+Playwright browser engines:
+
+```bash
 npx playwright install --with-deps
+```
 
-## Development verification
+The verification runner formats source files during
+applicable verification modes.
 
-Run `npm run verify` to format source files, validate
-TypeScript, check lint rules, discover browser tests,
-validate datasets, build the application and execute
-Chromium regression tests.
+Review any resulting changes before committing.
 
-Detailed results are written to `build.log` and
-`browser.log`.
+### Verification reports
 
-## Visual QA
+| Location                 | Contents                                                |
+| ------------------------ | ------------------------------------------------------- |
+| `logs/verify.log`        | Consolidated verification report                        |
+| `logs/errors.log`        | Details of a failed verification stage, when applicable |
+| `logs/`                  | Individual verification stage logs                      |
+| `test-results/`          | Structured unit and browser test results                |
+| `playwright-report/`     | Browser test report                                     |
+| `pwa-test-results/`      | PWA lifecycle test results                              |
+| `pwa-playwright-report/` | PWA lifecycle test report                               |
+| `performance-results/`   | Performance measurement results                         |
 
-Run `npm run ux:capture -- milestone-name` after
-verification to capture representative mobile, tablet
-and desktop layouts.
+Verification stops when a required stage fails.
 
-Add `--full` to include all configured viewports and
-empty-state screenshots.
+Generated reports may be replaced by subsequent
+verification runs.
 
-The Visual QA captures GitHub Actions workflow provides
-downloadable screenshots, metadata and verification
-reports without requiring an active Codespace.
+### Visual QA
 
-## Design documentation
+Build the application before capturing representative
+interface screenshots:
 
-See `docs/ux/` for the product design brief, design
-system, decision log and usability review.
+```bash
+npm run build
+npm run ux:capture -- milestone-name
+```
 
-The evolving portfolio case study is maintained in
-`docs/portfolio/`.
+Add `--full` to include all configured viewports
+and empty-state screenshots:
+
+```bash
+npm run ux:capture -- milestone-name --full
+```
+
+Screenshots and capture metadata are written to
+`ux-captures/`.
+
+The Visual QA captures GitHub Actions workflow
+also supports screenshot capture without requiring
+an active Codespace.
 
 ## Quality assurance
 
-The application uses automated validation across multiple layers:
+Automated verification covers character generation,
+component behaviour, collection management,
+responsive layouts, accessibility checks,
+offline operation and application updates.
 
-- Strict TypeScript compilation.
-- Automated static code analysis with ESLint.
-- Consistent source formatting with Prettier.
-- Structured dataset validation and duplicate detection.
-- Character generation and weighting tests.
-- Component behaviour and interaction tests.
-- Clipboard, deletion and undo regression tests.
-- Responsive layout checks.
-- Accessibility assessments.
-- Offline functionality tests.
-- Cross-browser compatibility testing.
+A scheduled GitHub Actions workflow checks the
+production website using current Chromium,
+Firefox and WebKit browser testing engines.
 
-Production builds run application validation and Chromium regression tests before deployment.
+Automated verification is complemented by
+physical device testing and Dungeon Master
+play-testing.
 
-A scheduled GitHub Actions workflow checks the production website against current Chromium, Firefox and WebKit browser testing engines.
+See the [usability review](docs/ux/usability-review.md)
+and [performance history](docs/ux/performance-history.md)
+for recorded findings and limitations.
 
 ## Deployment
 
-NPCinator is hosted on Netlify with automated deployment from the main development branch.
+NPCinator is hosted on Netlify with automated
+deployment from the main development branch.
 
-The deployment pipeline validates the application, creates an optimised production build and runs browser regression tests.
+The deployment pipeline validates the application,
+creates an optimised production build and runs
+Chromium regression tests before publication.
 
-The Progressive Web Application uses a service worker to cache application resources and support offline operation. Available application updates can be installed without unexpectedly interrupting an active character generation session.
+PWA lifecycle verification and broader browser
+compatibility testing are supported by separate
+verification processes.
 
-Release version and build identification are displayed in the application footer.
+Application version, build identifier and build
+date are displayed in the footer.
 
-## Privacy
+## Privacy and local storage
 
-Character generation occurs locally within the browser. Generated NPCs are not uploaded to an application server.
+Character generation takes place locally within
+the browser.
 
-The current character collection is held in browser memory and is cleared when the application is refreshed or closed.
+Generated characters are not uploaded to an
+application server.
 
-Standard website hosting may record technical connection information.
+The current character collection is preserved
+using browser session storage and durable local
+browser storage.
 
-## Roadmap
+The collection includes active characters and
+the most recently deleted character awaiting
+Revivify, where applicable.
 
-Planned improvements include:
+Stored collections can be restored after
+refreshing, reopening or updating the application.
 
-- Responsive interface and accessibility enhancements.
-- Automatic local character persistence.
-- Improved weighted name and syllable generation.
-- Nicknames, titles and aliases.
-- Owned sourcebook filtering.
-- Character collection import and export.
-- NPC relationships and interconnected character groups.
-- Versioned generation API.
-- Discord and campaign management integration.
-- Attribute locking and selective regeneration.
+Conflicting collections require explicit
+resolution rather than silent replacement.
+
+Browser storage is specific to the browser
+and device. It may become unavailable or be
+removed when website data is cleared.
+
+Local diagnostic history supports investigation
+of unexpected application lifecycle, storage
+and update behaviour.
+
+The service worker caches application resources
+to support offline operation.
+
+Standard website hosting may record technical
+connection information.
+
+## Product and design documentation
+
+| Document                                                       | Purpose                                           |
+| -------------------------------------------------------------- | ------------------------------------------------- |
+| [Product vision](docs/product/vision.md)                       | Product purpose and boundaries                    |
+| [Product roadmap](docs/product/roadmap.md)                     | Development priorities and progress               |
+| [Customer profile](docs/product/customer-profile.md)           | Customer needs and research limitations           |
+| [Customer journey](docs/ux/customer-journey.md)                | Preparation and live-play experience              |
+| [Service blueprint](docs/ux/service-blueprint.md)              | Customer experience and supporting implementation |
+| [Research and feedback](docs/product/research-and-feedback.md) | Evidence collection and prioritisation            |
+| [Design brief](docs/ux/design-brief.md)                        | Design objectives and constraints                 |
+| [Design system](docs/ux/design-system.md)                      | Visual and interaction conventions                |
+| [Design decision log](docs/ux/decision-log.md)                 | Significant design and technical decisions        |
+| [Usability review](docs/ux/usability-review.md)                | Observations and outstanding limitations          |
+| [Performance history](docs/ux/performance-history.md)          | Measured performance and regression assessment    |
+| [Development case study](docs/portfolio/case-study.md)         | Development approach and outcomes                 |
+
+The product roadmap is the maintained record
+of planned improvements and deferred scope.
 
 ## Content and attribution
 
-NPCinator is an independent tabletop role-playing companion and is not an official Wizards of the Coast product.
+NPCinator is an independent tabletop role-playing
+companion and is not an official Wizards of
+the Coast product.
 
-Certain narrative and reference material originates from Dungeons & Dragons publications and other authors. Refer to the application attribution information for applicable copyright and community content arrangements.
+Certain narrative and reference material
+originates from Dungeons & Dragons publications
+and other authors.
 
-Original application material is copyright 2024 by Jacob Neilands and Roland Neilands.
+Refer to the application's About & Credits
+section for attribution information.
 
-The availability of this source repository does not imply unrestricted redistribution rights for third-party content.
+Original application material is copyright
+2024 by Jacob Neilands and Roland Neilands.
 
-## Feedback
-
-Suggestions, defect reports and feature requests are welcome via the contact details in the website footer.
+The availability of this source repository
+does not imply unrestricted redistribution
+rights for third-party content.
