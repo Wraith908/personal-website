@@ -21,26 +21,58 @@ export default function FooterDetails() {
                     </p>
                     <h2>Copyright & Attribution</h2>
                     <p>
-                        Some information, such as class, race and patrons, is copyright Wizards of
-                        the Coast and/or other authors. Such material is used with permission under
-                        the Community Content Agreement for Dungeon Masters Guild.
+                        NPCinator is an independent, free character inspiration application. It is
+                        not approved, endorsed or sponsored by Wizards of the Coast.
                     </p>
                     <p>
-                        All other original material is copyright 2024 by{' '}
+                        References to published game material are provided to help Dungeon Masters
+                        discover and consult the original sourcebooks.
+                    </p>
+                    <p>
+                        Portions of the material referenced are the property of Wizards of the Coast
+                        LLC. NPCinator uses applicable material in accordance with the{' '}
+                        <a href="https://company.wizards.com/en/legal/fancontentpolicy">
+                            Fan Content Policy
+                        </a>
+                        , where permitted.
+                    </p>
+                    <p>
+                        This work includes material from the System Reference Document 5.1 (SRD 5.1)
+                        by Wizards of the Coast LLC, available at{' '}
+                        <a href="https://www.dndbeyond.com/srd">dndbeyond.com/srd</a>. The SRD 5.1
+                        is licensed under the{' '}
+                        <a href="https://creativecommons.org/licenses/by/4.0/">
+                            Creative Commons Attribution 4.0 International License
+                        </a>
+                        .
+                    </p>
+                    <p>
+                        Applicable SRD material is adapted into character classifications and
+                        narrative inspiration rather than reproduced as complete game rules.
+                    </p>
+                    <p>
+                        Original NPCinator material is copyright 2024–present by{' '}
                         <a href="https://www.linkedin.com/in/jacob-neilands-2748421b4/">
                             Jacob Neilands
                         </a>{' '}
                         and{' '}
-                        <a href="https://www.linkedin.com/in/rolandneilands/">Roland Neilands</a>{' '}
-                        and published under the Community Content Agreement for Dungeon Masters
-                        Guild.
+                        <a href="https://www.linkedin.com/in/rolandneilands/">Roland Neilands</a>.
+                    </p>
+                    <p>
+                        Third-party material remains subject to its respective rights and licence
+                        conditions.
+                    </p>
+                    <p>
+                        Cinzel and IM Fell English are licensed under the SIL Open Font License 1.1.
+                        Romantique Initials is by Character, based on alphabet artwork by Aridi.
                     </p>
                     <p>
                         Built with React and TypeScript. View the{' '}
-                        <a href="https://github.com/Wraith908/personal-website">
-                            source code on GitHub
-                        </a>
-                        .
+                        <a href="https://github.com/Wraith908/personal-website">source code</a> and{' '}
+                        <a href="https://github.com/Wraith908/personal-website/blob/main/docs/content-provenance.md">
+                            content and licensing information
+                        </a>{' '}
+                        on GitHub.
                     </p>
                     <h2>Privacy & Offline Use</h2>
                     <p>

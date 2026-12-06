@@ -203,7 +203,7 @@ duplication and unsupported claims.
 | B2.1  | README accuracy and simplification            | Complete |
 | B2.2  | UX documentation reconciliation               | Complete |
 | B2.3  | Development case study                        | Complete |
-| B2.4  | Licensing, attribution and content provenance | Planned  |
+| B2.4  | Licensing, attribution and content provenance | Complete |
 
 ### B3 — Name pronounceability
 
@@ -344,23 +344,32 @@ results and known limitations.
 Complete the final assessment against
 the release acceptance criteria.
 
-### B11 — Shared release and ownership transition
+Review outstanding content permissions
+and font artwork provenance recorded
+in [content provenance](../content-provenance.md).
 
-Status: Planned.
-Commitment: Required.
-Historical story: 14.
+### B11 — Shared release and repository transition
 
-Establish an identifiable shared release.
+Preserve a stable, independently accessible
+reference release for both contributors.
 
-Preserve the exact source revision and
-associated portfolio evidence.
+Establish the repository arrangements
+for continued collaborative development
+and active administration.
 
-Confirm contributor attribution, content
-licensing and ownership arrangements.
+Retain contributor development access
+and preserve existing copyright ownership.
 
-Complete the agreed repository transition
-without compromising the existing shared
-project.
+Evaluate repository forking, transfer
+and tagged reference releases against
+these objectives.
+
+Preserve relevant development history,
+release evidence and attribution.
+
+Confirm applicable content permissions
+and repository arrangements before
+completing the transition.
 
 ## Deferred scope
 
@@ -457,7 +466,7 @@ to the live application.
 
 Confirm release acceptance, contributor
 arrangements and relevant content rights
-before transitioning repository ownership.
+before transitioning repository administration.
 
 Preserve the identified shared release and
 its supporting evidence.
