@@ -20,6 +20,7 @@ mid-level software development capability.
 - [Customer profile](customer-profile.md)
 - [Customer journey map](../ux/customer-journey.md)
 - [Service blueprint](../ux/service-blueprint.md)
+- [Research and feedback framework](research-and-feedback.md)
 - [UX design brief](../ux/design-brief.md)
 - [Design system](../ux/design-system.md)
 - [Design decision log](../ux/decision-log.md)
@@ -157,7 +158,7 @@ customer needs, product design and delivery.
 | B1.2  | Product roadmap                           | Complete |
 | B1.3  | Customer journey map                      | Complete |
 | B1.4  | Service blueprint                         | Complete |
-| B1.5  | Research and feedback framework           | Planned  |
+| B1.5  | Research and feedback framework           | Complete |
 | B1.6  | Fork readiness and portfolio preservation | Planned  |
 
 ### B2 — Documentation reconciliation
