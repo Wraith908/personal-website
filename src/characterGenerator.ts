@@ -76,14 +76,14 @@ function differentWeightedEntry<T extends DataEntry>(
     return alternatives.length ? weightedPick(alternatives, charType) : current;
 }
 
-function weightedFragment(entries: readonly WeightedFragment[]): string {
+function weightedFragment(entries: readonly WeightedFragment[], random: () => number): string {
     const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
 
     if (!Number.isFinite(total) || total <= 0) {
         throw new Error('No weighted fragments available');
     }
 
-    let selection = Math.random() * total;
+    let selection = random() * total;
 
     for (const [fragment, weight] of entries) {
         selection -= weight;
@@ -102,21 +102,21 @@ function titleCaseWord(word: string): string {
     return word[0].toUpperCase() + word.slice(1).toLowerCase();
 }
 
-export function genFirstName(): string {
+export function genFirstName(random: () => number = Math.random): string {
     let firstName = '';
-    let vowelNext = Math.random() >= 0.5;
+    let vowelNext = random() >= 0.5;
 
-    const fragmentCount = Number(weightedFragment(fragmentCounts));
+    const fragmentCount = Number(weightedFragment(fragmentCounts, random));
 
     for (let i = 0; i < fragmentCount; i++) {
         if (vowelNext) {
-            firstName += weightedFragment(vowels);
+            firstName += weightedFragment(vowels, random);
         } else if (i === 0) {
-            firstName += weightedFragment(initialConsonants);
+            firstName += weightedFragment(initialConsonants, random);
         } else if (i === fragmentCount - 1) {
-            firstName += weightedFragment(finalConsonants);
+            firstName += weightedFragment(finalConsonants, random);
         } else {
-            firstName += weightedFragment(internalConsonants);
+            firstName += weightedFragment(internalConsonants, random);
         }
 
         vowelNext = !vowelNext;

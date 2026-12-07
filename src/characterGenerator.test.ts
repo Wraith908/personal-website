@@ -146,13 +146,17 @@ describe('First-name generation', () => {
     function sampleNames(count: number): string[] {
         let seed = 604;
 
-        vi.spyOn(Math, 'random').mockImplementation(() => {
+        const random = () => {
             seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
             return seed / 4294967296;
-        });
+        };
 
-        return Array.from({ length: count }, () => genFirstName());
+        return Array.from({ length: count }, () => genFirstName(random));
     }
+
+    it('repeats a name sequence from the same seed', () => {
+        expect(sampleNames(20)).toEqual(sampleNames(20));
+    });
 
     it('generates correctly formatted names', () => {
         for (const name of sampleNames(500)) {
