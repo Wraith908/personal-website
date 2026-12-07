@@ -44,12 +44,12 @@ const genders = ['A masculine', 'A feminine', 'An androgynous'];
 
 export const characterTypes = ['Character', 'Villain', 'Lackey', 'Hero', 'Sidekick'] as const;
 
-function randomEntry<T>(entries: readonly T[]): T {
+function randomEntry<T>(entries: readonly T[], random: () => number = Math.random): T {
     if (!entries.length) {
         throw new Error('No entries available');
     }
 
-    return entries[Math.floor(Math.random() * entries.length)];
+    return entries[Math.floor(random() * entries.length)];
 }
 
 function differentValue<T>(entries: readonly T[], current: T): T {
@@ -137,21 +137,25 @@ function differentFirstName(current: string): string {
     return current;
 }
 
-export function generateCharacter(id: number, charType: string): Card {
-    const charClass = randomEntry(classes);
+export function generateCharacter(
+    id: number,
+    charType: string,
+    random: () => number = Math.random
+): Card {
+    const charClass = randomEntry(classes, random);
 
     return {
         id,
         charType,
-        firstName: genFirstName(),
-        lastName: randomEntry(surnames),
-        genderPres: randomEntry(genders),
-        race: randomEntry(races),
+        firstName: genFirstName(random),
+        lastName: randomEntry(surnames, random),
+        genderPres: randomEntry(genders, random),
+        race: randomEntry(races, random),
         charClass,
-        background: weightedPick(backgrounds, charType),
-        challenge: weightedPick(challenges, charType),
-        goal: weightedPick(goals, charType),
-        patron: pickPatron(patrons, charType, charClass.text)
+        background: weightedPick(backgrounds, charType, random),
+        challenge: weightedPick(challenges, charType, random),
+        goal: weightedPick(goals, charType, random),
+        patron: pickPatron(patrons, charType, charClass.text, undefined, random)
     };
 }
 

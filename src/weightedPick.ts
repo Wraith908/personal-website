@@ -33,13 +33,17 @@ export function entryWeight(entry: DataEntry, charType: string): number {
     return Math.exp(weights.reduce((sum, weight) => sum + Math.log(weight), 0) / weights.length);
 }
 
-export function weightedPick<T extends DataEntry>(entries: readonly T[], charType: string): T {
+export function weightedPick<T extends DataEntry>(
+    entries: readonly T[],
+    charType: string,
+    random: () => number = Math.random
+): T {
     if (!entries.length) {
         throw new Error('No entries available');
     }
 
     if (charType === 'Character') {
-        return entries[Math.floor(Math.random() * entries.length)];
+        return entries[Math.floor(random() * entries.length)];
     }
 
     const candidates = entries
@@ -55,7 +59,7 @@ export function weightedPick<T extends DataEntry>(entries: readonly T[], charTyp
         throw new Error('No eligible entries');
     }
 
-    let roll = Math.random() * total;
+    let roll = random() * total;
 
     for (const candidate of candidates) {
         roll -= candidate.weight;

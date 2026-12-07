@@ -28,6 +28,20 @@ const fields: RerollField[] = [
 ];
 
 describe('Character generation', () => {
+    it.each(characterTypes)('repeats a full %s with the same random sequence', type => {
+        vi.spyOn(Math, 'random').mockImplementation(() => {
+            throw new Error('Generation must use the supplied random function');
+        });
+
+        function generateFromStart() {
+            const rolls = [0.12, 0.83, 0.36, 0.69];
+            let index = 0;
+
+            return generateCharacter(1, type, () => rolls[index++ % rolls.length]);
+        }
+
+        expect(generateFromStart()).toEqual(generateFromStart());
+    });
     it.each(characterTypes)('generates a complete %s', type => {
         const card = generateCharacter(1, type);
 

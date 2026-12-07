@@ -244,7 +244,8 @@ export function pickPatron(
     patrons: readonly PatronEntry[],
     charType: string,
     className: string,
-    excludeText?: string
+    excludeText?: string,
+    random: () => number = Math.random
 ): PatronEntry {
     if (!patrons.length) {
         throw new Error('No patrons available');
@@ -258,7 +259,7 @@ export function pickPatron(
 
     const total = weights.reduce((sum, weight) => sum + weight, 0);
 
-    let roll = Math.random() * total;
+    let roll = random() * total;
 
     for (let i = 0; i < candidates.length; i++) {
         roll -= weights[i];
