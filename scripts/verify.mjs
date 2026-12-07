@@ -260,6 +260,8 @@ function runStage(stage) {
     record(`${status === 0 ? 'PASS' : 'FAIL'}  ` + `${stage.name}${details} (${duration}s)`);
 
     if (status !== 0) {
+        console.error(output.trimEnd().split('\n').slice(-20).join('\n'));
+
         writeFileSync(
             errorLog,
             `FAILED: ${stage.name}\n` +
