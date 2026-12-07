@@ -36,7 +36,11 @@ Use decorative typography selectively, with conventional interface typography fo
 
 Evidence: Iterative review on iPad Safari identified insufficient wordmark legibility and horizontal overflow. Responsive sizing and layout regression checks were introduced.
 
-Outstanding: Portrait-mobile wordmark legibility, logo refresh and verification of underlying decorative font artwork rights.
+Font permission: Marwan Aridi gave NPCinator written permission
+to continue using the original initial caps. See
+[content attribution and licensing](../attribution.md#fonts-and-artwork).
+
+Outstanding: Portrait-mobile wordmark legibility and logo refresh.
 
 ## D002 — Responsive character collection
 

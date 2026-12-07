@@ -53,7 +53,8 @@ export default function FooterDetails() {
                     <p>Applicable SRD material is adapted for character inspiration.</p>
                     <p>
                         Cinzel and IM Fell English are licensed under the SIL Open Font License 1.1.
-                        Romantique Initials is by Character, based on alphabet artwork by Aridi.
+                        Romantique Initials is by Character. The original initial caps were designed
+                        by Marwan Aridi.{' '}
                     </p>
                     <p>
                         Built with React and TypeScript. View the{' '}

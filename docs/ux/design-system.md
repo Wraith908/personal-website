@@ -19,8 +19,8 @@ and dark verdigris surroundings.
 Fonts are hosted locally with conventional
 fallback typefaces.
 
-Decorative font artwork rights remain subject
-to verification.
+Marwan Aridi gave NPCinator written permission to continue using
+the original initial caps. See [content attribution and licensing](../attribution.md#fonts-and-artwork).
 
 ## Colour palette
 

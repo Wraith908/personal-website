@@ -102,21 +102,23 @@ content.
 
 ## Fonts and artwork
 
-| Asset                        | Source and rights                                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Cinzel                       | The Cinzel Project Authors; SIL Open Font License 1.1                                                  |
-| IM Fell English              | Igino Marini; SIL Open Font License 1.1                                                                |
-| Romantique Initials          | Character, based on original alphabet artwork by Aridi; broad permissions declared by the font creator |
-| NPCinator logo               | Original contributor artwork                                                                           |
-| PWA icons                    | Derived from the NPCinator logo                                                                        |
-| Decorative interface effects | Original application implementation                                                                    |
+| Asset                        | Source and rights                                                                       |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| Cinzel                       | The Cinzel Project Authors; SIL Open Font License 1.1                                   |
+| IM Fell English              | Igino Marini; SIL Open Font License 1.1                                                 |
+| Romantique Initials          | Typeface by Character. Original initial caps by Marwan Aridi, used with his permission. |
+| NPCinator logo               | Original contributor artwork                                                            |
+| PWA icons                    | Derived from the NPCinator logo                                                         |
+| Decorative interface effects | Original application implementation                                                     |
 
 Font licence and attribution files
 are retained in `public/fonts/`.
 
-Romantique Initials was released by Character in April 2007 under
-the font creator's declared public domain licence. The original
-alphabet artwork is credited to Aridi.
+Character released the Romantique Initials typeface in April 2007
+under a declared public domain licence. Marwan Aridi designed the
+original initial caps and gave NPCinator written permission to
+continue using them free of charge. He suggested a small credit
+line naming him as the designer.
 
 [Original font distribution](https://www.fontspace.com/romantique-initials-font-f1711).
 
