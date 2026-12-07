@@ -57,6 +57,18 @@ describe('Character generation', () => {
 });
 
 describe('Individual field re-roll', () => {
+    it.each(fields)('repeats a %s re-roll with the same random value', field => {
+        const original = generateCharacter(1, 'Hero', () => 0.12);
+
+        vi.spyOn(Math, 'random').mockImplementation(() => {
+            throw new Error('Re-roll must use the supplied random function');
+        });
+
+        const random = () => 0.83;
+        const updated = rerollCharacter(original, field, random);
+
+        expect(updated).toEqual(rerollCharacter(original, field, random));
+    });
     it.each(fields)('changes only %s', field => {
         const original = generateCharacter(1, 'Hero');
 

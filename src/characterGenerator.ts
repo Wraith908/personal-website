@@ -52,28 +52,33 @@ function randomEntry<T>(entries: readonly T[], random: () => number = Math.rando
     return entries[Math.floor(random() * entries.length)];
 }
 
-function differentValue<T>(entries: readonly T[], current: T): T {
+function differentValue<T>(entries: readonly T[], current: T, random: () => number): T {
     const alternatives = entries.filter(entry => entry !== current);
 
-    return alternatives.length ? randomEntry(alternatives) : current;
+    return alternatives.length ? randomEntry(alternatives, random) : current;
 }
 
-function differentEntry<T extends DataEntry>(entries: readonly T[], current: T): T {
+function differentEntry<T extends DataEntry>(
+    entries: readonly T[],
+    current: T,
+    random: () => number
+): T {
     const alternatives = entries.filter(entry => entry.text !== current.text);
 
-    return alternatives.length ? randomEntry(alternatives) : current;
+    return alternatives.length ? randomEntry(alternatives, random) : current;
 }
 
 function differentWeightedEntry<T extends DataEntry>(
     entries: readonly T[],
     current: T,
-    charType: string
+    charType: string,
+    random: () => number
 ): T {
     const alternatives = entries.filter(
         entry => entry.text !== current.text && entryWeight(entry, charType) > 0
     );
 
-    return alternatives.length ? weightedPick(alternatives, charType) : current;
+    return alternatives.length ? weightedPick(alternatives, charType, random) : current;
 }
 
 function weightedFragment(entries: readonly WeightedFragment[], random: () => number): string {
@@ -125,9 +130,9 @@ export function genFirstName(random: () => number = Math.random): string {
     return titleCaseWord(firstName);
 }
 
-function differentFirstName(current: string): string {
+function differentFirstName(current: string, random: () => number): string {
     for (let attempt = 0; attempt < 20; attempt++) {
-        const candidate = genFirstName();
+        const candidate = genFirstName(random);
 
         if (candidate && candidate !== current) {
             return candidate;
@@ -158,61 +163,75 @@ export function generateCharacter(
         patron: pickPatron(patrons, charType, charClass.text, undefined, random)
     };
 }
-
-export function rerollCharacter(card: Card, field: RerollField): Card {
+export function rerollCharacter(
+    card: Card,
+    field: RerollField,
+    random: () => number = Math.random
+): Card {
     switch (field) {
         case 'firstName':
             return {
                 ...card,
-                firstName: differentFirstName(card.firstName)
+                firstName: differentFirstName(card.firstName, random)
             };
 
         case 'lastName':
             return {
                 ...card,
-                lastName: differentValue(surnames, card.lastName)
+                lastName: differentValue(surnames, card.lastName, random)
             };
 
         case 'genderPres':
             return {
                 ...card,
-                genderPres: differentValue(genders, card.genderPres)
+                genderPres: differentValue(genders, card.genderPres, random)
             };
 
         case 'race':
             return {
                 ...card,
-                race: differentEntry(races, card.race)
+                race: differentEntry(races, card.race, random)
             };
 
         case 'charClass':
             return {
                 ...card,
-                charClass: differentEntry(classes, card.charClass)
+                charClass: differentEntry(classes, card.charClass, random)
             };
 
         case 'background':
             return {
                 ...card,
-                background: differentWeightedEntry(backgrounds, card.background, card.charType)
+                background: differentWeightedEntry(
+                    backgrounds,
+                    card.background,
+                    card.charType,
+                    random
+                )
             };
 
         case 'goal':
             return {
                 ...card,
-                goal: differentWeightedEntry(goals, card.goal, card.charType)
+                goal: differentWeightedEntry(goals, card.goal, card.charType, random)
             };
 
         case 'challenge':
             return {
                 ...card,
-                challenge: differentWeightedEntry(challenges, card.challenge, card.charType)
+                challenge: differentWeightedEntry(challenges, card.challenge, card.charType, random)
             };
 
         case 'patron':
             return {
                 ...card,
-                patron: pickPatron(patrons, card.charType, card.charClass.text, card.patron.text)
+                patron: pickPatron(
+                    patrons,
+                    card.charType,
+                    card.charClass.text,
+                    card.patron.text,
+                    random
+                )
             };
     }
 }
