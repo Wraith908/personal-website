@@ -273,21 +273,16 @@ demonstrated benefit.
 
 ### B6 — Reusable generation engine
 
-Status: Planned.
+Status: Complete.
 Commitment: Required.
 Historical story: 6.5.
 
-Establish clear separation between character
-generation logic and application presentation.
-
-Enable generation functionality to be tested
-and exercised independently of React and
-browser-specific infrastructure.
-
-Preserve existing generation behaviour.
-
-Prefer straightforward modular implementation
-over unnecessary architectural abstraction.
+The [character generator](../../src/characterGenerator.ts)
+exposes generation and field re-roll functions to the
+React interface. The [generator tests](../../src/characterGenerator.test.ts)
+exercise these functions directly in Node, covering all
+character types and verifying that each re-roll changes
+only the selected field.
 
 ### B7 — Deterministic generation
 
