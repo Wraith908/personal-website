@@ -19,7 +19,7 @@ const pwaReport = 'pwa-test-results/results.json';
 const stages = {
     format: {
         name: 'Formatting',
-        command: 'format',
+        command: 'format:check',
         log: 'format'
     },
     typecheck: {
