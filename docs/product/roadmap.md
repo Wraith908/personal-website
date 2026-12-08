@@ -286,17 +286,15 @@ only the selected field.
 
 ### B7 — Deterministic generation
 
-Status: Planned.
+Status: Complete.
 Commitment: Required.
 
-Enable reproducible generation through an
-explicitly controlled random source.
-
-Improve the reliability of generation tests
-and representative quality assessments.
-
-Retain varied random generation during
-ordinary application use.
+First-name generation, full character generation,
+and individual field re-rolls accept an optional
+random function. Tests cover repeatable name
+sequences, all five character types, and all nine
+re-roll fields. Ordinary application use defaults
+to Math.random.
 
 ### B8 — Portable NPC data model
 
