@@ -330,8 +330,14 @@ and durable collection recovery.
 Agree the smallest useful implementation
 before committing development effort.
 
-Import and export are not unconditional
-shared-release requirements.
+Shared-release decision for B8 and B9: defer a portable
+NPC schema and structured import and export. Use the
+existing single-NPC clipboard text for campaign notes
+and retain the versioned browser collection recovery.
+
+Revisit when a campaign workflow needs structured fields
+that the clipboard text cannot carry, or when collection
+transfer between browsers or devices is required.
 
 ### B10 — Portfolio evidence and release acceptance
 
