@@ -14,3 +14,32 @@ The automated accessibility audit reported zero violations across
 five tested views. Manual colour-contrast checks remain open.
 The Chromium run provides automated coverage. Physical iPad Safari
 and VoiceOver results are tracked separately.
+
+## Performance verification
+
+Measured on 8 December 2026 at clean revision
+[`61a02d9`](https://github.com/Wraith908/personal-website/commit/61a02d9cc6681004c0be9fbd47b4c85a7124a670)
+using `npm run performance:baseline`. Compared with the
+[5 December benchmark](../ux/performance-history.md#64e3c4b--final-pwa-performance-verification)
+at `61210a2`.
+
+| Metric                          |    5 December |    8 December |
+| ------------------------------- | ------------: | ------------: |
+| Raw production assets           |    644.34 KiB |    648.34 KiB |
+| Gzip production assets          |    377.35 KiB |    378.09 KiB |
+| Brotli production assets        |    362.39 KiB |    362.86 KiB |
+| Cold-load resource transfer     | 277,619 bytes | 278,376 bytes |
+| First contentful paint, median  |        212 ms |        188 ms |
+| First contentful paint, maximum |        232 ms |        320 ms |
+| Slowest generation sample       |       85.7 ms |       60.4 ms |
+| Slowest re-roll sample          |       49.6 ms |       35.3 ms |
+
+No material regression was observed in the local benchmark.
+All sampled interactions stayed below 100 ms. The cold-load
+median improved, with one slower sample.
+
+Both runs used Chromium 159.0.8154.6, a 1440×900 viewport,
+seed 604 and five samples, on different Codespaces CPU models.
+These are synthetic local measurements with service workers blocked
+and reduced motion enabled. Production Lighthouse and physical-device
+performance remain separate checks.
