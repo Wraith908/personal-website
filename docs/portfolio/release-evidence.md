@@ -43,3 +43,16 @@ seed 604 and five samples, on different Codespaces CPU models.
 These are synthetic local measurements with service workers blocked
 and reduced motion enabled. Production Lighthouse and physical-device
 performance remain separate checks.
+
+## Visual and iPad Safari verification
+
+[Release screenshots](screenshots/release-0-2-0/) show the empty
+mobile view and populated mobile, tablet and desktop layouts.
+[Capture metadata](screenshots/release-0-2-0/metrics.json)
+identifies Chromium build `1a85105` and records no horizontal
+overflow across the five tested viewports.
+
+The Revivify check passed on a physical iPad in Safari on build
+`5947908`. The [Revivify screenshot](screenshots/release-0-2-0/ipad-safari-revivify.jpg)
+records the state before restoration. The manual check confirmed
+that Revivify returned the deleted NPC to its original position.
