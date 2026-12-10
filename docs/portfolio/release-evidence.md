@@ -79,3 +79,9 @@ background gradient endpoints. Banish All hover text contrast
 improved from 4.25:1 to 6.56:1 by using ivory text on blue.
 Scry and Banish All hover feedback passed a manual check on
 iPad Safari.
+
+### Final candidate verification
+
+`npm run verify` passed all 10 stages in Codespaces on revision
+`4bdcdd9776fa54e1125c2d3a1ce42a492257cd44`, including the production
+build, Chromium regression tests and PWA lifecycle tests.
