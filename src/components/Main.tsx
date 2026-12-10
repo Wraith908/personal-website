@@ -61,6 +61,7 @@ export default function Main() {
     const [revealingIds, setRevealingIds] = useState<number[]>([]);
     const [banishingCards, setBanishingCards] = useState<Card[]>([]);
     const [announcement, setAnnouncement] = useState('');
+    const [restoredCardId, setRestoredCardId] = useState<number | null>(null);
 
     if (!motionEnabled && revealingIds.length > 0) {
         setRevealingIds([]);
@@ -106,12 +107,6 @@ export default function Main() {
                 button.focus();
             } else {
                 scryButtonRef.current?.focus();
-            }
-
-            const restored = charList.find(card => card.id === target);
-
-            if (restored) {
-                setAnnouncement(`${restored.firstName} ${restored.lastName} restored.`);
             }
         }
     }, [charList, deletedCard, banishing]);
@@ -167,6 +162,7 @@ export default function Main() {
         finishReveal(cardId);
 
         pendingFocus.current = 'undo';
+        setRestoredCardId(null);
 
         setDeletedCard(card);
 
@@ -182,7 +178,8 @@ export default function Main() {
         const restored = deletedCard;
 
         pendingFocus.current = restored.id;
-
+        setRestoredCardId(restored.id);
+        setAnnouncement('');
         setCharList(previous => [...previous, restored].sort((a, b) => b.id - a.id));
 
         setDeletedCard(null);
@@ -440,6 +437,8 @@ export default function Main() {
                     <CharCard
                         key={card.id}
                         char={card}
+                        justRestored={restoredCardId === card.id}
+                        onDeleteBlur={() => setRestoredCardId(null)}
                         mutationsDisabled={Boolean(conflict)}
 
                         reveal={motionEnabled && revealingIds.includes(card.id)}

@@ -11,6 +11,8 @@ interface CardProps {
     char: Card;
     onReroll: (field: RerollField) => void;
     onDelete: () => void;
+    justRestored?: boolean;
+    onDeleteBlur?: () => void;
     mutationsDisabled?: boolean;
     reveal?: boolean;
     banishing?: boolean;
@@ -65,6 +67,8 @@ export default function CharCard({
     char,
     onReroll,
     onDelete,
+    justRestored = false,
+    onDeleteBlur,
     mutationsDisabled = false,
     reveal = false,
     banishing = false,
@@ -149,9 +153,15 @@ export default function CharCard({
                             type="button"
                             className="card-action delete-action"
                             id={`npc-${char.id}-delete`}
-                            aria-label="Delete NPC"
+                            aria-label={
+                                justRestored
+                                    ? `Delete NPC. ${char.firstName} ${char.lastName} restored.`
+                                    : 'Delete NPC'
+                            }
                             title="Delete NPC"
                             onClick={onDelete}
+                            onBlur={justRestored ? onDeleteBlur : undefined}
+
                             disabled={mutationsDisabled}
                         >
                             <svg viewBox="0 0 24 24" aria-hidden="true">

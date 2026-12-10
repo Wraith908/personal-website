@@ -970,10 +970,21 @@ test('keyboard deletion and restoration manage focus', async ({ page }) => {
 
     await page.keyboard.press('Enter');
 
-    await expect(page.locator('.card')).toHaveCount(1);
-    await expect(remove).toBeFocused();
+    const restoredCard = page.locator('.card');
 
-    await expect(page.locator('#npc-announcement')).toContainText('restored.');
+    await expect(restoredCard).toHaveCount(1);
+
+    const restoredName = await restoredCard.locator('.cardName').getAttribute('aria-label');
+    const restoredDelete = restoredCard.getByRole('button', {
+        name: `Delete NPC. ${restoredName} restored.`,
+        exact: true
+    });
+
+    await expect(restoredDelete).toBeFocused();
+
+    await page.getByRole('button', { name: 'Scry', exact: true }).focus();
+
+    await expect(remove).toBeVisible();
 });
 
 test('dismissing undo returns keyboard focus to Scry', async ({ page }) => {
