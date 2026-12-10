@@ -56,3 +56,12 @@ The Revivify check passed on a physical iPad in Safari on build
 `5947908`. The [Revivify screenshot](screenshots/release-0-2-0/ipad-safari-revivify.jpg)
 records the state before restoration. The manual check confirmed
 that Revivify returned the deleted NPC to its original position.
+
+### VoiceOver on iPad Safari
+
+Character type selection, Scry, first-name re-roll and deletion
+passed on a physical iPad. Revivify initially restored the NPC
+and moved focus correctly, but VoiceOver missed the confirmation.
+The [follow-up change](https://github.com/Wraith908/personal-website/commit/e38323e7219c0eda4bc36dc864ee2888850dab0b)
+adds the confirmation to the focused Delete button's accessible
+name until focus leaves it. The iPad retest passed.
