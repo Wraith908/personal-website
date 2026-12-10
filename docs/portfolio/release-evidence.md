@@ -65,3 +65,9 @@ and moved focus correctly, but VoiceOver missed the confirmation.
 The [follow-up change](https://github.com/Wraith908/personal-website/commit/e38323e7219c0eda4bc36dc864ee2888850dab0b)
 adds the confirmation to the focused Delete button's accessible
 name until focus leaves it. The iPad retest passed.
+
+### Verification after the VoiceOver fix
+
+`npm run verify` passed all 10 stages in Codespaces on revision
+`3e4fcde384fa953a84484748b751c390693e2a84`, including the build,
+Chromium regression tests and PWA lifecycle tests.
