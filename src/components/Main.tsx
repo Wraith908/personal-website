@@ -107,6 +107,12 @@ export default function Main() {
             } else {
                 scryButtonRef.current?.focus();
             }
+
+            const restored = charList.find(card => card.id === target);
+
+            if (restored) {
+                setAnnouncement(`${restored.firstName} ${restored.lastName} restored.`);
+            }
         }
     }, [charList, deletedCard, banishing]);
 
@@ -180,8 +186,6 @@ export default function Main() {
         setCharList(previous => [...previous, restored].sort((a, b) => b.id - a.id));
 
         setDeletedCard(null);
-
-        setAnnouncement(`${restored.firstName} ` + `${restored.lastName} restored.`);
     }
 
     function dismissUndo() {
