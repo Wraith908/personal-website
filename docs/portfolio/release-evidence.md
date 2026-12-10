@@ -85,3 +85,19 @@ iPad Safari.
 `npm run verify` passed all 10 stages in Codespaces on revision
 `4bdcdd9776fa54e1125c2d3a1ce42a492257cd44`, including the production
 build, Chromium regression tests and PWA lifecycle tests.
+
+### Monthly production compatibility
+
+[GitHub Actions run 48543792823](https://github.com/Wraith908/personal-website/actions/runs/48543792823)
+used the test suite from `4bdcdd9` against `npcinator.com` in
+Chromium, Firefox and WebKit. The run passed with 136 tests
+passed, 2 skipped and 0 failed. The production build ID was
+not recorded in the run log.
+
+### Repository handover scope
+
+The planned GitHub fork changes repository administration.
+The public site remains at `npcinator.com`, and both contributors
+retain write access. Verify that access on the fork before making
+it the active repository. Preserve the existing copyright,
+licence notices and attribution.
