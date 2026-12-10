@@ -477,6 +477,7 @@
     .banish-button:hover:not(:disabled) {
         background: var(--color-secondary);
         border-color: var(--color-brass);
+        color: var(--color-ivory);
     }
 }
 
