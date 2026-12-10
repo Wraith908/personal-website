@@ -71,3 +71,11 @@ name until focus leaves it. The iPad retest passed.
 `npm run verify` passed all 10 stages in Codespaces on revision
 `3e4fcde384fa953a84484748b751c390693e2a84`, including the build,
 Chromium regression tests and PWA lifecycle tests.
+
+### Contrast and pointer verification
+
+NPC body text and metadata were checked against both card
+background gradient endpoints. Banish All hover text contrast
+improved from 4.25:1 to 6.56:1 by using ivory text on blue.
+Scry and Banish All hover feedback passed a manual check on
+iPad Safari.
