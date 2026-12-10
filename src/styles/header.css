@@ -300,14 +300,12 @@
     }
 }
 
-@media (hover: hover) {
-    .scry-button:hover {
-        background-color: var(--color-brass-light);
-        background-image: none;
-    }
+.scry-button:hover:not(:disabled) {
+    background-color: var(--color-brass-light);
+    background-image: none;
 }
 
-.scry-button:active {
+.scry-button:active:not(:disabled) {
     background-color: var(--color-brass);
     background-image: none;
 }
@@ -473,12 +471,11 @@
     cursor: pointer;
 }
 
-@media (hover: hover) {
-    .banish-button:hover:not(:disabled) {
-        background: var(--color-secondary);
-        border-color: var(--color-brass);
-        color: var(--color-ivory);
-    }
+.banish-button:hover:not(:disabled),
+.banish-button:active:not(:disabled) {
+    background: var(--color-secondary);
+    border-color: var(--color-brass);
+    color: var(--color-ivory);
 }
 
 .banish-button:disabled {
