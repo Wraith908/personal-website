@@ -271,9 +271,10 @@ Representative mobile, tablet and desktop
 captures support comparison of subsequent
 interface improvements.
 
-Selected historical and final release
-screenshots will be preserved with the
-shared-release evidence.
+The [shared-release evidence](release-evidence.md) links to
+[desktop, tablet and mobile captures](screenshots/release-0-2-0/),
+the iPad Safari Revivify capture, and verification results
+with their source revisions.
 
 Where historical captures are unavailable,
 reconstructed examples must identify

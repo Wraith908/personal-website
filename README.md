@@ -16,7 +16,16 @@ Originally developed and publicly released in
 collaborative development, tabletop play-testing
 and iterative product improvement.
 
-[**Launch NPCinator**](https://npcinator.com)
+[**Try the live app**](https://npcinator.com) ·
+[Engineering case study](docs/portfolio/case-study.md) ·
+[Screenshots and release verification](docs/portfolio/release-evidence.md)
+
+NPCinator runs offline after its first successful load. It recovers
+NPC collections after browser session loss and preserves them through
+app updates. The case study explains how those behaviours were built
+and tested.
+
+Co-developed by Jacob Neilands and Roland Neilands.
 
 ## Features
 
